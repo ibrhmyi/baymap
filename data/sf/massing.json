@@ -1,8 +1,8 @@
 {
  "source": {
   "label": "OpenStreetMap building parts via OpenFreeMap",
-  "url": "https://tiles.openfreemap.org/planet/20261214_190122_pt/",
-  "checkedAt": "2026-12-19"
+  "url": "https://tiles.openfreemap.org/planet/20261220_080001_pt/",
+  "checkedAt": "2026-12-23"
  },
  "buildings": {
   "b-760-market-st": [

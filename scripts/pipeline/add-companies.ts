@@ -46,7 +46,7 @@ type Entry = {
    * one where the city has no commercial record of the building: the page then
    * is what shows a public office there.
    */
-  source?: { label: string; url: string };
+  source?: { label: string; url: string; checkedAt?: string };
 };
 type Row = {
   uniqueid: string;
@@ -180,6 +180,7 @@ async function main() {
       sourceUrl:
         source?.url ?? "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=" + encodeURIComponent(registration!),
       registryFull: full,
+      ...(source?.checkedAt ? { checkedAt: source.checkedAt } : {}),
     };
     if (at >= 0) orgs[at] = row;
     else orgs.push(row);

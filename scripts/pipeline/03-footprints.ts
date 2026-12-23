@@ -23,8 +23,8 @@ type RestoredBuilding = {
   sourceUrl: string;
 };
 
-export function source(label: string, url: string): Source {
-  return { label, url, checkedAt: "2026-12-18" };
+export function source(label: string, url: string, checkedAt = "2026-12-18"): Source {
+  return { label, url, checkedAt };
 }
 const dataSF = (dataset: string, key: string, id: string, label: string) =>
   source(
