@@ -1,0 +1,2132 @@
+[
+ {
+  "orgId": "1849-bio",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "1984-ventures",
+  "buildingId": "b-44-tehama-st",
+  "address": "44 Tehama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "4dreplayinc",
+  "buildingId": "b-1286-folsom-st",
+  "address": "1286 Folsom St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "abridge",
+  "buildingId": "b-450-alabama-st",
+  "address": "450 Alabama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "accel",
+  "buildingId": "b-35-south-park",
+  "address": "35 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "adobe",
+  "buildingId": "b-601-townsend-st",
+  "address": "601 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "afore",
+  "buildingId": "b-680-2nd-st",
+  "address": "680 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "agentcollect",
+  "buildingId": "b-490-post-st",
+  "address": "490 Post St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ahoy-labs-inc",
+  "buildingId": "b-220-montgomery-st",
+  "address": "220 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "aikido-technologies",
+  "buildingId": "b-3101-20th-st",
+  "address": "3101 20th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "aircall",
+  "buildingId": "b-577-2nd-st",
+  "address": "577 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "alixia",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "allbirds",
+  "buildingId": "b-730-montgomery-st",
+  "address": "730 Montgomery St",
+  "reason": "held: sold its assets to American Exchange Group in 2026 and wound down (Axios, 2026-03-31)"
+ },
+ {
+  "orgId": "amazon-web-services",
+  "buildingId": "b-525-market-st",
+  "address": "525 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "amfora",
+  "buildingId": "b-100-montgomery-st",
+  "address": "100 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "amplify-partners",
+  "buildingId": "b-457-bryant-st",
+  "address": "457 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "anaplan",
+  "buildingId": "b-50-hawthorne-st",
+  "address": "50 Hawthorne St",
+  "reason": "held: Dropbox is sourced as the only tenant of this building"
+ },
+ {
+  "orgId": "andi",
+  "buildingId": "b-600-california-st",
+  "address": "600 California St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "andon-labs",
+  "buildingId": "b-3661-buchanan-st",
+  "address": "3661 Buchanan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "angellist",
+  "buildingId": "b-90-gold-st",
+  "address": "90 Gold St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "anthrogen",
+  "buildingId": "b-90-sheridan-st",
+  "address": "90 Sheridan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "anthropic",
+  "buildingId": "b-405-howard-st",
+  "address": "405 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "antler",
+  "buildingId": "b-144-townsend-st",
+  "address": "144 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "anyplace-real-estate-company",
+  "buildingId": "b-1254-mission-st",
+  "address": "1254 Mission St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "anzen-technologies-inc",
+  "buildingId": "b-575-market-st",
+  "address": "575 Market St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "apollo-graphql",
+  "buildingId": "b-140-10th-st",
+  "address": "140 10th St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "apple",
+  "buildingId": "b-235-2nd-st",
+  "address": "235 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "applepie-capital",
+  "buildingId": "b-235-pine-st",
+  "address": "235 Pine St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "applied-compute",
+  "buildingId": "b-2505-mariposa-st",
+  "address": "2505 Mariposa St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "applied-intuition",
+  "buildingId": "b-700-indiana-st",
+  "address": "700 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "appomni-company",
+  "buildingId": "b-642-harrison-st",
+  "address": "642 Harrison St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "arbital-health",
+  "buildingId": "b-98-battery-st",
+  "address": "98 Battery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "archilabs",
+  "buildingId": "b-128-king-st",
+  "address": "128 King St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "artos",
+  "buildingId": "b-185-berry-st",
+  "address": "185 Berry St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "asian-art-museum",
+  "buildingId": "b-200-larkin-st",
+  "address": "200 Larkin St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "assemblyai",
+  "buildingId": "b-320-judah-st",
+  "address": "320 Judah St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "astranis",
+  "buildingId": "b-525-20th-st",
+  "address": "575 20th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "astro-mechanica",
+  "buildingId": "b-19-butte-pl",
+  "address": "19 Butte Pl",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "atlassian",
+  "buildingId": "b-350-bush-st",
+  "address": "350 Bush St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "aurora-innovation",
+  "buildingId": "b-77-stillman-st",
+  "address": "77 Stillman St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "automattic",
+  "buildingId": "b-60-29th-st",
+  "address": "60 29th St",
+  "reason": "held: the filing address is a mailbox shop"
+ },
+ {
+  "orgId": "awair",
+  "buildingId": "b-40-boardman-pl",
+  "address": "40 Boardman Pl",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "backerkit",
+  "buildingId": "b-2419-harrison-st",
+  "address": "2419 Harrison St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bain-capital",
+  "buildingId": "b-450-pacific-ave",
+  "address": "450 Pacific Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "banyan-infrastructure",
+  "buildingId": "b-303-2nd-st",
+  "address": "303 2nd St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "base10",
+  "buildingId": "b-16-maiden-ln",
+  "address": "16 Maiden Ln",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bedrock-robotics",
+  "buildingId": "b-799-market-st",
+  "address": "799 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "better-place-forests",
+  "buildingId": "b-3717-buchanan-st",
+  "address": "3717 Buchanan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bitewell",
+  "buildingId": "b-530-bryant-st",
+  "address": "530 Bryant St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "bitmovin",
+  "buildingId": "b-41-drumm-st",
+  "address": "41 Drumm St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "blackbox-ai",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "blackrock",
+  "buildingId": "b-400-howard-st",
+  "address": "400 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "block",
+  "buildingId": "b-715-bryant-st",
+  "address": "715 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bloomberg",
+  "buildingId": "b-140-new-montgomery-st",
+  "address": "140 New Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bloomlife",
+  "buildingId": "b-181-2nd-st",
+  "address": "181 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bond",
+  "buildingId": "b-100-the-embarcadero",
+  "address": "100 The Embarcadero",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "botrista-technology-inc",
+  "buildingId": "b-318-brannan-st",
+  "address": "318 Brannan St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "branch-messenger",
+  "buildingId": "b-855-montgomery-st",
+  "address": "855 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bright-machines",
+  "buildingId": "b-2445-16th-st",
+  "address": "2445 16th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "brilliant",
+  "buildingId": "b-19-butte-pl",
+  "address": "19 Butte Pl",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "bronco-ai",
+  "buildingId": "b-96-jessie-st",
+  "address": "96 Jessie St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "cal-academy",
+  "buildingId": "b-55-music-concourse-dr",
+  "address": "55 Music Concourse Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "calendly",
+  "buildingId": "b-415-mission-st",
+  "address": "415 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "calltree",
+  "buildingId": "b-221-kearny-st",
+  "address": "221 Kearny St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "calm",
+  "buildingId": "b-77-geary-st",
+  "address": "77 Geary St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "cambio-2",
+  "buildingId": "b-555-montgomery-st",
+  "address": "555 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "candid-health",
+  "buildingId": "b-315-montgomery-st",
+  "address": "315 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "caplight-technologies-inc",
+  "buildingId": "b-531-howard-st",
+  "address": "531 Howard St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "captivateiq",
+  "buildingId": "b-480-2nd-st",
+  "address": "480 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "carlyle",
+  "buildingId": "b-71-stevenson-st",
+  "address": "71 Stevenson St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "catalyx-space",
+  "buildingId": "b-2-marina-blvd-bldg-b",
+  "address": "2 Marina Blvd Bldg B",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "censia",
+  "buildingId": "b-450-geary-st",
+  "address": "450 Geary St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "charles-schwab",
+  "buildingId": "b-215-fremont-st",
+  "address": "215 Fremont St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "checkr",
+  "buildingId": "b-1-montgomery-st",
+  "address": "1 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "circleci",
+  "buildingId": "b-150-sutter-st",
+  "address": "150 Sutter St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "citi-ventures",
+  "buildingId": "b-1-market-st",
+  "address": "1 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "codeium",
+  "buildingId": "b-550-3rd-st",
+  "address": "550 3rd St",
+  "reason": "held: folded into Cognition, which is listed at the same address (windsurf.com redirects to devin.ai)"
+ },
+ {
+  "orgId": "codesandbox",
+  "buildingId": "b-101-south-park-st",
+  "address": "101 South Park St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "cofactor-genomics",
+  "buildingId": "b-300-brannan-st",
+  "address": "300 Brannan St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "cognition",
+  "buildingId": "b-550-3rd-st",
+  "address": "550 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "coinbase",
+  "buildingId": "b-430-california-st",
+  "address": "430 California St",
+  "reason": "left: https://www.connectcre.com/stories/coinbase-seeks-san-francisco-office-space-three-years-after-closing-hq-there/"
+ },
+ {
+  "orgId": "coinlist",
+  "buildingId": "b-850-montgomery-st",
+  "address": "850 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "commodityai",
+  "buildingId": "b-128-king-st",
+  "address": "128 King St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "confirm-hr-inc",
+  "buildingId": "b-320-alabama-st",
+  "address": "320 Alabama St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "confluent",
+  "buildingId": "b-500-3rd-st",
+  "address": "500 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "connecty-ai",
+  "buildingId": "b-166-geary-st",
+  "address": "166 Geary St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "contentstack",
+  "buildingId": "b-315-montgomery-st",
+  "address": "315 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "core-innovation-capital",
+  "buildingId": "b-27-south-park-st",
+  "address": "27 South Park St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "costanoa-ventures",
+  "buildingId": "b-185-berry-st",
+  "address": "185 Berry St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "countable",
+  "buildingId": "b-1118-howard-st",
+  "address": "1118 Howard St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "cradlewise",
+  "buildingId": "b-479-jessie-st",
+  "address": "479 Jessie St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "craft-ventures",
+  "buildingId": "b-855-front-st",
+  "address": "855 Front St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "cresta",
+  "buildingId": "b-101-montgomery-st",
+  "address": "101 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "crv",
+  "buildingId": "b-52-zoe-st",
+  "address": "52 Zoe St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "cytovale",
+  "buildingId": "b-150-executive-park-blvd",
+  "address": "150 Executive Park Blvd",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "datch-inc",
+  "buildingId": "b-44-tehama-st",
+  "address": "44 Tehama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "de-young",
+  "buildingId": "b-50-hagiwara-tea-garden-dr",
+  "address": "50 Hagiwara Tea Garden Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "decisionnext",
+  "buildingId": "b-3245-geary-blvd",
+  "address": "3245 Geary Blvd",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "deep-labs",
+  "buildingId": "b-101-2nd-st",
+  "address": "101 2nd St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "diligencesquared",
+  "buildingId": "b-2181-greenwich-st",
+  "address": "2181 Greenwich St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "ditto-biosciences",
+  "buildingId": "b-135-mississippi-st",
+  "address": "135 Mississippi St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "docmatter",
+  "buildingId": "b-560-davis-st",
+  "address": "560 Davis St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "dolby",
+  "buildingId": "b-1275-market-st",
+  "address": "1275 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "dragoneer",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "elastic",
+  "buildingId": "b-33-new-montgomery-st",
+  "address": "33 New Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "electric-capital",
+  "buildingId": "b-76-south-park",
+  "address": "76 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ephos",
+  "buildingId": "b-575-market-st",
+  "address": "575 Market St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "etleap",
+  "buildingId": "b-76-south-park",
+  "address": "76 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "evenup",
+  "buildingId": "b-353-sacramento-st",
+  "address": "353 Sacramento St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "everlane",
+  "buildingId": "b-2170-folsom-st",
+  "address": "2170 Folsom St",
+  "reason": "held: sold to Shein in May 2026 after a rent dispute over this headquarters"
+ },
+ {
+  "orgId": "evolutionaryscale",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "held: team joined Biohub in November 2025 (EurekAlert 1104835)"
+ },
+ {
+  "orgId": "fal",
+  "buildingId": "b-50-beale-st",
+  "address": "300 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "featureform",
+  "buildingId": "b-101-clay-st",
+  "address": "101 Clay St",
+  "reason": "held: acquired by Redis in 2025"
+ },
+ {
+  "orgId": "flatiron-health",
+  "buildingId": "b-143-2nd-st",
+  "address": "143 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "fleetworks",
+  "buildingId": "b-1250-van-dyke-ave",
+  "address": "1250 Van Dyke Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "fluently",
+  "buildingId": "b-450-townsend-st",
+  "address": "450 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "forage-2",
+  "buildingId": "b-151-10th-st",
+  "address": "151 10th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "forerunner",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "fort-mason-center",
+  "buildingId": "b-2-marina-blvd-bldg-b",
+  "address": "2 Marina Blvd Bldg B",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "founders-inc",
+  "buildingId": "b-2-marina-blvd-bldg-b",
+  "address": "2 Marina Blvd Bldg B",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "foxglove",
+  "buildingId": "b-340-brannan-st",
+  "address": "340 Brannan St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "gaeastar-corp",
+  "buildingId": "b-1400-tennessee-st",
+  "address": "1400 Tennessee St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "galaxy",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "gap",
+  "buildingId": "b-2-folsom-st",
+  "address": "2 Folsom St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "general-assembly",
+  "buildingId": "b-225-bush-st",
+  "address": "225 Bush St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "general-proximity",
+  "buildingId": "b-135-mississippi-st",
+  "address": "135 Mississippi St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "gic",
+  "buildingId": "b-1-market-st",
+  "address": "1 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "giga",
+  "buildingId": "b-555-19th-st",
+  "address": "555 19th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "gimlet-labs",
+  "buildingId": "b-255-potrero-ave",
+  "address": "255 Potrero Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "gladstone",
+  "buildingId": "b-1650-owens-st",
+  "address": "1650 Owens St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "glasp-inc",
+  "buildingId": "b-550-bryant-st",
+  "address": "550 Bryant St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "glean",
+  "buildingId": "b-634-2nd-st",
+  "address": "634 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "go1",
+  "buildingId": "b-1161-mission-st",
+  "address": "1161 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "grove-collaborative",
+  "buildingId": "b-1301-sansome-st",
+  "address": "1301 Sansome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "gusto",
+  "buildingId": "b-525-20th-st",
+  "address": "525 20th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "hammr",
+  "buildingId": "b-201-clay-st",
+  "address": "201 Clay St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "handle",
+  "buildingId": "b-981-mission-st",
+  "address": "981 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "harvey",
+  "buildingId": "b-201-3rd-st",
+  "address": "201 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "hayden-ai",
+  "buildingId": "b-460-bryant-st",
+  "address": "460 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "heap",
+  "buildingId": "b-225-bush-st",
+  "address": "225 Bush St",
+  "reason": "held: acquired by Contentsquare in 2023"
+ },
+ {
+  "orgId": "helium",
+  "buildingId": "b-51-federal-st",
+  "address": "51 Federal St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "hex",
+  "buildingId": "b-330-jackson-st",
+  "address": "330 Jackson St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "highnote",
+  "buildingId": "b-350-bush-st",
+  "address": "350 Bush St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "hightouch",
+  "buildingId": "b-315-montgomery-st",
+  "address": "315 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "hockeystack",
+  "buildingId": "b-1863-mission-st",
+  "address": "1863 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "horizon3-ai",
+  "buildingId": "b-447-battery-st",
+  "address": "447 Battery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "hpe",
+  "buildingId": "b-303-2nd-st",
+  "address": "303 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "hyperspell",
+  "buildingId": "b-2211-mission-st",
+  "address": "2211 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ibm",
+  "buildingId": "b-505-howard-st",
+  "address": "505 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "immunebridge",
+  "buildingId": "b-2122-bryant-st",
+  "address": "2122 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "impulse-labs",
+  "buildingId": "b-101-15th-st",
+  "address": "101 15th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "industrial-next",
+  "buildingId": "b-1285-folsom-st",
+  "address": "1285 Folsom St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "innovaccer",
+  "buildingId": "b-201-mission-st",
+  "address": "201 Mission St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "inscribe",
+  "buildingId": "b-500-2nd-st",
+  "address": "500 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "internet-archive",
+  "buildingId": "b-300-funston-ave",
+  "address": "300 Funston Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "iterativeai",
+  "buildingId": "b-450-townsend-st",
+  "address": "450 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ivp",
+  "buildingId": "b-747-front-st",
+  "address": "747 Front St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "juicebox",
+  "buildingId": "b-110-south-park",
+  "address": "110 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "karat",
+  "buildingId": "b-156-2nd-st",
+  "address": "156 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "kargo-3",
+  "buildingId": "b-660-york-st",
+  "address": "660 York St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "karmacheck-inc",
+  "buildingId": "b-595-pacific-ave",
+  "address": "595 Pacific Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "kelahealth",
+  "buildingId": "b-301-howard-st",
+  "address": "301 Howard St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "kikoff",
+  "buildingId": "b-633-folsom-st",
+  "address": "633 Folsom St",
+  "reason": "held: Asana is sourced as the only tenant of this building"
+ },
+ {
+  "orgId": "king",
+  "buildingId": "b-201-clay-st",
+  "address": "201 Clay St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "kinro",
+  "buildingId": "b-1885-mission-st",
+  "address": "1885 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "kixeye",
+  "buildingId": "b-333-bush-st",
+  "address": "333 Bush St",
+  "reason": "held: no active city registration at this address any more"
+ },
+ {
+  "orgId": "klarity",
+  "buildingId": "b-244-kearny-st",
+  "address": "244 Kearny St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "kleiner-perkins",
+  "buildingId": "b-101-south-park-st",
+  "address": "101 South Park St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "kqed",
+  "buildingId": "b-2601-mariposa-st",
+  "address": "2601 Mariposa St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "langai",
+  "buildingId": "b-814-mission-st",
+  "address": "814 Mission St",
+  "reason": "held: acquired by Capacity"
+ },
+ {
+  "orgId": "langchain",
+  "buildingId": "b-303-2nd-st",
+  "address": "303 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lattice",
+  "buildingId": "b-360-spear-st",
+  "address": "360 Spear St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "leaping-ai",
+  "buildingId": "b-717-california-st",
+  "address": "717 California St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "legora",
+  "buildingId": "b-201-clay-st",
+  "address": "201 Clay St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lever-company",
+  "buildingId": "b-1125-mission-st",
+  "address": "1125 Mission St",
+  "reason": "held: joined Employ Inc. in 2022"
+ },
+ {
+  "orgId": "levi-strauss",
+  "buildingId": "b-1155-battery-st",
+  "address": "1155 Battery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lightning-ai-2",
+  "buildingId": "b-555-montgomery-st",
+  "address": "555 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "ligo-biosciences",
+  "buildingId": "b-135-mississippi-st",
+  "address": "135 Mississippi St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lob",
+  "buildingId": "b-185-berry-st",
+  "address": "185 Berry St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "loft-orbital",
+  "buildingId": "b-715-bryant-st",
+  "address": "715 Bryant St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "logitech",
+  "buildingId": "b-340-bryant-st",
+  "address": "340 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "long-now",
+  "buildingId": "b-2-marina-blvd-bldg-b",
+  "address": "2 Marina Blvd Bldg B",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lucasfilm",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "luthor",
+  "buildingId": "b-660-york-st",
+  "address": "660 York St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mach-industries",
+  "buildingId": "b-465-tehama-st",
+  "address": "465 Tehama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mbc-biolabs",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "medplum",
+  "buildingId": "b-98-battery-st",
+  "address": "98 Battery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "medra",
+  "buildingId": "b-1301-folsom-st",
+  "address": "1301 Folsom St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mem0",
+  "buildingId": "b-564-market-st",
+  "address": "564 Market St",
+  "reason": "held: no active city registration at this address any more"
+ },
+ {
+  "orgId": "menlo",
+  "buildingId": "b-524-2nd-st",
+  "address": "524 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "microsoft",
+  "buildingId": "b-555-california-st",
+  "address": "555 California St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "midjourney",
+  "buildingId": "b-260-8th-st",
+  "address": "260 8th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "minerva-project",
+  "buildingId": "b-1145-market-st",
+  "address": "1145 Market St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "mixpanel",
+  "buildingId": "b-1-front-st",
+  "address": "1 Front St",
+  "reason": "held: registered at Pier 1 since May 2024, which has no city address point yet; 1 Front St is the former office"
+ },
+ {
+  "orgId": "moad",
+  "buildingId": "b-685-mission-st",
+  "address": "685 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mobilecoin",
+  "buildingId": "b-275-8th-st",
+  "address": "275 8th St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "moengage",
+  "buildingId": "b-315-montgomery-st",
+  "address": "315 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "moesif",
+  "buildingId": "b-1151-mission-st",
+  "address": "1151 Mission St",
+  "reason": "held: acquired by WSO2 in 2025"
+ },
+ {
+  "orgId": "molekule-company",
+  "buildingId": "b-1301-folsom-st",
+  "address": "1301 Folsom St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "moscone-center",
+  "buildingId": "b-747-howard-st",
+  "address": "747 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "motherduck",
+  "buildingId": "b-594-howard-st",
+  "address": "594 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "multiply-labs",
+  "buildingId": "b-1040-mariposa-st",
+  "address": "1040 Mariposa St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mural-company",
+  "buildingId": "b-650-california-st",
+  "address": "650 California St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "mutiny-company",
+  "buildingId": "b-298-alabama-st",
+  "address": "298 Alabama St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "ndb-inc",
+  "buildingId": "b-50-california-st",
+  "address": "50 California St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "nerdwallet",
+  "buildingId": "b-55-hawthorne-st",
+  "address": "55 Hawthorne St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "nexhealth",
+  "buildingId": "b-333-bush-st",
+  "address": "333 Bush St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "nextdoor",
+  "buildingId": "b-420-taylor-st",
+  "address": "420 Taylor St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "nimble-robotics",
+  "buildingId": "b-488-8th-st",
+  "address": "488 8th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "noisebridge",
+  "buildingId": "b-272-capp-st",
+  "address": "272 Capp St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "nuro",
+  "buildingId": "b-1400-minnesota-st",
+  "address": "1400 Minnesota St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "nylas",
+  "buildingId": "b-944-market-st",
+  "address": "944 Market St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "observable",
+  "buildingId": "b-215-2nd-st",
+  "address": "215 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ocular-ai",
+  "buildingId": "b-128-king-st",
+  "address": "128 King St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "okteto",
+  "buildingId": "b-1459-18th-st",
+  "address": "1459 18th St",
+  "reason": "held: the registration at a mailbox shop has ended"
+ },
+ {
+  "orgId": "omniox",
+  "buildingId": "b-181-2nd-st",
+  "address": "181 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "oneskin",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "onlook",
+  "buildingId": "b-45-lusk-st",
+  "address": "45 Lusk St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "opencomp",
+  "buildingId": "b-251-post-st",
+  "address": "251 Post St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "orbital-sidekick",
+  "buildingId": "b-550-california-st",
+  "address": "550 California St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "origami-robotics",
+  "buildingId": "b-450-bryant-st",
+  "address": "450 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "osso-vr",
+  "buildingId": "b-333-bryant-st",
+  "address": "333 Bryant St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "padlet",
+  "buildingId": "b-981-mission-st",
+  "address": "981 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pair-team",
+  "buildingId": "b-1459-18th-st",
+  "address": "1459 18th St",
+  "reason": "held: the filing address is a mailbox shop"
+ },
+ {
+  "orgId": "paratus-health",
+  "buildingId": "b-44-tehama-st",
+  "address": "44 Tehama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "particle-industries-inc",
+  "buildingId": "b-325-9th-st",
+  "address": "325 9th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pathpoint-inc",
+  "buildingId": "b-200-pine-st",
+  "address": "200 Pine St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "pathstream",
+  "buildingId": "b-580-market-st",
+  "address": "580 Market St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "penciled",
+  "buildingId": "b-185-clara-st",
+  "address": "185 Clara St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pendo",
+  "buildingId": "b-140-2nd-st",
+  "address": "140 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "peoplegrove",
+  "buildingId": "b-240-stockton-st",
+  "address": "240 Stockton St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "perplexity",
+  "buildingId": "b-181-fremont-st",
+  "address": "181 Fremont St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "perry-health-inc",
+  "buildingId": "b-1-sansome-st",
+  "address": "1 Sansome St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "persona",
+  "buildingId": "b-50-beale-st",
+  "address": "300 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pharos",
+  "buildingId": "b-1885-mission-st",
+  "address": "1885 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pilot",
+  "buildingId": "b-981-mission-st",
+  "address": "981 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pivotal-bioventure",
+  "buildingId": "b-501-2nd-st",
+  "address": "501 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "planbase",
+  "buildingId": "b-2501-harrison-st",
+  "address": "2501 Harrison St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "plusplus-inc",
+  "buildingId": "b-1081-mississippi-st",
+  "address": "1081 Mississippi St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "polychain",
+  "buildingId": "b-1-market-st",
+  "address": "1 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "posthog",
+  "buildingId": "b-2360-3rd-st",
+  "address": "2360 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "precursor",
+  "buildingId": "b-580-pacific-ave",
+  "address": "580 Pacific Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "primitive",
+  "buildingId": "b-639-howard-st",
+  "address": "639 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "probo",
+  "buildingId": "b-80-langton-st",
+  "address": "80 Langton St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "prolynx",
+  "buildingId": "b-455-mission-bay-blvd-south",
+  "address": "455 Mission Bay Blvd South",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "properfood-llc",
+  "buildingId": "b-350-townsend-st",
+  "address": "350 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pulley",
+  "buildingId": "b-76-south-park",
+  "address": "76 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pump-co",
+  "buildingId": "b-1455-market-st",
+  "address": "1455 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pwc",
+  "buildingId": "b-405-howard-st",
+  "address": "405 Howard St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "pylon-2",
+  "buildingId": "b-690-5th-st",
+  "address": "690 5th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "qualio",
+  "buildingId": "b-156-2nd-st",
+  "address": "156 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rad-ai",
+  "buildingId": "b-55-2nd-st",
+  "address": "55 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ramp",
+  "buildingId": "b-353-sacramento-st",
+  "address": "353 Sacramento St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rapidapi",
+  "buildingId": "b-2-shaw-aly",
+  "address": "2 Shaw Aly",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "rappi",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rapyd",
+  "buildingId": "b-201-clay-st",
+  "address": "201 Clay St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ray-therapeutics",
+  "buildingId": "b-1-sansome-st",
+  "address": "1 Sansome St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "raydiant",
+  "buildingId": "b-35-stillman-st",
+  "address": "35 Stillman St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "redaptive",
+  "buildingId": "b-340-brannan-st",
+  "address": "340 Brannan St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "redfin",
+  "buildingId": "b-1-montgomery-st",
+  "address": "1 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "redwood-materials",
+  "buildingId": "b-100-hooper-st",
+  "address": "100 Hooper St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "reflection-ai",
+  "buildingId": "b-140-new-montgomery-st",
+  "address": "140 New Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "remedly",
+  "buildingId": "b-407-sansome-st",
+  "address": "407 Sansome St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "render",
+  "buildingId": "b-525-brannan-st",
+  "address": "525 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "replicate",
+  "buildingId": "b-930-alabama-st",
+  "address": "930 Alabama St",
+  "reason": "held: acquired by Cloudflare in 2025"
+ },
+ {
+  "orgId": "rescale",
+  "buildingId": "b-981-mission-st",
+  "address": "981 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "resolve-ai",
+  "buildingId": "b-350-rhode-island-st",
+  "address": "350 Rhode Island St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "revenuecat",
+  "buildingId": "b-633-taraval-st",
+  "address": "633 Taraval St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "revvable-inc",
+  "buildingId": "b-121-capp-st",
+  "address": "121 Capp St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ripple",
+  "buildingId": "b-600-battery-st",
+  "address": "600 Battery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "river-financial",
+  "buildingId": "b-580-pacific-ave",
+  "address": "580 Pacific Ave",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "robocurve",
+  "buildingId": "b-363-brannan-st",
+  "address": "363 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "roo-veterinary-inc",
+  "buildingId": "b-595-pacific-ave",
+  "address": "595 Pacific Ave",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "rosebud-ai",
+  "buildingId": "b-665-3rd-st",
+  "address": "665 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rosebud-biosciences",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rune-labs",
+  "buildingId": "b-649-irving-st",
+  "address": "649 Irving St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "safehub",
+  "buildingId": "b-2122-bryant-st",
+  "address": "2122 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sap",
+  "buildingId": "b-135-townsend-st",
+  "address": "135 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "scriptdash",
+  "buildingId": "b-1750-cesar-chavez-st",
+  "address": "1750 Cesar Chavez St",
+  "reason": "held: Alto Pharmacy was acquired in 2025 and became FuzeRx on 2026-10-01"
+ },
+ {
+  "orgId": "seam",
+  "buildingId": "b-2948-20th-st",
+  "address": "2948 20th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "seniorly",
+  "buildingId": "b-201-clay-st",
+  "address": "201 Clay St",
+  "reason": "held: acquired by CareScout"
+ },
+ {
+  "orgId": "sense-business-productivity-software",
+  "buildingId": "b-215-clara-st",
+  "address": "215 Clara St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sf-chamber",
+  "buildingId": "b-235-montgomery-st",
+  "address": "235 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sf-chronicle",
+  "buildingId": "b-901-mission-st",
+  "address": "901 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sf-public-library",
+  "buildingId": "b-100-larkin-st",
+  "address": "100 Larkin St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sfmoma",
+  "buildingId": "b-151-3rd-st",
+  "address": "151 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "side-inc",
+  "buildingId": "b-580-4th-st",
+  "address": "580 4th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sierra",
+  "buildingId": "b-235-2nd-st",
+  "address": "235 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sierra",
+  "buildingId": "b-185-berry-st",
+  "address": "185 Berry St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "singlestore",
+  "buildingId": "b-534-4th-st",
+  "address": "534 4th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "slack",
+  "buildingId": "b-415-mission-st",
+  "address": "415 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "solidroad",
+  "buildingId": "b-55-francisco-st",
+  "address": "55 Francisco St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sony-interactive",
+  "buildingId": "b-630-3rd-st",
+  "address": "630 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sorcerer",
+  "buildingId": "b-466-brannan-st",
+  "address": "466 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "spanio",
+  "buildingId": "b-679-bryant-st",
+  "address": "679 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "spinn",
+  "buildingId": "b-1040-mariposa-st",
+  "address": "1040 Mariposa St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "splight",
+  "buildingId": "b-1700-montgomery-st",
+  "address": "1700 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "splunk",
+  "buildingId": "b-115-sansome-st",
+  "address": "115 Sansome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "spot-ai",
+  "buildingId": "b-17-bluxome-st",
+  "address": "17 Bluxome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "spur",
+  "buildingId": "b-654-mission-st",
+  "address": "654 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "standard-ai",
+  "buildingId": "b-965-mission-st",
+  "address": "965 Mission St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "starship-technologies",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "stitch-fix",
+  "buildingId": "b-1-montgomery-st",
+  "address": "1 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "strada",
+  "buildingId": "b-48-stockton-st",
+  "address": "48 Stockton St",
+  "reason": "held: no active city registration at this address any more"
+ },
+ {
+  "orgId": "streamlined",
+  "buildingId": "b-353-kearny-st",
+  "address": "353 Kearny St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "supercell",
+  "buildingId": "b-1160-battery-st",
+  "address": "1160 Battery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "superhuman",
+  "buildingId": "b-475-sansome-st",
+  "address": "475 Sansome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "supio",
+  "buildingId": "b-217-2nd-st",
+  "address": "217 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "swell-cms",
+  "buildingId": "b-44-montgomery-st",
+  "address": "44 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "swish-analytics",
+  "buildingId": "b-300-broadway",
+  "address": "300 Broadway",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "take-two",
+  "buildingId": "b-414-brannan-st",
+  "address": "414 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "tamarind-bio",
+  "buildingId": "b-2325-3rd-st",
+  "address": "2325 3rd St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "taxgpt",
+  "buildingId": "b-1151-mission-st",
+  "address": "1151 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "tempo",
+  "buildingId": "b-575-7th-st",
+  "address": "575 7th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "the-column-group",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "theory-ventures",
+  "buildingId": "b-1-ferry-building",
+  "address": "1 Ferry Building",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "thoma-bravo",
+  "buildingId": "b-1-market-st",
+  "address": "1 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "thomvest",
+  "buildingId": "b-138-south-park",
+  "address": "138 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "tint",
+  "buildingId": "b-156-2nd-st",
+  "address": "156 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "tomocredit",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "tools-for-humanity",
+  "buildingId": "b-281-geary-st",
+  "address": "281 Geary St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "traceforce",
+  "buildingId": "b-166-geary-st",
+  "address": "166 Geary St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "treasury-prime",
+  "buildingId": "b-450-mission-st",
+  "address": "450 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "trigger-dev",
+  "buildingId": "b-222-2nd-st",
+  "address": "222 2nd St",
+  "reason": "held: no active city registration at this address any more"
+ },
+ {
+  "orgId": "turo-company",
+  "buildingId": "b-111-sutter-st",
+  "address": "111 Sutter St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "twelve-labs",
+  "buildingId": "b-55-green-st",
+  "address": "55 Green St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "uber",
+  "buildingId": "b-1515-3rd-st",
+  "address": "1515 3rd St",
+  "reason": "left: https://therealdeal.com/sanfrancisco/2023/10/29/openai-subleases-two-san-francisco-buildings-from-uber"
+ },
+ {
+  "orgId": "ubicloud",
+  "buildingId": "b-450-townsend-st",
+  "address": "450 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ubisoft",
+  "buildingId": "b-50-beale-st",
+  "address": "50 Beale St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "uptrust",
+  "buildingId": "b-1-sutter-st",
+  "address": "1 Sutter St",
+  "reason": "held: acquired by Fieldware"
+ },
+ {
+  "orgId": "variance",
+  "buildingId": "b-570-pacific-ave",
+  "address": "570 Pacific Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "village-global",
+  "buildingId": "b-101-clay-st",
+  "address": "101 Clay St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "vir-biotechnology",
+  "buildingId": "b-1800-owens-st",
+  "address": "1800 Owens St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "visa",
+  "buildingId": "b-300-toni-stone-xing",
+  "address": "300 Toni Stone Xing",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "vybe",
+  "buildingId": "b-80-langton-st",
+  "address": "80 Langton St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "wag-group-co",
+  "buildingId": "b-55-francisco-st",
+  "address": "55 Francisco St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "waterplan",
+  "buildingId": "b-2193-fillmore-st",
+  "address": "2193 Fillmore St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "watershed",
+  "buildingId": "b-360-9th-st",
+  "address": "360 9th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "waymo",
+  "buildingId": "b-201-toland-st",
+  "address": "201 Toland St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "webflow",
+  "buildingId": "b-398-11th-st",
+  "address": "398 11th St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "wefunder",
+  "buildingId": "b-1885-mission-st",
+  "address": "1885 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "wetravel",
+  "buildingId": "b-16-maiden-ln",
+  "address": "16 Maiden Ln",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "whatnot",
+  "buildingId": "b-181-south-park",
+  "address": "181 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "wikimedia",
+  "buildingId": "b-1-montgomery-st",
+  "address": "1 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "wildtype",
+  "buildingId": "b-2565-3rd-st",
+  "address": "2565 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "workstep",
+  "buildingId": "b-535-mission-st",
+  "address": "535 Mission St",
+  "reason": "held: acquired by Confirm"
+ },
+ {
+  "orgId": "xai",
+  "buildingId": "b-3180-18th-st",
+  "address": "3180 18 St",
+  "reason": "left: https://traded.co/deals/california/office/lease/exa-leases-40000-square-feet-at-pioneer-building-in-san-francisco-s-mission-district/"
+ },
+ {
+  "orgId": "yoneda-labs",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "youverify",
+  "buildingId": "b-201-spear-st",
+  "address": "201 Spear St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "zeal",
+  "buildingId": "b-80-langton-st",
+  "address": "80 Langton St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "zerion",
+  "buildingId": "b-44-montgomery-st",
+  "address": "44 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "zeropath",
+  "buildingId": "b-111-ellis-st",
+  "address": "111 Ellis St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "zoox",
+  "buildingId": "b-1300-bryant-st",
+  "address": "1300 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "zumper",
+  "buildingId": "b-555-montgomery-st",
+  "address": "555 Montgomery St",
+  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "zyphra",
+  "buildingId": "b-415-mission-st",
+  "address": "415 Mission St",
+  "reason": "no floor in any source"
+ }
+]

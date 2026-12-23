@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;
+
+  /* Type: Geist, weight-500 headings with tight tracking, uppercase 500
+     labels, Geist Mono for numbers. Same system as iyildiz.me (Bronco-style). */
+  --font-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-features-sans: "liga" 1, "ss02" 1, "ss03" 1, "ss04" 1, "ss06" 1;
+  --font-features-mono: "ss03" 1, "ss04" 1, "ss06" 1;
+
+  /* Interface surfaces are neutral greys; navy belongs to the map alone, so
+     panels separate from the water and streets behind them. */
+  --map-bg: #0a0c11;
+  --panel: #141414;
+  --panel-raised: #1f1f1f;
+  --line: #ffffff1c;
+  --line-strong: #ffffff32;
+  --liquid-glass-bg: rgba(18, 18, 18, .92);
+  --liquid-glass-dock-bg: rgba(20, 20, 20, .9);
+  --liquid-glass-popover-bg: rgba(28, 28, 28, .97);
+  --liquid-glass-filter: blur(24px) saturate(145%);
+  --liquid-glass-shadow: inset 0 1px 0 #ffffff0a, 0 14px 44px #0006;
+  --liquid-dock-shadow: inset 0 1px 0 #ffffff12, 0 6px 26px #0005;
+
+  --hairline: var(--line);
+  --highlight: var(--line-strong);
+
+  --fill-1: rgba(255, 255, 255, 0.035);
+  --fill-2: rgba(255, 255, 255, 0.07);
+  --fill-3: rgba(255, 255, 255, 0.11);
+
+  /* Text: primary, secondary, tertiary greys. */
+  --text-1: #f4f4f4;
+  --text-2: #c4c4c4;
+  --text-3: #a3a3a3;
+  --text-on-light: #161616;
+  --select: #fcfcfc;
+  --hiring: #30d158;
+  --institution-cap: #d4b483;
+
+  --scrollbar-thumb: #3a3a3a;
+  --scrollbar-track: transparent;
+
+  /* Concentric corners: a shape inside another uses the outer radius minus
+     the gap between them. Panels 20 → rows 12 (8px inset); floating bars 16 →
+     their buttons 10 (6px inset); controls 10 → their segments 7 (3px inset). */
+  --r-panel: 20px;
+  --r-popover: 16px;
+  --r-control: 10px;
+  --r-row: 12px;
+  --r-segment: 7px;
+  --r-pill: 999px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+
+  /* Motion: 150 / 250 / 400 ms. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 150ms;
+  --t-base: 250ms;
+  --t-panel: 400ms;
+  --t-sheet: 400ms;
+}
+
+.glass,
+.liquid-glass {
+  position: relative;
+  background: var(--liquid-glass-bg);
+  -webkit-backdrop-filter: var(--liquid-glass-filter);
+  backdrop-filter: var(--liquid-glass-filter);
+  box-shadow: var(--liquid-glass-shadow);
+  border: 1px solid var(--line);
+}
+
+/* Active choice: solid white with dark text. */
+.seg-pill-active {
+  background: var(--select);
+  box-shadow: none;
+  color: var(--text-on-light);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --liquid-glass-filter: none;
+    --liquid-glass-dock-bg: var(--panel);
+    --liquid-glass-popover-bg: var(--panel-raised);
+  }
+  .glass,
+  .liquid-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #141414;
+  }
+}
+
+@media (forced-colors: active) {
+  .glass,
+  .liquid-glass,
+  .seg-pill-active {
+    border: 1px solid CanvasText;
+    forced-color-adjust: auto;
+  }
+}

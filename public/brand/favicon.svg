@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171B26"/>
+      <stop offset="1" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#60A5FA" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="towerLeft" x1="0" y1="20" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="towerRight" x1="0" y1="20" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="116" height="116" rx="28" fill="url(#bg)" stroke="url(#rim)" stroke-width="2"/>
+  <polygon points="36,38 50,30 64,38 50,46" fill="#FFFFFF"/>
+  <polygon points="36,38 50,46 50,86 36,78" fill="url(#towerLeft)" opacity="0.72"/>
+  <polygon points="64,38 50,46 50,86 64,78" fill="url(#towerRight)" opacity="0.65"/>
+  <polygon points="56,22 72,13 88,22 72,31" fill="#FFFFFF"/>
+  <polygon points="56,22 72,31 72,92 56,83" fill="url(#towerLeft)"/>
+  <polygon points="88,22 72,31 72,92 88,83" fill="url(#towerRight)"/>
+  <polygon points="32,58 46,50 60,58 46,66" fill="#FDE68A"/>
+  <polygon points="32,58 46,66 46,96 32,88" fill="#F97316"/>
+  <polygon points="60,58 46,66 46,96 60,88" fill="#C2410C"/>
+</svg>

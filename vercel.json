@@ -1,0 +1,73 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "npm run build:baymap",
+  "outputDirectory": "site",
+  "ignoreCommand": "base=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}; git cat-file -e \"$base^{commit}\" 2>/dev/null || exit 1; git diff --quiet \"$base\" HEAD -- .",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://baymap.org/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.baymap.org"
+        }
+      ]
+    },
+    {
+      "source": "/:path*/",
+      "destination": "https://baymap.org/:path*/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.baymap.org"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://baymap.org/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "www.baymap.org"
+        }
+      ]
+    },
+    {
+      "source": "/baymap",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/baymap/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/baymap/:path*/",
+      "destination": "/:path*/",
+      "permanent": true
+    },
+    {
+      "source": "/baymap/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/picnichealth",
+      "destination": "/picnicai/",
+      "permanent": true
+    },
+    {
+      "source": "/picnichealth/",
+      "destination": "/picnicai/",
+      "permanent": true
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+ "adyen@b-505-brannan-st": {
+  "whole": true,
+  "source": {
+   "label": "Adyen \u00b7 all six floors of 505 Brannan",
+   "url": "https://www.adyen.com/press-and-media/adyen-new-sf-office"
+  }
+ },
+ "anthropic@b-300-howard-st": {
+  "whole": true,
+  "source": {
+   "label": "SFist \u00b7 Anthropic leases entire tower",
+   "url": "https://sfist.com/2026/01/30/anthropic-signs-lease-for-entire-27-story-downtown-tower"
+  }
+ },
+ "anthropic@b-400-howard-st": {
+  "count": 3,
+  "source": {
+   "label": "The Real Deal \u00b7 Anthropic leases three floors at 400 Howard",
+   "url": "https://therealdeal.com/san-francisco/2026/04/02/anthropic-leases-more-office-space-in-san-francisco"
+  }
+ },
+ "anthropic@b-500-howard-st": {
+  "whole": true,
+  "source": {
+   "label": "Connect CRE \u00b7 Anthropic subleases former Slack HQ building",
+   "url": "https://www.connectcre.com/stories/ai-company-anthropic-subleases-former-slack-headquarters-building/"
+  }
+ },
+ "asana@b-633-folsom-st": {
+  "whole": true,
+  "source": {
+   "label": "Connect CRE \u00b7 Asana takes the 266K SF office portion of 633 Folsom",
+   "url": "https://www.connectcre.com/stories/asana-takes-266k-sf-at-swigs-633-folsom-st-in-san-francisco/"
+  }
+ },
+ "baseten@b-560-davis-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "source": {
+   "label": "Form D \u00b7 560 Davis Street Suite 250",
+   "url": "https://formds.com/issuers/baseten-labs-inc"
+  }
+ },
+ "brex@b-270-brannan-st": {
+  "whole": true,
+  "source": {
+   "label": "CoStar \u00b7 Brex leases the entire building",
+   "url": "https://www.costar.com/article/1398216231/after-going-headquarterless-this-fintech-startup-returns-to-san-francisco"
+  }
+ },
+ "cloudflare@b-101-townsend-st": {
+  "whole": true,
+  "source": {
+   "label": "Cloudflare 10-Q lease exhibit \u00b7 96% of 101 Townsend",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733322000048/ex103q2202210-q.htm"
+  }
+ },
+ "coinbase@b-430-california-st": {
+  "gone": true,
+  "source": {
+   "label": "Connect CRE \u00b7 Coinbase closed its 430 California HQ",
+   "url": "https://www.connectcre.com/stories/coinbase-seeks-san-francisco-office-space-three-years-after-closing-hq-there/"
+  }
+ },
+ "cursor@b-295-bay-st": {
+  "whole": true,
+  "source": {
+   "label": "JLL \u00b7 295 Bay St, 100% leased to Cursor",
+   "url": "https://invest.jll.com/us/en/listings/office/295-bay-street"
+  }
+ },
+ "databricks@b-1-sansome-st": {
+  "count": 9,
+  "source": {
+   "label": "Connect CRE \u00b7 Databricks moves HQ into nine floors",
+   "url": "https://www.connectcre.com/stories/databricks-relocates-san-francisco-headquarters-to-one-sansome/"
+  }
+ },
+ "decagon@b-680-folsom-st": {
+  "floors": [
+   6,
+   7
+  ],
+  "source": {
+   "label": "BXP \u00b7 Decagon on the sixth and seventh floors",
+   "url": "https://investors.bxp.com/node/36051/pdf"
+  }
+ },
+ "dropbox@b-50-hawthorne-st": {
+  "whole": true,
+  "source": {
+   "label": "Connect CRE \u00b7 Dropbox leases all of 50 Hawthorne",
+   "url": "https://www.connectcre.com/stories/dropbox-decagon-sign-san-francisco-headquarters-leases-with-bxp/"
+  }
+ },
+ "exa@b-3180-18th-st": {
+  "whole": true,
+  "source": {
+   "label": "Traded \u00b7 Exa takes over the Pioneer Building",
+   "url": "https://traded.co/deals/california/office/lease/exa-leases-40000-square-feet-at-pioneer-building-in-san-francisco-s-mission-district/"
+  }
+ },
+ "faire@b-100-potrero-ave": {
+  "whole": true,
+  "source": {
+   "label": "Office Snapshots \u00b7 Faire's three-story headquarters at 100 Potrero",
+   "url": "https://officesnapshots.com/2021/10/04/faire-headquarters-san-francisco/"
+  }
+ },
+ "frontier-tower@b-995-market-st": {
+  "whole": true,
+  "source": {
+   "label": "CommercialCafe \u00b7 Frontier Tower, 16 stories",
+   "url": "https://www.commercialcafe.com/coworking-property/us/ca/san-francisco/frontier-tower/"
+  }
+ },
+ "google@b-510-townsend-st": {
+  "whole": true,
+  "source": {
+   "label": "The Real Deal \u00b7 Google Cloud subleases the seven-story 510 Townsend",
+   "url": "https://therealdeal.com/sanfrancisco/2022/07/05/google-cloud-subleases-300k-sf-in-soma-office-building"
+  }
+ },
+ "lambda@b-45-fremont-st": {
+  "count": 1,
+  "source": {
+   "label": "The Real Deal \u00b7 Lambda subleases a full floor at 45 Fremont",
+   "url": "https://therealdeal.com/san-francisco/2024/12/12/ai-firm-lambda-takes-20k-sf-in-sfs-financial-district/"
+  }
+ },
+ "lightspeed@b-2-south-park-st": {
+  "floors": [
+   2
+  ],
+  "source": {
+   "label": "Lightspeed \u00b7 2 S Park St, Floor 2",
+   "url": "https://lsvp.com/global-presence/lightspeed-u-s/"
+  }
+ },
+ "linkedin@b-222-2nd-st": {
+  "floors": [
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "source": {
+   "label": "The Real Deal \u00b7 LinkedIn renews floors 9 to 15",
+   "url": "https://therealdeal.com/san-francisco/2025/06/30/linkedin-renews-san-francisco-office-lease"
+  }
+ },
+ "lyft@b-185-berry-st": {
+  "floors": [
+   4,
+   5
+  ],
+  "source": {
+   "label": "Lyft lease amendment (SEC) \u00b7 suites on the fourth and fifth floors",
+   "url": "https://www.sec.gov/Archives/edgar/data/1759509/000175950925000025/exhibit1016iv-seventhamend.htm"
+  }
+ },
+ "nfx@b-32-page-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "source": {
+   "label": "Mass Investor Database \u00b7 34 Page Street Suite 200",
+   "url": "https://www.massinvestordatabase.com/NFX/investmentfirm.php"
+  }
+ },
+ "notion@b-685-market-st": {
+  "count": 5,
+  "source": {
+   "label": "The Real Deal \u00b7 Notion leases five floors",
+   "url": "https://therealdeal.com/sanfrancisco/2024/11/05/notion-signs-lease-for-headquarters-in-san-francisco"
+  }
+ },
+ "openai@b-1455-3rd-st": {
+  "whole": true,
+  "source": {
+   "label": "CoStar \u00b7 OpenAI subleases 1455 and 1515 Third St",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade"
+  }
+ },
+ "openai@b-1515-3rd-st": {
+  "whole": true,
+  "source": {
+   "label": "CoStar \u00b7 OpenAI subleases 1455 and 1515 Third St",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade"
+  }
+ },
+ "openai@b-550-terry-a-francois-blvd": {
+  "whole": true,
+  "source": {
+   "label": "CoStar \u00b7 OpenAI full-building lease",
+   "url": "https://www.costar.com/article/2129899755/openai-ramps-up-san-francisco-expansion-with-latest-full-building-lease"
+  }
+ },
+ "pinterest@b-651-brannan-st": {
+  "whole": true,
+  "source": {
+   "label": "Novo Construction \u00b7 Pinterest across all four floors",
+   "url": "https://www.novoconstruction.com/corporate-interiors/pinterest"
+  }
+ },
+ "postman@b-1-market-st": {
+  "floors": [
+   7,
+   8
+  ],
+  "source": {
+   "label": "The Real Deal \u00b7 Postman on the seventh and eighth floors",
+   "url": "https://therealdeal.com/san-francisco/2025/08/01/latest-ai-focused-company-grabs-san-francisco-offices"
+  }
+ },
+ "scale-ai@b-650-townsend-st": {
+  "count": 3,
+  "source": {
+   "label": "GlobeSt \u00b7 Scale AI subleases three floors",
+   "url": "https://www.globest.com/2024/05/31/ai-data-firm-inks-top-san-francisco-office-lease"
+  }
+ },
+ "thinking-machines-lab@b-2300-harrison-st": {
+  "whole": true,
+  "source": {
+   "label": "Traded \u00b7 Thinking Machines leases the 72,500 sf building",
+   "url": "https://traded.co/deals/california/office/lease/2300-harrison-street/"
+  }
+ },
+ "uber@b-1515-3rd-st": {
+  "gone": true,
+  "source": {
+   "label": "The Real Deal \u00b7 OpenAI subleased 1515 Third St from Uber",
+   "url": "https://therealdeal.com/sanfrancisco/2023/10/29/openai-subleases-two-san-francisco-buildings-from-uber"
+  }
+ },
+ "vercel@b-201-mission-st": {
+  "floors": [
+   2,
+   3
+  ],
+  "source": {
+   "label": "CoStar \u00b7 Vercel on the second and third floors",
+   "url": "https://www.costar.com/article/173427171/ai-startups-chip-away-at-san-franciscos-sublet-availability-with-latest-expansion-deal"
+  }
+ },
+ "xai@b-3180-18th-st": {
+  "gone": true,
+  "source": {
+   "label": "Traded \u00b7 Exa took over the building from xAI",
+   "url": "https://traded.co/deals/california/office/lease/exa-leases-40000-square-feet-at-pioneer-building-in-san-francisco-s-mission-district/"
+  }
+ }
+}

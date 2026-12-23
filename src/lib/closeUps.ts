@@ -1,0 +1,51 @@
+import type { Map as CityMap } from "maplibre-gl";
+import { cityIcons } from "./cityIcons";
+import type { GeoBuilder, LANDMARK_BUILDERS } from "./landmarks3d";
+
+/**
+ * Models that load as they come into view near street level: a corner, the
+ * corner across from it and the height of the box they fill, the zoom they
+ * appear from, the model, and the distant outline it takes the place of.
+ * The map reads this list only once it is close, so that an entry here costs
+ * the first load nothing.
+ */
+type Models = typeof LANDMARK_BUILDERS;
+export type CloseUp = [number, number, number, number, number, number, () => Promise<Models>, string?];
+const closest: CloseUp[] = [
+  [-122.4201, 37.7808, -122.4151, 37.7784, 100, 15, async () => (await import("./civicCenter")).civicCenter, "Civic outline"],
+  [-122.4015, 37.7865, -122.3997, 37.785, 100, 15, async () => (await import("./sfmoma")).sfmoma, "Museum outline"],
+  [-122.3913, 37.7798, -122.3877, 37.7773, 60, 15, async () => (await import("./ballpark")).ballpark, "Ballpark outline"],
+  [-122.3945, 37.7966, -122.3923, 37.7945, 83, 15, async () => (await import("./ferryBuilding")).ferryBuilding, "Ferry Building"],
+  [-122.4043, 37.7926, -122.4032, 37.7918, 30, 15, async () => (await import("./gianniniPlaza")).gianniniPlaza],
+  [-122.4009, 37.7928, -122.4, 37.7923, 220, 14.5, async () => (await import("./californiaCenter")).californiaCenter],
+  [-122.3957, 37.7901, -122.3948, 37.7894, 245, 15, async () => (await import("./fremont181")).fremont181, "181 Fremont"],
+  [-122.4026, 37.7956, -122.4019, 37.7948, 40, 15, async () => (await import("./redwoodPark")).redwoodPark],
+  [-122.3974, 37.7902, -122.3964, 37.7894, 326, 15, async () => (await import("./salesforceTower")).salesforceTower],
+  [-122.3912, 37.7925, -122.3888, 37.7901, 25, 14.5, async () => (await import("./rinconPark")).rinconPark],
+  [-122.3898, 37.7701, -122.3848, 37.7665, 14, 15, async () => (await import("./bayfrontPark")).bayfrontPark],
+  [-122.3878, 37.782, -122.3842, 37.7779, 20, 15, async () => (await import("./southBeachHarbor")).southBeachHarbor],
+  [-122.3918, 37.7785, -122.3885, 37.7764, 26, 15, async () => (await import("./bascule")).bascule],
+  [-122.3918, 37.7785, -122.3885, 37.7764, 14, 15, async () => (await import("./willieMaysPlaza")).willieMaysPlaza],
+  [-122.3988, 37.7906, -122.3951, 37.7876, 35, 14.5, async () => (await import("./salesforcePark")).salesforcePark],
+  [-122.3988, 37.788, -122.3956, 37.7859, 50, 15, async () => (await import("./busBridge")).busBridge],
+  // What stands around the glass offices from Mission Street south.
+  [-122.4005, 37.7915, -122.386, 37.7645, 140, 15, async () => (await import("./glassOffices")).glassOffices],
+  [-122.3961, 37.7854, -122.3952, 37.7848, 20, 15, async () => (await import("./marathonPlaza")).marathonPlaza],
+  [-122.3945, 37.7922, -122.3937, 37.7915, 14, 15, async () => (await import("./pyramidPlaza")).pyramidPlaza],
+  [-122.3983, 37.7893, -122.3975, 37.7887, 24, 15, async () => (await import("./sunTerrace")).sunTerrace],
+  [-122.4004, 37.7893, -122.3999, 37.7889, 16, 15, async () => (await import("./greenHouse")).greenHouse],
+  [-122.3932, 37.7677, -122.3915, 37.7669, 62, 15, async () => (await import("./genentechHall")).genentechHall],
+  [-122.4065, 37.796, -122.3945, 37.788, 180, 15, async () => (await import("./financialDistrict")).financialDistrict],
+  [-122.4061, 37.8026, -122.4055, 37.8022, 160, 15, async () => (await import("./northWaterfront")).coitTower, "Coit Tower"],
+  [-122.3995, 37.803, -122.396, 37.8006, 20, 15, async () => (await import("./northWaterfront")).exploratorium, "Exploratorium"],
+  [-122.3892, 37.7691, -122.3859, 37.767, 75, 15, async () => (await import("./thriveCity")).thriveCity, "Arena outline"],
+];
+
+export const closeUps = (builder: GeoBuilder, replaceOutline: (name: string, models: Models) => Models) =>
+  [...closest, ...cityIcons].map(([west, north, east, south, high, zoom, load, outline]) => ({
+    min: builder.merc(west, north, 0),
+    max: builder.merc(east, south, high),
+    nearby: (map: CityMap) => map.getZoom() >= zoom,
+    load: async () => (outline ? replaceOutline(outline, await load()) : load()),
+    requested: false,
+  }));

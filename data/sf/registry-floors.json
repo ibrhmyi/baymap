@@ -1,0 +1,1187 @@
+{
+ "11x@b-677-harrison-st": {
+  "whole": true,
+  "registration": "1402682-10-251-1175801",
+  "name": "11x Ai Inc."
+ },
+ "accenture@b-415-mission-st": {
+  "floors": [
+   31,
+   32,
+   33,
+   34,
+   35
+  ],
+  "suite": false,
+  "full": "415 Mission St 31 To 35",
+  "registration": "1213509-02-191-0192184",
+  "name": "Flik International Corporation - Accenture"
+ },
+ "adept@b-660-alabama-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "660 Alabama St Ste 3",
+  "registration": "1306752-06-221-1135752",
+  "name": "Adept Ai Labs Inc."
+ },
+ "airweave@b-865-florida-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "865 Florida St Apt 1",
+  "registration": "1412954-02-261-1180234",
+  "name": "Airweave Technologies LLC"
+ },
+ "ambient-ai@b-535-mission-st-1544": {
+  "floors": [
+   15
+  ],
+  "suite": true,
+  "full": "535 Mission St 1544",
+  "registration": "1282224-07-211-1126174",
+  "name": "Ambient Ai Inc."
+ },
+ "arable@b-51-federal-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "51 Federal St Ste 301",
+  "registration": "1343104-09-231-1099119",
+  "name": "Arable Labs Inc."
+ },
+ "arkestro@b-60-29th-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "60 29th St Unit 148",
+  "registration": "1310718-07-221-1116003",
+  "name": "Arkestro Inc."
+ },
+ "autodesk@b-1-market-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "1 Market St Ste 500",
+  "registration": "0319557-02-001-0319557",
+  "name": "Gallery Break Rm 1 Market 2f"
+ },
+ "ava-software-company@b-1355-market-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "1355 Market St 488",
+  "registration": "1245761-02-201-1111647",
+  "name": "Ava"
+ },
+ "bank-of-america@b-555-california-st": {
+  "floors": [
+   4
+  ],
+  "suite": false,
+  "full": "555 California St Fl 4",
+  "registration": "1218014-04-191-0386112",
+  "name": "Bank Of America Corporation"
+ },
+ "better-health@b-680-8th-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "680 8th St Ste 240 Unit G",
+  "registration": "1242164-01-201-1110197",
+  "name": "Better Health Supplies, Inc."
+ },
+ "better-tomorrow@b-11-pearl-st": {
+  "whole": true,
+  "registration": "1274259-04-211-1123206",
+  "name": "Better Tomorrow Ventures"
+ },
+ "blackstone@b-101-california-st": {
+  "floors": [
+   44
+  ],
+  "suite": true,
+  "full": "101 California St Ste 44",
+  "registration": "1368859-08-241-1154903",
+  "name": "Blackstone Administrative Services Partnership L.P."
+ },
+ "blindpay@b-600-california-st": {
+  "floors": [
+   13
+  ],
+  "suite": true,
+  "full": "600 California St Ste 13-0",
+  "registration": "1424936-06-261-1185336",
+  "name": "Blind Pay, Inc."
+ },
+ "bootloop@b-1616-california-st": {
+  "whole": true,
+  "registration": "1420615-04-261-1183478",
+  "name": "Bootloop Inc."
+ },
+ "campfire-2@b-300-montgomery-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "300 Montgomery St Ste 500",
+  "registration": "1412901-02-261-1180211",
+  "name": "Campfire Software, Inc."
+ },
+ "canary@b-27-maiden-ln": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "27 Maiden Ln Rm 318",
+  "registration": "1056452-02-161-0485455",
+  "name": "Canary LLC"
+ },
+ "carta@b-333-bush-st": {
+  "floors": [
+   23
+  ],
+  "suite": false,
+  "full": "333 Bush St Fl 23",
+  "registration": "1414311-03-261-1180802",
+  "name": "Carta"
+ },
+ "cartesia@b-555-de-haro-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "555 De Haro St Ste 300",
+  "registration": "1397312-08-251-1157105",
+  "name": "Cartesia Inc"
+ },
+ "chalk@b-55-stockton-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "55 Stockton St Ste 400",
+  "registration": "1413889-03-261-1180613",
+  "name": "Chalk Ai, Inc."
+ },
+ "championeffect@b-41-decatur-st": {
+  "whole": true,
+  "registration": "1438578-12-261-1191278",
+  "name": "Championeffect Inc."
+ },
+ "chime@b-101-california-st": {
+  "floors": [
+   5
+  ],
+  "suite": false,
+  "full": "101 California St Fl 5",
+  "registration": "1368395-08-241-1073669",
+  "name": "Chime Payments, Inc."
+ },
+ "cionic-inc@b-850-battery-st": {
+  "whole": true,
+  "registration": "1367553-08-241-1097780",
+  "name": "Cionic, Inc"
+ },
+ "cisco@b-500-terry-francois-blvd": {
+  "floors": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "suite": true,
+  "full": "500 Terry A Francois Blvd 4",
+  "registration": "1298586-02-221-0920033",
+  "name": "Appdynamics"
+ },
+ "classdojo@b-735-tehama-st": {
+  "whole": true,
+  "registration": "1010102-10-141-0478106",
+  "name": "Classdojo"
+ },
+ "clay@b-220-montgomery-st": {
+  "floors": [
+   6
+  ],
+  "suite": true,
+  "full": "220 Montgomery St Ste 645",
+  "registration": "1431350-09-261-1188091",
+  "name": "Mosser Group Holdings LLC"
+ },
+ "commonwealth-club@b-110-the-embarcadero": {
+  "whole": true,
+  "registration": "1020897-02-151-0428899",
+  "name": "Commonwealth Club Of Ca"
+ },
+ "conductorone@b-604-mission-st": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "604 Mission St Ste 700",
+  "registration": "1348216-12-231-1153137",
+  "name": "Conductorone, Inc"
+ },
+ "corelayer@b-1938-union-st": {
+  "whole": true,
+  "registration": "1439726-12-261-1183777",
+  "name": "Corelayer"
+ },
+ "correlation-ventures@b-650-california-st-ofc-5-15": {
+  "floors": [
+   6
+  ],
+  "suite": true,
+  "full": "650 California St 06-147",
+  "registration": "1158988-08-171-1074004",
+  "name": "Correlation Ventures"
+ },
+ "corvera@b-535-mission-st": {
+  "floors": [
+   18
+  ],
+  "suite": true,
+  "full": "535 Mission Street St # 1835",
+  "registration": "1430123-08-261-1187591",
+  "name": "Corvera"
+ },
+ "cribl@b-22-4th-st": {
+  "floors": [
+   13
+  ],
+  "suite": true,
+  "full": "22 4th St Fl 1300",
+  "registration": "1340155-08-231-1086660",
+  "name": "Cribl Inc Office"
+ },
+ "crusoe@b-225-bush-st": {
+  "floors": [
+   15
+  ],
+  "suite": true,
+  "full": "225 Bush St Unit 15",
+  "registration": "1392739-06-251-1106064",
+  "name": "Crusoe Energy Systems LLC"
+ },
+ "deepnight@b-48-2nd-st": {
+  "floors": [
+   4
+  ],
+  "suite": false,
+  "full": "48 2nd St Fl 4",
+  "registration": "1417607-04-261-1159771",
+  "name": "Deepnight Inc."
+ },
+ "descript@b-385-grove-st": {
+  "whole": true,
+  "registration": "1161371-09-171-1076241",
+  "name": "Descript Inc"
+ },
+ "dipsea@b-25-taylor-st-401": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "25 Taylor St 401",
+  "registration": "1207444-12-181-1095867",
+  "name": "Dipsea, Inc."
+ },
+ "distyl-ai@b-55-hawthorne-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "55 Hawthorne St Ste 400",
+  "registration": "1400252-09-251-1144667",
+  "name": "New Office"
+ },
+ "dover@b-130-bush-st-7": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "130 Bush St 7",
+  "registration": "1249920-04-201-1113401",
+  "name": "Dover"
+ },
+ "dynamo-ai@b-650-california-st-ofc-5-15": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "650 California St Ofc 5-15",
+  "registration": "1433178-09-261-1148172",
+  "name": "Dynamo Ai"
+ },
+ "eff@b-815-eddy-st": {
+  "whole": true,
+  "registration": "0954908-02-001-0954908",
+  "name": "Electronic Frontier Foundation"
+ },
+ "electric-capital@b-76-south-park": {
+  "whole": true,
+  "registration": "1263262-11-201-1118736",
+  "name": "Electric Capital Partners LLC"
+ },
+ "excision-biotherapeutics@b-988-market-st": {
+  "floors": [
+   2
+  ],
+  "suite": false,
+  "full": "988 Market St Fl 2",
+  "registration": "1267115-01-211-1120342",
+  "name": "Excision Biotherapeutics Inc"
+ },
+ "expedia@b-114-sansome-st": {
+  "floors": [
+   11
+  ],
+  "suite": true,
+  "full": "114 Sansome St Rm 1100",
+  "registration": "1078255-06-161-0437869",
+  "name": "Expedia Inc"
+ },
+ "fifth-wall@b-1-letterman-dr": {
+  "floors": [
+   3,
+   4,
+   5
+  ],
+  "suite": true,
+  "full": "1 Letterman Dr Ste C3-5",
+  "registration": "1325704-02-231-1143671",
+  "name": "Fifth Wall Ventures Management, LLC"
+ },
+ "flai@b-1550-bryant-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "1550 Bryant St Ste 460",
+  "registration": "1432278-09-261-1188492",
+  "name": "Flai Technologies Inc."
+ },
+ "flux@b-340-bryant-st": {
+  "floors": [
+   3
+  ],
+  "suite": false,
+  "full": "340 Bryant St Fl 3",
+  "registration": "1420356-04-261-1183366",
+  "name": "Flux"
+ },
+ "foundation-robotics@b-617-bryant-st": {
+  "whole": true,
+  "registration": "1387207-04-251-1169296",
+  "name": "Foundation"
+ },
+ "founders-fund@b-1-letterman-dr": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "1 Letterman Dr Ste C420",
+  "registration": "0436557-01-001-0436557",
+  "name": "Founders Fund LLC"
+ },
+ "full-harvest@b-351-california-st": {
+  "floors": [
+   13
+  ],
+  "suite": true,
+  "full": "351 California St Ste 1300",
+  "registration": "1305683-05-221-1056622",
+  "name": "Full Harvest Technologies, Inc."
+ },
+ "gamma@b-555-de-haro-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "555 De Haro St Ste 380",
+  "registration": "1386218-04-251-1119051",
+  "name": "Gamma Tech, Inc."
+ },
+ "gen-digital@b-795-folsom-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "795 Folsom St 1 First",
+  "registration": "1260091-09-201-0913089",
+  "name": "Nortonlifelock Inc"
+ },
+ "ggu@b-8-tapia-dr": {
+  "whole": true,
+  "registration": "1434625-10-261-0384461",
+  "name": "Golden Gate University"
+ },
+ "goodfire@b-1265-battery-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "1265 Battery St Ste 300",
+  "registration": "1386412-04-251-1168962",
+  "name": "Goodfire Ai, Inc."
+ },
+ "google@b-345-spear-st": {
+  "floors": [
+   5
+  ],
+  "suite": false,
+  "full": "345 Spear St Fl 5",
+  "registration": "1355434-03-241-1155184",
+  "name": "Guckenheimer At Google SF"
+ },
+ "gray-area@b-2665-mission-st": {
+  "whole": true,
+  "registration": "1022209-03-151-0442473",
+  "name": "Gray Area Foundtn For The Arts"
+ },
+ "greenlite-ai@b-612-howard-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "612 Howard St Ste 500",
+  "registration": "1424537-06-261-1185156",
+  "name": "Bretton Ai, Inc."
+ },
+ "happyco@b-1000-van-ness-ave-3": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "1000 Van Ness Ave 3",
+  "registration": "1190614-06-181-0478174",
+  "name": "Happyco, Inc."
+ },
+ "headspace@b-595-market-st": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "595 Market St Fl 700",
+  "registration": "1338054-07-231-1089552",
+  "name": "Headsapce Inc."
+ },
+ "heavybit@b-523-octavia-st": {
+  "whole": true,
+  "registration": "1347111-11-231-0468831",
+  "name": "Heavybit Inc"
+ },
+ "hint-health@b-149-new-montgomery-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "149 New Montgomery St Rm 309",
+  "registration": "1225265-06-191-0485967",
+  "name": "Hint Health, Inc."
+ },
+ "hive@b-100-1st-st": {
+  "floors": [
+   11
+  ],
+  "suite": false,
+  "full": "100 1st St Fl 11",
+  "registration": "1354413-02-241-1027544",
+  "name": "Hive"
+ },
+ "hubilo@b-505-montgomery-st": {
+  "floors": [
+   10
+  ],
+  "suite": false,
+  "full": "505 Montgomery St 10th Fl",
+  "registration": "1406890-12-251-1177674",
+  "name": "Hubilo Technologies Inc"
+ },
+ "human-interest@b-655-montgomery-st": {
+  "floors": [
+   15,
+   18
+  ],
+  "suite": true,
+  "full": "655 Montgomery St Ste 1500",
+  "registration": "1382470-03-251-1021896",
+  "name": "Human Interest Advisors LLC"
+ },
+ "hyperbound@b-512-2nd-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "512 2nd St Fl 100",
+  "registration": "1395393-07-251-1172637",
+  "name": "Hyperbound"
+ },
+ "index-ventures@b-139-townsend-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "139 Townsend St 505",
+  "registration": "1081871-07-161-0462557",
+  "name": "Index Ventures (U.S) Inc"
+ },
+ "intercom@b-55-2nd-st": {
+  "floors": [
+   4,
+   5,
+   25
+  ],
+  "suite": true,
+  "full": "55 2nd St Ste 2500",
+  "registration": "1314274-09-221-0470793",
+  "name": "Intercom - 25th Floor"
+ },
+ "jasper-ridge@b-1-letterman-dr": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "1 Letterman Dr Ste A370",
+  "registration": "1409784-02-261-1178949",
+  "name": "Jasper Ridge Partners - San Francisco Office"
+ },
+ "julius@b-114-sansome-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "114 Sansome St Ste 210",
+  "registration": "1408879-01-261-1173112",
+  "name": "Julius Ai"
+ },
+ "kkr@b-555-california-st": {
+  "floors": [
+   50
+  ],
+  "suite": false,
+  "full": "555 California St 50th Fl",
+  "registration": "1039670-09-151-1018432",
+  "name": "Kkr"
+ },
+ "kleiner-perkins@b-101-south-park-st": {
+  "whole": true,
+  "registration": "1145103-05-171-0390610",
+  "name": "Kleiner Perkins Caufield Byers"
+ },
+ "levro@b-128-king-st": {
+  "floors": [
+   3
+  ],
+  "suite": false,
+  "full": "128 King St Fl 3",
+  "registration": "1418578-04-261-1174365",
+  "name": "Wework"
+ },
+ "mach9@b-38-bluxome-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "38 Bluxome St Ste 105",
+  "registration": "1434702-10-261-1189568",
+  "name": "Mach9 Robotics Inc."
+ },
+ "maveron@b-1550-bryant-st": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "1550 Bryant St Unit 7-7",
+  "registration": "1288989-10-211-0444676",
+  "name": "Maveron LLC"
+ },
+ "mckesson@b-1-post-st": {
+  "floors": [
+   29,
+   30
+  ],
+  "suite": false,
+  "full": "1 Post St Fl 30",
+  "registration": "0045794-01-001-0045794",
+  "name": "Mckesson Service"
+ },
+ "mercor@b-181-fremont-st": {
+  "floors": [
+   33
+  ],
+  "suite": false,
+  "full": "181 Fremont St Fl 33",
+  "registration": "1419989-04-261-1183192",
+  "name": "Mercor.Io Corporation"
+ },
+ "mercury@b-333-bush-st": {
+  "floors": [
+   19
+  ],
+  "suite": true,
+  "full": "333 Bush St Ste 1900",
+  "registration": "1366589-07-241-1160553",
+  "name": "Mercury Brokering, LLC"
+ },
+ "mindsdb@b-3154-17th-st": {
+  "whole": true,
+  "registration": "1386371-04-251-1168944",
+  "name": "Mindsdb"
+ },
+ "moad@b-685-mission-st": {
+  "whole": true,
+  "registration": "0475913-01-001-0475913",
+  "name": "Museum Of African Diaspora"
+ },
+ "mux@b-88-stevenson-st": {
+  "whole": true,
+  "registration": "1419507-04-261-1023790",
+  "name": "Mux, Inc."
+ },
+ "nebius@b-274-brannan-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "274 Brannan St Ste 500",
+  "registration": "1438543-12-261-1191262",
+  "name": "San Francisco Office"
+ },
+ "obvious-ventures@b-190-pacific-ave": {
+  "whole": true,
+  "registration": "1316511-10-221-1024321",
+  "name": "Obvious Ventures"
+ },
+ "okta-ventures@b-100-1st-st": {
+  "floors": [
+   6
+  ],
+  "suite": true,
+  "full": "100 1st St Ste 600",
+  "registration": "1399538-09-251-1174426",
+  "name": "Okta Federal, Inc."
+ },
+ "omada-health@b-500-sansome-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "500 Sansome St 200",
+  "registration": "1022784-03-151-0479644",
+  "name": "Omada Health"
+ },
+ "oneschema@b-466-geary-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "466 Geary St Ste 100",
+  "registration": "1309641-07-221-1136882",
+  "name": "Oneschema Ai Inc."
+ },
+ "open-philanthropy@b-182-howard-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "182 Howard St Unit 225",
+  "registration": "1166394-11-171-1078606",
+  "name": "Open Philanthropy Project LLC"
+ },
+ "openai@b-1800-owens-st": {
+  "floors": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "suite": true,
+  "full": "1800 Owens St Unit 1-4",
+  "registration": "1425251-06-261-1099590",
+  "name": "Openai Opco, LLC"
+ },
+ "parley@b-582-market-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "582 Market St Ste 204",
+  "registration": "1386892-04-251-1159708",
+  "name": "Parley Technologies, Inc."
+ },
+ "patreon@b-600-townsend-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "600 Townsend St 500",
+  "registration": "1199513-08-181-0488056",
+  "name": "Patreon Inc"
+ },
+ "pax@b-51-federal-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "51 Federal St #200",
+  "registration": "1427371-07-261-1163599",
+  "name": "Pax Ai"
+ },
+ "payjoy@b-655-4th-st": {
+  "whole": true,
+  "registration": "1207650-12-181-1060358",
+  "name": "Payjoy"
+ },
+ "paypal@b-425-market-st": {
+  "floors": [
+   12
+  ],
+  "suite": true,
+  "full": "425 Market St 1200",
+  "registration": "1219617-04-191-1007312",
+  "name": "Paypal, Inc."
+ },
+ "periodic-labs@b-600-california-st": {
+  "floors": [
+   13
+  ],
+  "suite": true,
+  "full": "600 California St Ste 13-0",
+  "registration": "1389765-05-251-1170326",
+  "name": "Periodic Labs, Inc."
+ },
+ "physical-intelligence@b-396-treat-ave": {
+  "whole": true,
+  "registration": "1404392-11-251-1176574",
+  "name": "Physical Intelligence"
+ },
+ "picnicai@b-850-folsom-st": {
+  "whole": true,
+  "registration": "1288775-10-211-1007105",
+  "name": "Mission Health Labs Inc"
+ },
+ "precursor@b-580-pacific-ave": {
+  "whole": true,
+  "registration": "1298665-02-221-1125049",
+  "name": "Precursor Ventures Management"
+ },
+ "qualia-company@b-201-mission-st": {
+  "floors": [
+   18
+  ],
+  "suite": true,
+  "full": "201 Mission St Ste 1800",
+  "registration": "1209962-01-191-1029227",
+  "name": "Qualia Labs, Inc."
+ },
+ "qualified@b-140-new-montgomery-st": {
+  "floors": [
+   14
+  ],
+  "suite": true,
+  "full": "140 New Montgomery St # 1400a",
+  "registration": "1388601-05-251-1169855",
+  "name": "Qualified.Com, Inc."
+ },
+ "raise-robotics@b-61-bluxome-st": {
+  "whole": true,
+  "registration": "1388221-05-251-1169713",
+  "name": "Raise Robotics, Inc."
+ },
+ "recall-ai@b-475-brannan-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "475 Brannan St Ste 220",
+  "registration": "1428508-07-261-1184812",
+  "name": "Hyperdoc, Inc Dba Recall Ai"
+ },
+ "rentberry@b-201-spear-st-1100": {
+  "floors": [
+   11
+  ],
+  "suite": true,
+  "full": "201 Spear St 1100",
+  "registration": "1147755-05-171-1070762",
+  "name": "Rentberry Inc."
+ },
+ "revel-pharmaceuticals-inc@b-2325-3rd-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "2325 3rd St Ste 214",
+  "registration": "1433175-09-261-1108312",
+  "name": "Revel Pharmaceuticals, Inc."
+ },
+ "revl@b-1268-folsom-st": {
+  "whole": true,
+  "registration": "1384094-03-251-1066903",
+  "name": "Revl Inc."
+ },
+ "rothys@b-2448-fillmore-st": {
+  "whole": true,
+  "registration": "1206904-12-181-1077583",
+  "name": "Rothy's"
+ },
+ "runsybil@b-1875-mission-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "1875 Mission St Apt 103",
+  "registration": "1415448-03-261-1181252",
+  "name": "Runsybil Corp"
+ },
+ "salesforce@b-415-mission-st": {
+  "floors": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   61
+  ],
+  "suite": false,
+  "full": "415 Mission St 61",
+  "registration": "1247761-02-201-0327980",
+  "name": "Salesforce"
+ },
+ "salient@b-1700-montgomery-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "1700 Montgomery St Ste 310",
+  "registration": "1415528-03-261-1181283",
+  "name": "Salient"
+ },
+ "samsung-research@b-201-spear-st": {
+  "floors": [
+   16
+  ],
+  "suite": true,
+  "full": "201 Spear St Rm 1600",
+  "registration": "1077765-06-161-0476391",
+  "name": "Samsung Research America"
+ },
+ "sanity@b-351-california-st": {
+  "floors": [
+   6
+  ],
+  "suite": true,
+  "full": "351 California St Ste 650",
+  "registration": "1349866-01-241-1128541",
+  "name": "Sanity Us, Inc"
+ },
+ "servicenow@b-101-green-st": {
+  "whole": true,
+  "registration": "1437429-11-261-0479604",
+  "name": "Servicenow Inc"
+ },
+ "shef@b-165-jessie-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "165 Jessie St #4",
+  "registration": "1257380-08-201-1102389",
+  "name": "Shef, Inc."
+ },
+ "skycatch@b-1245-folsom-st": {
+  "whole": true,
+  "registration": "1383313-03-251-1000482",
+  "name": "Skycatch Inc."
+ },
+ "slow@b-1006-kearny-st": {
+  "whole": true,
+  "registration": "1180613-02-181-1084300",
+  "name": "Slow Ventures"
+ },
+ "spark@b-332-pine-st": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "332 Pine St Ste 7",
+  "registration": "1302146-04-221-1133983",
+  "name": "Spark Capital Partners, LLC"
+ },
+ "stoa@b-156-2nd-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "156 2nd St Ste 509",
+  "registration": "1434789-10-261-1189609",
+  "name": "Stoa Markets, Inc."
+ },
+ "sundae@b-123-mission-st-1600": {
+  "floors": [
+   16
+  ],
+  "suite": true,
+  "full": "123 Mission St 1600",
+  "registration": "1213849-02-191-1098680",
+  "name": "Sundae, Inc."
+ },
+ "surge-ai@b-535-mission-st": {
+  "floors": [
+   27
+  ],
+  "suite": true,
+  "full": "535 Mission St Ste 2700",
+  "registration": "1410049-02-261-1179046",
+  "name": "Surge Labs, Inc"
+ },
+ "symbolica@b-345-california-st": {
+  "floors": [
+   6
+  ],
+  "suite": true,
+  "full": "345 California St Ste 600-",
+  "registration": "1420903-04-261-1183604",
+  "name": "Symbolica Ai, Inc."
+ },
+ "sysdig@b-135-main-st": {
+  "floors": [
+   21
+  ],
+  "suite": true,
+  "full": "135 Main St # 21",
+  "registration": "1328045-03-231-1028566",
+  "name": "Sysdig, Inc."
+ },
+ "together-ai@b-2-henry-adams-st": {
+  "floors": [
+   5
+  ],
+  "suite": false,
+  "full": "2 Henry Adams St Fl 5",
+  "registration": "1426625-07-261-1154694",
+  "name": "Together Computer, Inc."
+ },
+ "truewind@b-577-2nd-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "577 2nd St Ste 200",
+  "registration": "1401572-10-251-1175314",
+  "name": "Truewind Technologies, Inc."
+ },
+ "trunk-technologies-inc@b-14-mint-plz": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "14 Mint St Ste 400",
+  "registration": "1307085-06-221-1135888",
+  "name": "Trunk"
+ },
+ "twitch@b-350-bush-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "350 Bush St Ste 200",
+  "registration": "1194257-07-181-1088632",
+  "name": "Twitch Interactive Inc"
+ },
+ "ucsf@b-600-16th-st": {
+  "whole": true,
+  "registration": "1374943-11-241-0046324",
+  "name": "Canteen - Ucsf"
+ },
+ "unbound@b-605-market-st": {
+  "floors": [
+   5
+  ],
+  "suite": true,
+  "full": "605 Market St Unit 507",
+  "registration": "1408018-01-261-1178190",
+  "name": "Unbound"
+ },
+ "unlearn-ai@b-303-2nd-st": {
+  "floors": [
+   4
+  ],
+  "suite": true,
+  "full": "303 2nd St Ste N460",
+  "registration": "1348541-12-231-1116410",
+  "name": "Unlearn.Ai, Inc."
+ },
+ "unsloth-ai@b-505-montgomery-st": {
+  "floors": [
+   10
+  ],
+  "suite": false,
+  "full": "505 Montgomery St Fl 10",
+  "registration": "1382456-03-251-1167290",
+  "name": "Unsloth Ai Inc."
+ },
+ "unusual-ventures@b-434-pacific-ave": {
+  "whole": true,
+  "registration": "1408990-01-261-1142063",
+  "name": "Unusual Ventures"
+ },
+ "upfront-ventures@b-164-townsend-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "164 Townsend St Unit 1",
+  "registration": "1304708-05-221-1135025",
+  "name": "Upfront Ventures Management, LLC"
+ },
+ "vendia@b-542-natoma-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "542 Natoma St Unit 2b",
+  "registration": "1416507-03-261-1181705",
+  "name": "Vendia, Inc."
+ },
+ "vivino@b-100-montgomery-st": {
+  "floors": [
+   20
+  ],
+  "suite": true,
+  "full": "100 Montgomery St Ste 2000",
+  "registration": "1184827-04-181-1037045",
+  "name": "Vivino Inc."
+ },
+ "voxel@b-425-2nd-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "425 2nd St Ste 300",
+  "registration": "1331495-05-231-1146149",
+  "name": "Voxel Labs Inc"
+ },
+ "waabi@b-1407-indiana-st": {
+  "whole": true,
+  "registration": "1415587-03-261-1181314",
+  "name": "Waabi Us Inc"
+ },
+ "weights-biases@b-400-alabama-st": {
+  "floors": [
+   2
+  ],
+  "suite": true,
+  "full": "400 Alabama St Ste 202",
+  "registration": "1432918-09-261-1188765",
+  "name": "Weights And Biases, LLC"
+ },
+ "wildflower-health@b-220-halleck-st": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "220 Halleck St Ste G100",
+  "registration": "1158082-08-171-0481569",
+  "name": "Wildflower Health, Inc."
+ },
+ "workato@b-600-illinois-st": {
+  "whole": true,
+  "registration": "1406700-12-251-1129906",
+  "name": "Workato, Inc. Ai Coe"
+ },
+ "world-labs@b-640-2nd-st": {
+  "floors": [
+   3
+  ],
+  "suite": true,
+  "full": "640 2nd St Ste 301",
+  "registration": "1413532-02-261-1180468",
+  "name": "World Labs Technologies, Inc."
+ },
+ "xai@b-3180-18-st": {
+  "whole": true,
+  "registration": "1385189-04-251-1168438",
+  "name": "Xai"
+ },
+ "xcell-biosciences@b-455-mission-bay-blvd-south": {
+  "floors": [
+   1
+  ],
+  "suite": true,
+  "full": "455 Mission Bay S Blvd Ste 124",
+  "registration": "1362085-05-241-1029565",
+  "name": "Xcell Biosciences Inc"
+ },
+ "y-combinator@b-560-20th-st": {
+  "whole": true,
+  "registration": "1353781-02-241-1029946",
+  "name": "Y Combinator Management, LLC"
+ },
+ "you-com@b-417-montgomery-st": {
+  "floors": [
+   8
+  ],
+  "suite": false,
+  "full": "417 Montgomery St Fl 8",
+  "registration": "1419204-04-261-1182842",
+  "name": "You.Com"
+ },
+ "zillow@b-535-mission-st": {
+  "floors": [
+   7
+  ],
+  "suite": true,
+  "full": "535 Mission St Ste 700",
+  "registration": "1229604-08-191-1104924",
+  "name": "Zillow, Inc."
+ },
+ "zip@b-680-folsom-st": {
+  "floors": [
+   13
+  ],
+  "suite": false,
+  "full": "680 Folsom St Fl 13",
+  "registration": "1421646-05-261-1123555",
+  "name": "Zip"
+ }
+}

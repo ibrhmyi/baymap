@@ -1,0 +1,1890 @@
+{
+  "abacus-ai": {
+    "provider": "greenhouse",
+    "slug": "abacus",
+    "linked": true
+  },
+  "abridge": {
+    "provider": "ashby",
+    "slug": "abridge"
+  },
+  "abundant": {
+    "provider": "ashby",
+    "slug": "abundant",
+    "linked": true
+  },
+  "adyen": {
+    "provider": "greenhouse",
+    "slug": "adyen",
+    "linked": true
+  },
+  "affirm": {
+    "provider": "greenhouse",
+    "slug": "affirm"
+  },
+  "afterquery": {
+    "provider": "ashby",
+    "slug": "AfterQuery",
+    "linked": true
+  },
+  "agave": {
+    "provider": "ashby",
+    "slug": "Agave",
+    "linked": true
+  },
+  "airbnb": {
+    "provider": "greenhouse",
+    "slug": "airbnb"
+  },
+  "aircall": {
+    "provider": "greenhouse",
+    "slug": "aircallioinc",
+    "linked": true
+  },
+  "airtable": {
+    "provider": "greenhouse",
+    "slug": "airtable"
+  },
+  "airwallex": {
+    "provider": "ashby",
+    "slug": "airwallex"
+  },
+  "akasa": {
+    "provider": "ashby",
+    "slug": "akasa",
+    "linked": true
+  },
+  "alchemy-insights-inc": {
+    "provider": "ashby",
+    "slug": "alchemy",
+    "linked": true
+  },
+  "alembic": {
+    "provider": "ashby",
+    "slug": "alembic",
+    "linked": true
+  },
+  "alex-com": {
+    "provider": "ashby",
+    "slug": "alexai",
+    "linked": true
+  },
+  "ambience-healthcare": {
+    "provider": "ashby",
+    "slug": "ambiencehealthcare",
+    "linked": true
+  },
+  "ambient-ai": {
+    "provider": "ashby",
+    "slug": "ambient.ai",
+    "linked": true
+  },
+  "amplitude": {
+    "provider": "ashby",
+    "slug": "amplitude",
+    "linked": true
+  },
+  "anaplan": {
+    "provider": "greenhouse",
+    "slug": "anaplan",
+    "linked": true
+  },
+  "angellist": {
+    "provider": "lever",
+    "slug": "angellist",
+    "linked": true
+  },
+  "angle-health": {
+    "provider": "ashby",
+    "slug": "anglehealth",
+    "linked": true
+  },
+  "anthrogen": {
+    "provider": "ashby",
+    "slug": "anthrogen",
+    "linked": true
+  },
+  "anthropic": {
+    "provider": "greenhouse",
+    "slug": "anthropic"
+  },
+  "anyscale": {
+    "provider": "ashby",
+    "slug": "anyscale",
+    "linked": true
+  },
+  "apollo-graphql": {
+    "provider": "ashby",
+    "slug": "apollo-graphql",
+    "linked": true
+  },
+  "apollo-io": {
+    "provider": "ashby",
+    "slug": "apollo",
+    "linked": true
+  },
+  "applied-intuition": {
+    "provider": "ashby",
+    "slug": "applied",
+    "linked": true
+  },
+  "appomni-company": {
+    "provider": "greenhouse",
+    "slug": "appomni",
+    "linked": true
+  },
+  "arable": {
+    "provider": "lever",
+    "slug": "arable",
+    "linked": true
+  },
+  "arbital-health": {
+    "provider": "lever",
+    "slug": "arbitalhealth",
+    "linked": true
+  },
+  "archil": {
+    "provider": "ashby",
+    "slug": "archil",
+    "linked": true
+  },
+  "arini": {
+    "provider": "ashby",
+    "slug": "arini",
+    "linked": true
+  },
+  "arkestro": {
+    "provider": "greenhouse",
+    "slug": "arkestroinc",
+    "linked": true
+  },
+  "asana": {
+    "provider": "greenhouse",
+    "slug": "asana"
+  },
+  "assembled": {
+    "provider": "ashby",
+    "slug": "assembledhq",
+    "linked": true
+  },
+  "assemblyai": {
+    "provider": "greenhouse",
+    "slug": "assemblyai",
+    "linked": true
+  },
+  "assort-health": {
+    "provider": "ashby",
+    "slug": "assorthealth",
+    "linked": true
+  },
+  "astranis": {
+    "provider": "greenhouse",
+    "slug": "astranis"
+  },
+  "astro-mechanica": {
+    "provider": "ashby",
+    "slug": "Astro-Mechanica",
+    "linked": true
+  },
+  "astronomer": {
+    "provider": "ashby",
+    "slug": "astronomer",
+    "linked": true
+  },
+  "atob": {
+    "provider": "ashby",
+    "slug": "atob",
+    "linked": true
+  },
+  "aurora-solar": {
+    "provider": "ashby",
+    "slug": "aurorasolar",
+    "linked": true
+  },
+  "baseten": {
+    "provider": "ashby",
+    "slug": "baseten"
+  },
+  "benchling": {
+    "provider": "ashby",
+    "slug": "benchling",
+    "linked": true
+  },
+  "better-health": {
+    "provider": "ashby",
+    "slug": "joinbetter",
+    "linked": true
+  },
+  "bitgo": {
+    "provider": "greenhouse",
+    "slug": "bitgo",
+    "linked": true
+  },
+  "bitmovin": {
+    "provider": "greenhouse",
+    "slug": "bitmovin"
+  },
+  "block": {
+    "provider": "greenhouse",
+    "slug": "block"
+  },
+  "bloomlife": {
+    "provider": "workable",
+    "slug": "bloomlife",
+    "linked": true
+  },
+  "bootloop": {
+    "provider": "ashby",
+    "slug": "bootloop",
+    "linked": true
+  },
+  "botrista-technology-inc": {
+    "provider": "workable",
+    "slug": "botrista",
+    "linked": true
+  },
+  "braintrust": {
+    "provider": "ashby",
+    "slug": "braintrust"
+  },
+  "branch-messenger": {
+    "provider": "greenhouse",
+    "slug": "branch",
+    "linked": true
+  },
+  "braze": {
+    "provider": "greenhouse",
+    "slug": "braze",
+    "linked": true
+  },
+  "brex": {
+    "provider": "greenhouse",
+    "slug": "brex"
+  },
+  "brilliant": {
+    "provider": "lever",
+    "slug": "brilliant",
+    "linked": true
+  },
+  "browserbase": {
+    "provider": "greenhouse",
+    "slug": "browserbaseinc",
+    "linked": true
+  },
+  "bugcrowd": {
+    "provider": "greenhouse",
+    "slug": "bugcrowd",
+    "linked": true
+  },
+  "bunkerhill-health": {
+    "provider": "ashby",
+    "slug": "bunkerhillhealth",
+    "linked": true
+  },
+  "calendly": {
+    "provider": "greenhouse",
+    "slug": "calendly",
+    "linked": true
+  },
+  "calm": {
+    "provider": "greenhouse",
+    "slug": "calm",
+    "linked": true
+  },
+  "cambio-2": {
+    "provider": "ashby",
+    "slug": "cambio",
+    "linked": true
+  },
+  "cambly": {
+    "provider": "ashby",
+    "slug": "Cambly",
+    "linked": true
+  },
+  "campfire-2": {
+    "provider": "ashby",
+    "slug": "campfire",
+    "linked": true
+  },
+  "candid-health": {
+    "provider": "ashby",
+    "slug": "candidhealth",
+    "linked": true
+  },
+  "carta": {
+    "provider": "greenhouse",
+    "slug": "carta",
+    "linked": true
+  },
+  "cartesia": {
+    "provider": "ashby",
+    "slug": "cartesia"
+  },
+  "casca": {
+    "provider": "ashby",
+    "slug": "casca",
+    "linked": true
+  },
+  "chai-discovery": {
+    "provider": "ashby",
+    "slug": "chaidiscovery",
+    "linked": true
+  },
+  "chalk": {
+    "provider": "ashby",
+    "slug": "chalk"
+  },
+  "checkr": {
+    "provider": "greenhouse",
+    "slug": "checkr"
+  },
+  "chime": {
+    "provider": "greenhouse",
+    "slug": "chime"
+  },
+  "clarify-health-solutions": {
+    "provider": "lever",
+    "slug": "clarifyhealth",
+    "linked": true
+  },
+  "classdojo": {
+    "provider": "ashby",
+    "slug": "ClassDojo",
+    "linked": true
+  },
+  "clay": {
+    "provider": "ashby",
+    "slug": "claylabs",
+    "linked": true
+  },
+  "cline": {
+    "provider": "greenhouse",
+    "slug": "cline",
+    "linked": true
+  },
+  "cloudflare": {
+    "provider": "greenhouse",
+    "slug": "cloudflare"
+  },
+  "coalesce-automation-inc": {
+    "provider": "ashby",
+    "slug": "coalesce",
+    "linked": true
+  },
+  "coderabbit": {
+    "provider": "ashby",
+    "slug": "coderabbit",
+    "linked": true
+  },
+  "cognition": {
+    "provider": "ashby",
+    "slug": "cognition"
+  },
+  "coinbase": {
+    "provider": "greenhouse",
+    "slug": "coinbase"
+  },
+  "commodityai": {
+    "provider": "ashby",
+    "slug": "commodityai",
+    "linked": true
+  },
+  "conductorone": {
+    "provider": "ashby",
+    "slug": "C1",
+    "linked": true
+  },
+  "contentstack": {
+    "provider": "greenhouse",
+    "slug": "contentstack",
+    "linked": true
+  },
+  "convex": {
+    "provider": "ashby",
+    "slug": "convex-dev",
+    "linked": true
+  },
+  "credo-ai": {
+    "provider": "ashby",
+    "slug": "credo.ai",
+    "linked": true
+  },
+  "cresta": {
+    "provider": "greenhouse",
+    "slug": "cresta",
+    "linked": true
+  },
+  "cribl": {
+    "provider": "ashby",
+    "slug": "cribl",
+    "linked": true
+  },
+  "crusoe": {
+    "provider": "ashby",
+    "slug": "crusoe"
+  },
+  "ctgt": {
+    "provider": "ashby",
+    "slug": "ctgt",
+    "linked": true
+  },
+  "culture-amp": {
+    "provider": "greenhouse",
+    "slug": "cultureamp",
+    "linked": true
+  },
+  "curology": {
+    "provider": "workable",
+    "slug": "curology",
+    "linked": true
+  },
+  "databricks": {
+    "provider": "greenhouse",
+    "slug": "databricks"
+  },
+  "datadog": {
+    "provider": "greenhouse",
+    "slug": "datadog"
+  },
+  "decagon": {
+    "provider": "ashby",
+    "slug": "decagon"
+  },
+  "deepgram": {
+    "provider": "ashby",
+    "slug": "deepgram"
+  },
+  "deloitte": {
+    "provider": "smartrecruiters",
+    "slug": "Deloitte6",
+    "linked": true
+  },
+  "delphi": {
+    "provider": "ashby",
+    "slug": "delphi",
+    "linked": true
+  },
+  "descript": {
+    "provider": "greenhouse",
+    "slug": "descript",
+    "linked": true
+  },
+  "diligencesquared": {
+    "provider": "ashby",
+    "slug": "DiligenceSquared",
+    "linked": true
+  },
+  "discord": {
+    "provider": "greenhouse",
+    "slug": "discord"
+  },
+  "distyl-ai": {
+    "provider": "ashby",
+    "slug": "distyl"
+  },
+  "doordash": {
+    "provider": "greenhouse",
+    "slug": "doordashusa"
+  },
+  "doximity": {
+    "provider": "greenhouse",
+    "slug": "doximity",
+    "linked": true
+  },
+  "dropbox": {
+    "provider": "greenhouse",
+    "slug": "dropbox"
+  },
+  "dust": {
+    "provider": "ashby",
+    "slug": "dust",
+    "linked": true
+  },
+  "eigen-labs": {
+    "provider": "ashby",
+    "slug": "eigen-labs",
+    "linked": true
+  },
+  "elastic": {
+    "provider": "greenhouse",
+    "slug": "elastic",
+    "linked": true
+  },
+  "elevenlabs": {
+    "provider": "ashby",
+    "slug": "elevenlabs"
+  },
+  "ellipsis-health": {
+    "provider": "ashby",
+    "slug": "ellipsis-health",
+    "linked": true
+  },
+  "eloquent-ai": {
+    "provider": "ashby",
+    "slug": "eloquentai",
+    "linked": true
+  },
+  "envoy": {
+    "provider": "ashby",
+    "slug": "envoy",
+    "linked": true
+  },
+  "epic-games": {
+    "provider": "greenhouse",
+    "slug": "epicgames",
+    "linked": true
+  },
+  "ethos": {
+    "provider": "greenhouse",
+    "slug": "ethoslife",
+    "linked": true
+  },
+  "everlane": {
+    "provider": "greenhouse",
+    "slug": "everlane",
+    "linked": true
+  },
+  "exa": {
+    "provider": "ashby",
+    "slug": "exa"
+  },
+  "expedia": {
+    "provider": "workday",
+    "slug": "expedia.wd108.search",
+    "linked": true
+  },
+  "expensify": {
+    "provider": "ashby",
+    "slug": "expensify",
+    "linked": true
+  },
+  "fable-security": {
+    "provider": "ashby",
+    "slug": "fable",
+    "linked": true
+  },
+  "factory": {
+    "provider": "ashby",
+    "slug": "factory",
+    "linked": true
+  },
+  "faire": {
+    "provider": "greenhouse",
+    "slug": "faire",
+    "linked": true
+  },
+  "fastly": {
+    "provider": "greenhouse",
+    "slug": "fastly"
+  },
+  "fazeshift": {
+    "provider": "ashby",
+    "slug": "fazeshift",
+    "linked": true
+  },
+  "federato": {
+    "provider": "greenhouse",
+    "slug": "federato",
+    "linked": true
+  },
+  "figma": {
+    "provider": "greenhouse",
+    "slug": "figma"
+  },
+  "flai": {
+    "provider": "ashby",
+    "slug": "flai",
+    "linked": true
+  },
+  "flatiron-health": {
+    "provider": "greenhouse",
+    "slug": "flatironhealth",
+    "linked": true
+  },
+  "fleetworks": {
+    "provider": "ashby",
+    "slug": "FleetWorks",
+    "linked": true
+  },
+  "flexport": {
+    "provider": "greenhouse",
+    "slug": "flexport"
+  },
+  "flux": {
+    "provider": "ashby",
+    "slug": "flux",
+    "linked": true
+  },
+  "focal-systems": {
+    "provider": "greenhouse",
+    "slug": "focalsystems",
+    "linked": true
+  },
+  "fossa": {
+    "provider": "ashby",
+    "slug": "fossa",
+    "linked": true
+  },
+  "foxglove": {
+    "provider": "ashby",
+    "slug": "foxglove",
+    "linked": true
+  },
+  "front": {
+    "provider": "ashby",
+    "slug": "frontcareers",
+    "linked": true
+  },
+  "furtherai": {
+    "provider": "ashby",
+    "slug": "furtherai",
+    "linked": true
+  },
+  "gainsight": {
+    "provider": "ashby",
+    "slug": "gainsight",
+    "linked": true
+  },
+  "gen-digital": {
+    "provider": "ashby",
+    "slug": "gen-digital",
+    "linked": true
+  },
+  "general-proximity": {
+    "provider": "greenhouse",
+    "slug": "generalproximity",
+    "linked": true
+  },
+  "giga": {
+    "provider": "ashby",
+    "slug": "gigaml",
+    "linked": true
+  },
+  "ginkgo": {
+    "provider": "greenhouse",
+    "slug": "ginkgobioworks",
+    "linked": true
+  },
+  "glean": {
+    "provider": "greenhouse",
+    "slug": "gleanwork"
+  },
+  "gong": {
+    "provider": "greenhouse",
+    "slug": "gongio"
+  },
+  "goodfire": {
+    "provider": "greenhouse",
+    "slug": "goodfire",
+    "linked": true
+  },
+  "goodrx": {
+    "provider": "ashby",
+    "slug": "goodrx",
+    "linked": true
+  },
+  "greenlite-ai": {
+    "provider": "ashby",
+    "slug": "brettonai",
+    "linked": true
+  },
+  "grove-collaborative": {
+    "provider": "greenhouse",
+    "slug": "grovecollaborative",
+    "linked": true
+  },
+  "gusto": {
+    "provider": "greenhouse",
+    "slug": "gusto"
+  },
+  "halluminate": {
+    "provider": "ashby",
+    "slug": "halluminate",
+    "linked": true
+  },
+  "handshake": {
+    "provider": "ashby",
+    "slug": "handshake",
+    "linked": true
+  },
+  "happyco": {
+    "provider": "lever",
+    "slug": "happyco",
+    "linked": true
+  },
+  "happyrobot": {
+    "provider": "ashby",
+    "slug": "happyrobot.ai",
+    "linked": true
+  },
+  "harmonic-security": {
+    "provider": "ashby",
+    "slug": "harmonic-security-inc",
+    "linked": true
+  },
+  "harness": {
+    "provider": "greenhouse",
+    "slug": "harnessinc"
+  },
+  "harvey": {
+    "provider": "ashby",
+    "slug": "harvey"
+  },
+  "hayden-ai": {
+    "provider": "ashby",
+    "slug": "haydenai"
+  },
+  "hebbia": {
+    "provider": "ashby",
+    "slug": "hebbia-ai",
+    "linked": true
+  },
+  "hex": {
+    "provider": "ashby",
+    "slug": "hex"
+  },
+  "highnote": {
+    "provider": "greenhouse",
+    "slug": "highnote",
+    "linked": true
+  },
+  "hims-hers": {
+    "provider": "ashby",
+    "slug": "hims-and-hers",
+    "linked": true
+  },
+  "hinge-health": {
+    "provider": "ashby",
+    "slug": "hinge-health",
+    "linked": true
+  },
+  "hint-health": {
+    "provider": "lever",
+    "slug": "hint",
+    "linked": true
+  },
+  "hockeystack": {
+    "provider": "ashby",
+    "slug": "hockeystack",
+    "linked": true
+  },
+  "hound-technology-inc": {
+    "provider": "greenhouse",
+    "slug": "honeycomb",
+    "linked": true
+  },
+  "human-interest": {
+    "provider": "greenhouse",
+    "slug": "humaninterest",
+    "linked": true
+  },
+  "hyperbolic": {
+    "provider": "ashby",
+    "slug": "hyperbolic",
+    "linked": true
+  },
+  "hyperbound": {
+    "provider": "ashby",
+    "slug": "Hyperbound",
+    "linked": true
+  },
+  "ideo": {
+    "provider": "greenhouse",
+    "slug": "ideo",
+    "linked": true
+  },
+  "impulse-labs": {
+    "provider": "ashby",
+    "slug": "impulse",
+    "linked": true
+  },
+  "incode-technologies": {
+    "provider": "greenhouse",
+    "slug": "incode",
+    "linked": true
+  },
+  "infinitus": {
+    "provider": "ashby",
+    "slug": "infinitus",
+    "linked": true
+  },
+  "infisical": {
+    "provider": "ashby",
+    "slug": "infisical"
+  },
+  "inngest": {
+    "provider": "ashby",
+    "slug": "inngest"
+  },
+  "innovaccer": {
+    "provider": "workable",
+    "slug": "innovaccer-analytics",
+    "linked": true
+  },
+  "inscribe": {
+    "provider": "ashby",
+    "slug": "InscribeAI",
+    "linked": true
+  },
+  "instacart": {
+    "provider": "greenhouse",
+    "slug": "instacart"
+  },
+  "instawork": {
+    "provider": "greenhouse",
+    "slug": "instawork",
+    "linked": true
+  },
+  "ironclad": {
+    "provider": "ashby",
+    "slug": "ironcladhq",
+    "linked": true
+  },
+  "iterable": {
+    "provider": "ashby",
+    "slug": "iterable",
+    "linked": true
+  },
+  "jam-city": {
+    "provider": "lever",
+    "slug": "jamcity",
+    "linked": true
+  },
+  "julius": {
+    "provider": "ashby",
+    "slug": "julius",
+    "linked": true
+  },
+  "juniper-square": {
+    "provider": "ashby",
+    "slug": "junipersquare",
+    "linked": true
+  },
+  "karat": {
+    "provider": "greenhouse",
+    "slug": "karat",
+    "linked": true
+  },
+  "kargo-3": {
+    "provider": "greenhouse",
+    "slug": "kargo",
+    "linked": true
+  },
+  "karmacheck-inc": {
+    "provider": "lever",
+    "slug": "karmacheck",
+    "linked": true
+  },
+  "kikoff": {
+    "provider": "greenhouse",
+    "slug": "kikoff",
+    "linked": true
+  },
+  "klarity": {
+    "provider": "ashby",
+    "slug": "within.ai",
+    "linked": true
+  },
+  "klaviyo": {
+    "provider": "greenhouse",
+    "slug": "klaviyo",
+    "linked": true
+  },
+  "komodo-health": {
+    "provider": "greenhouse",
+    "slug": "komodohealth",
+    "linked": true
+  },
+  "lambda": {
+    "provider": "ashby",
+    "slug": "lambda"
+  },
+  "langchain": {
+    "provider": "ashby",
+    "slug": "langchain"
+  },
+  "lapel": {
+    "provider": "ashby",
+    "slug": "lapel",
+    "linked": true
+  },
+  "lattice": {
+    "provider": "greenhouse",
+    "slug": "lattice"
+  },
+  "lightfield": {
+    "provider": "ashby",
+    "slug": "Lightfield",
+    "linked": true
+  },
+  "lightning-ai-2": {
+    "provider": "greenhouse",
+    "slug": "lightningai",
+    "linked": true
+  },
+  "linear": {
+    "provider": "ashby",
+    "slug": "linear"
+  },
+  "litellm": {
+    "provider": "ashby",
+    "slug": "litellm",
+    "linked": true
+  },
+  "loft-labs": {
+    "provider": "ashby",
+    "slug": "vClusterLabs",
+    "linked": true
+  },
+  "loft-orbital": {
+    "provider": "lever",
+    "slug": "loftorbital",
+    "linked": true
+  },
+  "lyft": {
+    "provider": "greenhouse",
+    "slug": "lyft"
+  },
+  "mach-industries": {
+    "provider": "greenhouse",
+    "slug": "machindustries",
+    "linked": true
+  },
+  "mach9": {
+    "provider": "ashby",
+    "slug": "mach9",
+    "linked": true
+  },
+  "maintainx": {
+    "provider": "ashby",
+    "slug": "maintainx",
+    "linked": true
+  },
+  "matik-inc": {
+    "provider": "greenhouse",
+    "slug": "matik",
+    "linked": true
+  },
+  "medra": {
+    "provider": "ashby",
+    "slug": "medraai",
+    "linked": true
+  },
+  "mem0": {
+    "provider": "ashby",
+    "slug": "mem0",
+    "linked": true
+  },
+  "mercor": {
+    "provider": "ashby",
+    "slug": "mercor"
+  },
+  "mercury": {
+    "provider": "greenhouse",
+    "slug": "mercury",
+    "linked": true
+  },
+  "middesk": {
+    "provider": "ashby",
+    "slug": "middesk"
+  },
+  "minted": {
+    "provider": "lever",
+    "slug": "minted"
+  },
+  "miter": {
+    "provider": "ashby",
+    "slug": "miter"
+  },
+  "mixpanel": {
+    "provider": "greenhouse",
+    "slug": "mixpanel"
+  },
+  "modern-health": {
+    "provider": "greenhouse",
+    "slug": "modernhealth",
+    "linked": true
+  },
+  "modern-treasury": {
+    "provider": "ashby",
+    "slug": "moderntreasury",
+    "linked": true
+  },
+  "mongodb": {
+    "provider": "greenhouse",
+    "slug": "mongodb"
+  },
+  "monzo": {
+    "provider": "greenhouse",
+    "slug": "monzo",
+    "linked": true
+  },
+  "motherduck": {
+    "provider": "ashby",
+    "slug": "MotherDuck",
+    "linked": true
+  },
+  "motive": {
+    "provider": "greenhouse",
+    "slug": "gomotive"
+  },
+  "mozilla": {
+    "provider": "greenhouse",
+    "slug": "mozilla",
+    "linked": true
+  },
+  "mural-company": {
+    "provider": "ashby",
+    "slug": "mural",
+    "linked": true
+  },
+  "mutiny-company": {
+    "provider": "ashby",
+    "slug": "Mutiny",
+    "linked": true
+  },
+  "mux": {
+    "provider": "ashby",
+    "slug": "mux",
+    "linked": true
+  },
+  "nebius": {
+    "provider": "greenhouse",
+    "slug": "nebius"
+  },
+  "nerdwallet": {
+    "provider": "ashby",
+    "slug": "nerdwallet",
+    "linked": true
+  },
+  "netlify": {
+    "provider": "greenhouse",
+    "slug": "netlify",
+    "linked": true
+  },
+  "netskope": {
+    "provider": "greenhouse",
+    "slug": "netskope",
+    "linked": true
+  },
+  "new-relic": {
+    "provider": "greenhouse",
+    "slug": "newrelic"
+  },
+  "nexhealth": {
+    "provider": "greenhouse",
+    "slug": "nexhealth",
+    "linked": true
+  },
+  "nextdoor": {
+    "provider": "greenhouse",
+    "slug": "nextdoor"
+  },
+  "nimble-robotics": {
+    "provider": "greenhouse",
+    "slug": "nimblerobotics",
+    "linked": true
+  },
+  "notability": {
+    "provider": "greenhouse",
+    "slug": "gingerlabsinc",
+    "linked": true
+  },
+  "notion": {
+    "provider": "ashby",
+    "slug": "notion"
+  },
+  "nozomi-networks": {
+    "provider": "greenhouse",
+    "slug": "nozominetworks",
+    "linked": true
+  },
+  "numeral": {
+    "provider": "ashby",
+    "slug": "numeral",
+    "linked": true
+  },
+  "nuro": {
+    "provider": "greenhouse",
+    "slug": "nuro",
+    "linked": true
+  },
+  "nylas": {
+    "provider": "ashby",
+    "slug": "nylas",
+    "linked": true
+  },
+  "octave-health": {
+    "provider": "greenhouse",
+    "slug": "octave",
+    "linked": true
+  },
+  "okta": {
+    "provider": "greenhouse",
+    "slug": "okta",
+    "linked": true
+  },
+  "omada-health": {
+    "provider": "greenhouse",
+    "slug": "omadahealth",
+    "linked": true
+  },
+  "omni-analytics-inc": {
+    "provider": "ashby",
+    "slug": "omni",
+    "linked": true
+  },
+  "oneschema": {
+    "provider": "ashby",
+    "slug": "oneschema",
+    "linked": true
+  },
+  "oneskin": {
+    "provider": "greenhouse",
+    "slug": "oneskin",
+    "linked": true
+  },
+  "openai": {
+    "provider": "ashby",
+    "slug": "openai"
+  },
+  "openphone": {
+    "provider": "ashby",
+    "slug": "quo",
+    "linked": true
+  },
+  "opentable": {
+    "provider": "greenhouse",
+    "slug": "opentable",
+    "linked": true
+  },
+  "osaro": {
+    "provider": "lever",
+    "slug": "osaro",
+    "linked": true
+  },
+  "osmind": {
+    "provider": "lever",
+    "slug": "Osmind",
+    "linked": true
+  },
+  "outschool": {
+    "provider": "ashby",
+    "slug": "outschool",
+    "linked": true
+  },
+  "overview": {
+    "provider": "ashby",
+    "slug": "overview",
+    "linked": true
+  },
+  "pagerduty": {
+    "provider": "greenhouse",
+    "slug": "pagerduty"
+  },
+  "pair-team": {
+    "provider": "greenhouse",
+    "slug": "pairteam",
+    "linked": true
+  },
+  "pano-ai": {
+    "provider": "ashby",
+    "slug": "pano-ai",
+    "linked": true
+  },
+  "parallel-web": {
+    "provider": "ashby",
+    "slug": "parallel",
+    "linked": true
+  },
+  "pathpoint-inc": {
+    "provider": "ashby",
+    "slug": "pathpoint",
+    "linked": true
+  },
+  "pathstream": {
+    "provider": "greenhouse",
+    "slug": "pathstream",
+    "linked": true
+  },
+  "patreon": {
+    "provider": "ashby",
+    "slug": "patreon"
+  },
+  "pave-2": {
+    "provider": "greenhouse",
+    "slug": "paveakatroveinformationtechnologies",
+    "linked": true
+  },
+  "payjoy": {
+    "provider": "lever",
+    "slug": "payjoy"
+  },
+  "payzen": {
+    "provider": "ashby",
+    "slug": "payzen-inc",
+    "linked": true
+  },
+  "pendo": {
+    "provider": "greenhouse",
+    "slug": "pendo",
+    "linked": true
+  },
+  "peregrine": {
+    "provider": "greenhouse",
+    "slug": "peregrinetechnologies",
+    "linked": true
+  },
+  "perfect-venue": {
+    "provider": "ashby",
+    "slug": "perfect-venue",
+    "linked": true
+  },
+  "periodic-labs": {
+    "provider": "ashby",
+    "slug": "periodic-labs",
+    "linked": true
+  },
+  "perplexity": {
+    "provider": "ashby",
+    "slug": "perplexity"
+  },
+  "perry-health-inc": {
+    "provider": "greenhouse",
+    "slug": "perryhealthinc",
+    "linked": true
+  },
+  "physical-intelligence": {
+    "provider": "ashby",
+    "slug": "physicalintelligence"
+  },
+  "picnicai": {
+    "provider": "greenhouse",
+    "slug": "picnicai",
+    "linked": true
+  },
+  "pilot": {
+    "provider": "greenhouse",
+    "slug": "pilothq",
+    "linked": true
+  },
+  "ping-identity": {
+    "provider": "greenhouse",
+    "slug": "pingidentity",
+    "linked": true
+  },
+  "pinterest": {
+    "provider": "greenhouse",
+    "slug": "pinterest"
+  },
+  "plaid": {
+    "provider": "ashby",
+    "slug": "plaid"
+  },
+  "planet-labs": {
+    "provider": "greenhouse",
+    "slug": "planetlabs",
+    "linked": true
+  },
+  "planetscale": {
+    "provider": "greenhouse",
+    "slug": "planetscale"
+  },
+  "posthog": {
+    "provider": "ashby",
+    "slug": "posthog"
+  },
+  "postman": {
+    "provider": "workday",
+    "slug": "postman.wd108.careers",
+    "linked": true
+  },
+  "prosper": {
+    "provider": "lever",
+    "slug": "prosper",
+    "linked": true
+  },
+  "pump-co": {
+    "provider": "greenhouse",
+    "slug": "pumpcareers",
+    "linked": true
+  },
+  "pylon-2": {
+    "provider": "ashby",
+    "slug": "pylon-labs",
+    "linked": true
+  },
+  "qualia-company": {
+    "provider": "greenhouse",
+    "slug": "qualia",
+    "linked": true
+  },
+  "qualio": {
+    "provider": "greenhouse",
+    "slug": "qualio",
+    "linked": true
+  },
+  "quilt-data": {
+    "provider": "greenhouse",
+    "slug": "quilt",
+    "linked": true
+  },
+  "rad-ai": {
+    "provider": "ashby",
+    "slug": "radai"
+  },
+  "ramp": {
+    "provider": "ashby",
+    "slug": "ramp"
+  },
+  "reacher": {
+    "provider": "ashby",
+    "slug": "reacher",
+    "linked": true
+  },
+  "recall-ai": {
+    "provider": "ashby",
+    "slug": "recall"
+  },
+  "redaptive": {
+    "provider": "workday",
+    "slug": "redaptive.wd12.Redaptive-Careers",
+    "linked": true
+  },
+  "reddit": {
+    "provider": "greenhouse",
+    "slug": "reddit"
+  },
+  "reducto": {
+    "provider": "ashby",
+    "slug": "reducto",
+    "linked": true
+  },
+  "redwood-materials": {
+    "provider": "greenhouse",
+    "slug": "redwoodmaterials",
+    "linked": true
+  },
+  "reflection-ai": {
+    "provider": "ashby",
+    "slug": "reflectionai",
+    "linked": true
+  },
+  "remotecom": {
+    "provider": "greenhouse",
+    "slug": "remotecom"
+  },
+  "render": {
+    "provider": "ashby",
+    "slug": "render",
+    "linked": true
+  },
+  "rescale": {
+    "provider": "ashby",
+    "slug": "rescale",
+    "linked": true
+  },
+  "resolve-ai": {
+    "provider": "ashby",
+    "slug": "ResolveAI",
+    "linked": true
+  },
+  "revenuecat": {
+    "provider": "ashby",
+    "slug": "revenuecat",
+    "linked": true
+  },
+  "rillet": {
+    "provider": "ashby",
+    "slug": "rillet",
+    "linked": true
+  },
+  "ripple": {
+    "provider": "greenhouse",
+    "slug": "ripple",
+    "linked": true
+  },
+  "river-financial": {
+    "provider": "ashby",
+    "slug": "river",
+    "linked": true
+  },
+  "roo-veterinary-inc": {
+    "provider": "greenhouse",
+    "slug": "roo",
+    "linked": true
+  },
+  "rothys": {
+    "provider": "ashby",
+    "slug": "Rothys",
+    "linked": true
+  },
+  "runsybil": {
+    "provider": "ashby",
+    "slug": "runsybil-jobs",
+    "linked": true
+  },
+  "runway": {
+    "provider": "ashby",
+    "slug": "runway-ml",
+    "linked": true
+  },
+  "safetykit": {
+    "provider": "ashby",
+    "slug": "safetykit",
+    "linked": true
+  },
+  "salesforce": {
+    "provider": "workday",
+    "slug": "salesforce.wd12.External_Career_Site",
+    "linked": true
+  },
+  "salespatriot": {
+    "provider": "ashby",
+    "slug": "SalesPatriot",
+    "linked": true
+  },
+  "salient": {
+    "provider": "ashby",
+    "slug": "salient"
+  },
+  "samasource-impact-sourcing-inc": {
+    "provider": "greenhouse",
+    "slug": "samainc",
+    "linked": true
+  },
+  "samsara": {
+    "provider": "greenhouse",
+    "slug": "samsara"
+  },
+  "samsung-research": {
+    "provider": "greenhouse",
+    "slug": "samsungresearchamerica",
+    "linked": true
+  },
+  "sanity": {
+    "provider": "ashby",
+    "slug": "sanity",
+    "linked": true
+  },
+  "scale-ai": {
+    "provider": "greenhouse",
+    "slug": "scaleai"
+  },
+  "seniorly": {
+    "provider": "workday",
+    "slug": "gnw.wd1.CareScout",
+    "linked": true
+  },
+  "sentilink": {
+    "provider": "ashby",
+    "slug": "sentilink",
+    "linked": true
+  },
+  "servicenow": {
+    "provider": "smartrecruiters",
+    "slug": "ServiceNow"
+  },
+  "shapescale": {
+    "provider": "ashby",
+    "slug": "shapescale",
+    "linked": true
+  },
+  "shasqi": {
+    "provider": "ashby",
+    "slug": "Shasqi",
+    "linked": true
+  },
+  "shepherd": {
+    "provider": "ashby",
+    "slug": "shepherd",
+    "linked": true
+  },
+  "short-story": {
+    "provider": "ashby",
+    "slug": "ShortStory",
+    "linked": true
+  },
+  "sierra": {
+    "provider": "ashby",
+    "slug": "sierra"
+  },
+  "sieve": {
+    "provider": "ashby",
+    "slug": "sieve",
+    "linked": true
+  },
+  "sift": {
+    "provider": "ashby",
+    "slug": "sift",
+    "linked": true
+  },
+  "sigma-computing": {
+    "provider": "greenhouse",
+    "slug": "sigmacomputing",
+    "linked": true
+  },
+  "singlestore": {
+    "provider": "greenhouse",
+    "slug": "singlestore",
+    "linked": true
+  },
+  "sirona-medical": {
+    "provider": "greenhouse",
+    "slug": "sironamedical",
+    "linked": true
+  },
+  "sisense": {
+    "provider": "ashby",
+    "slug": "sisense",
+    "linked": true
+  },
+  "slack": {
+    "provider": "workday",
+    "slug": "salesforce.wd12.Slack",
+    "linked": true
+  },
+  "slope": {
+    "provider": "ashby",
+    "slug": "slope",
+    "linked": true
+  },
+  "snapdocs": {
+    "provider": "ashby",
+    "slug": "snapdocs",
+    "linked": true
+  },
+  "snapmagic": {
+    "provider": "ashby",
+    "slug": "snapmagic",
+    "linked": true
+  },
+  "snorkel-ai": {
+    "provider": "greenhouse",
+    "slug": "snorkelai",
+    "linked": true
+  },
+  "sofi": {
+    "provider": "greenhouse",
+    "slug": "sofi"
+  },
+  "solana-labs": {
+    "provider": "ashby",
+    "slug": "solanalabs",
+    "linked": true
+  },
+  "solidroad": {
+    "provider": "ashby",
+    "slug": "solidroad",
+    "linked": true
+  },
+  "sony-interactive": {
+    "provider": "greenhouse",
+    "slug": "siei",
+    "linked": true
+  },
+  "sorcerer": {
+    "provider": "ashby",
+    "slug": "sorcerer",
+    "linked": true
+  },
+  "sourcegraph": {
+    "provider": "greenhouse",
+    "slug": "sourcegraph91",
+    "linked": true
+  },
+  "spanio": {
+    "provider": "ashby",
+    "slug": "span",
+    "linked": true
+  },
+  "speak": {
+    "provider": "ashby",
+    "slug": "speak",
+    "linked": true
+  },
+  "speakeasy": {
+    "provider": "ashby",
+    "slug": "Speakeasy",
+    "linked": true
+  },
+  "stitch-fix": {
+    "provider": "greenhouse",
+    "slug": "stitchfix",
+    "linked": true
+  },
+  "strada": {
+    "provider": "ashby",
+    "slug": "stradahq",
+    "linked": true
+  },
+  "strava": {
+    "provider": "ashby",
+    "slug": "strava",
+    "linked": true
+  },
+  "stripe": {
+    "provider": "greenhouse",
+    "slug": "stripe"
+  },
+  "substack": {
+    "provider": "ashby",
+    "slug": "substack"
+  },
+  "supabase": {
+    "provider": "ashby",
+    "slug": "supabase"
+  },
+  "superannotate": {
+    "provider": "lever",
+    "slug": "superannotate",
+    "linked": true
+  },
+  "superpower": {
+    "provider": "ashby",
+    "slug": "superpower",
+    "linked": true
+  },
+  "svix": {
+    "provider": "ashby",
+    "slug": "svix",
+    "linked": true
+  },
+  "tailscale": {
+    "provider": "greenhouse",
+    "slug": "tailscale",
+    "linked": true
+  },
+  "take-two": {
+    "provider": "greenhouse",
+    "slug": "taketwo",
+    "linked": true
+  },
+  "tamarind-bio": {
+    "provider": "ashby",
+    "slug": "tamarindbio",
+    "linked": true
+  },
+  "taskrabbit": {
+    "provider": "greenhouse",
+    "slug": "taskrabbit",
+    "linked": true
+  },
+  "tempo": {
+    "provider": "greenhouse",
+    "slug": "tempo",
+    "linked": true
+  },
+  "tenderly": {
+    "provider": "ashby",
+    "slug": "tenderly"
+  },
+  "thinking-machines-lab": {
+    "provider": "ashby",
+    "slug": "thinkingmachines"
+  },
+  "tint": {
+    "provider": "greenhouse",
+    "slug": "tintai",
+    "linked": true
+  },
+  "toast": {
+    "provider": "greenhouse",
+    "slug": "toast",
+    "linked": true
+  },
+  "together-ai": {
+    "provider": "greenhouse",
+    "slug": "togetherai"
+  },
+  "tonal": {
+    "provider": "ashby",
+    "slug": "tonal",
+    "linked": true
+  },
+  "treasury-prime": {
+    "provider": "greenhouse",
+    "slug": "treasuryprime",
+    "linked": true
+  },
+  "trigger-dev": {
+    "provider": "ashby",
+    "slug": "triggerdev",
+    "linked": true
+  },
+  "true-link": {
+    "provider": "ashby",
+    "slug": "truelinkfinancial",
+    "linked": true
+  },
+  "twilio": {
+    "provider": "greenhouse",
+    "slug": "twilio"
+  },
+  "twitch": {
+    "provider": "greenhouse",
+    "slug": "twitch",
+    "linked": true
+  },
+  "udacity": {
+    "provider": "greenhouse",
+    "slug": "udacity",
+    "linked": true
+  },
+  "unlearn-ai": {
+    "provider": "ashby",
+    "slug": "unlearn"
+  },
+  "upgrade": {
+    "provider": "greenhouse",
+    "slug": "upgrade",
+    "linked": true
+  },
+  "uplane": {
+    "provider": "ashby",
+    "slug": "uplane",
+    "linked": true
+  },
+  "utvate": {
+    "provider": "lever",
+    "slug": "Farcast",
+    "linked": true
+  },
+  "valon": {
+    "provider": "ashby",
+    "slug": "valon",
+    "linked": true
+  },
+  "vanta": {
+    "provider": "ashby",
+    "slug": "vanta"
+  },
+  "variance": {
+    "provider": "ashby",
+    "slug": "variance",
+    "linked": true
+  },
+  "vast-ai": {
+    "provider": "ashby",
+    "slug": "vastai",
+    "linked": true
+  },
+  "vercel": {
+    "provider": "greenhouse",
+    "slug": "vercel"
+  },
+  "virta-health": {
+    "provider": "ashby",
+    "slug": "virtahealth",
+    "linked": true
+  },
+  "vitalize": {
+    "provider": "ashby",
+    "slug": "vitalize",
+    "linked": true
+  },
+  "voxel": {
+    "provider": "ashby",
+    "slug": "voxel",
+    "linked": true
+  },
+  "waabi": {
+    "provider": "lever",
+    "slug": "waabi",
+    "linked": true
+  },
+  "watershed": {
+    "provider": "ashby",
+    "slug": "watershed",
+    "linked": true
+  },
+  "waymo": {
+    "provider": "greenhouse",
+    "slug": "waymo",
+    "linked": true
+  },
+  "wealthfront": {
+    "provider": "lever",
+    "slug": "wealthfront",
+    "linked": true
+  },
+  "weave": {
+    "provider": "ashby",
+    "slug": "weave-os",
+    "linked": true
+  },
+  "wildlife-studios": {
+    "provider": "greenhouse",
+    "slug": "wildlifestudios",
+    "linked": true
+  },
+  "wisetack": {
+    "provider": "greenhouse",
+    "slug": "wisetack",
+    "linked": true
+  },
+  "wizeline": {
+    "provider": "greenhouse",
+    "slug": "wizeline",
+    "linked": true
+  },
+  "workato": {
+    "provider": "greenhouse",
+    "slug": "workato",
+    "linked": true
+  },
+  "workos": {
+    "provider": "ashby",
+    "slug": "workos",
+    "linked": true
+  },
+  "writer": {
+    "provider": "ashby",
+    "slug": "writer",
+    "linked": true
+  },
+  "xai": {
+    "provider": "greenhouse",
+    "slug": "spacex",
+    "linked": true
+  },
+  "you-com": {
+    "provider": "greenhouse",
+    "slug": "youcom",
+    "linked": true
+  },
+  "zbiotics": {
+    "provider": "greenhouse",
+    "slug": "zbioticscompany",
+    "linked": true
+  },
+  "zendesk": {
+    "provider": "workday",
+    "slug": "zendesk.wd1.zendesk",
+    "linked": true
+  },
+  "zerion": {
+    "provider": "lever",
+    "slug": "zerion",
+    "linked": true
+  },
+  "zillow": {
+    "provider": "workday",
+    "slug": "zillow.wd5.Zillow_Group_External",
+    "linked": true
+  },
+  "zip": {
+    "provider": "ashby",
+    "slug": "zip",
+    "linked": true
+  },
+  "zoox": {
+    "provider": "lever",
+    "slug": "zoox",
+    "linked": true
+  },
+  "zyphra": {
+    "provider": "ashby",
+    "slug": "zyphra"
+  }
+}

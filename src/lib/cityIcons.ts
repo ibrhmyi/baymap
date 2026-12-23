@@ -1,0 +1,21 @@
+import type { CloseUp } from "./closeUps";
+
+/**
+ * City landmarks around the company buildings, for the list in closeUps.ts.
+ */
+export const cityIcons: CloseUp[] = [
+  [-122.4045, 37.7864, -122.4, 37.782, 60, 14.6, async () => (await import("./yerbaBuena")).yerbaBuena],
+  [-122.4085, 37.7887, -122.4065, 37.7873, 40, 14.6, async () => (await import("./unionSquare")).unionSquare],
+  [-122.4058, 37.7909, -122.4054, 37.7905, 12, 14.6, async () => (await import("./dragonGate")).dragonGate],
+  [-122.4042, 37.7864, -122.4032, 37.7857, 22, 14.6, async () => (await import("./jewishMuseum")).jewishMuseum],
+  [-122.4079, 37.7834, -122.4067, 37.7823, 22, 14.6, async () => (await import("./oldMint")).oldMint],
+  [-122.4072, 37.7853, -122.4055, 37.7839, 62, 14.6, async () => (await import("./emporium")).emporium],
+  [-122.3966, 37.7948, -122.3949, 37.7935, 86, 14.6, async () => (await import("./hyattRegency")).hyattRegency],
+  [-122.4131, 37.7798, -122.4111, 37.7783, 84, 14.6, async () => (await import("./federalBuilding")).federalBuilding],
+  [-122.4120, 37.7808, -122.4100, 37.7793, 25, 14.6, async () => (await import("./courthouse")).courthouse],
+  [-122.4213, 37.8071, -122.3960, 37.7846, 4, 14.6, async () => (await import("./cableCars")).cableCars],
+  [-122.3922, 37.7953, -122.3907, 37.7940, 15, 14.6, async () => (await import("./ferryGates")).ferryGates],
+  [-122.4142, 37.7923, -122.4126, 37.7915, 76, 14.6, async () => (await import("./graceCathedral")).graceCathedral],
+  [-122.4108, 37.7930, -122.4093, 37.7912, 112, 14.6, async () => (await import("./nobHill")).nobHill],
+  [-122.4238, 37.8064, -122.4221, 37.8054, 58, 14.6, async () => (await import("./ghirardelli")).ghirardelli],
+];

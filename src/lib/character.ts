@@ -1,0 +1,237 @@
+import facts from "../../data/sf/building-facts.json";
+import type { Site } from "./catalog";
+import {
+  BATTERY_WORKS, FOLSOM, PLOW_WORKS, MINNA, SECOND, MONADNOCK, PHELAN,
+} from "./officeFronts";
+import { TOWNSEND } from "./townsend";
+import { foundrySquare } from "./foundrySquare";
+import { thirdStreet } from "./thirdStreet";
+
+/**
+ * What a building's walls are really like. The year and the structure come
+ * from the assessor's roll (data/sf/building-facts.json); the kind follows
+ * from them, as San Francisco built: brick lofts until the war, stone-faced
+ * towers downtown, precast frames in the sixties, granite in the eighties,
+ * glass since. Buildings known by their walls are listed by hand. Colours
+ * that are not are drawn from the ones common to that kind.
+ */
+export type Kind =
+  | "glass" | "loft" | "palazzo" | "frame" | "ribbon" | "stucco" | "piers" | "granite" | "hoods" | "bowed"
+  | "commons" | "serrated" | "crate" | "fins" | "tilted" | "shingle" | "finned" | "grooved";
+
+/** Kinds that are a skin of glass hung on the floors, with no wall between. */
+export const curtains = new Set<Kind>(["glass", "commons", "tilted", "shingle", "finned"]);
+
+export type Character = {
+  kind: Kind;
+  /** Wall colour, 0xrrggbb. */
+  wall: number;
+  /** Glass tint, 0xrrggbb. */
+  glass: number;
+};
+
+export type Rhythm = {
+  /** Windows to a 4.2 m bay. */
+  per: number;
+  /** Share of a window's width that is wall. */
+  pier: number;
+  /** Sill and head, as a share of the storey. */
+  sill: number;
+  head: number;
+  /** How far the glass sits back, in metres. */
+  depth: number;
+};
+
+export const rhythms: Record<Kind, Rhythm> = {
+  glass: { per: 3, pier: 0.05, sill: 0.17, head: 0.985, depth: 0.05 },
+  loft: { per: 1, pier: 0.24, sill: 0.24, head: 0.87, depth: 0.34 },
+  palazzo: { per: 2, pier: 0.46, sill: 0.2, head: 0.8, depth: 0.42 },
+  frame: { per: 2, pier: 0.3, sill: 0.24, head: 0.86, depth: 0.62 },
+  ribbon: { per: 3, pier: 0.04, sill: 0.36, head: 0.88, depth: 0.2 },
+  stucco: { per: 2, pier: 0.5, sill: 0.27, head: 0.8, depth: 0.16 },
+  piers: { per: 3, pier: 0.4, sill: 0.2, head: 0.95, depth: 0.5 },
+  granite: { per: 2, pier: 0.32, sill: 0.25, head: 0.84, depth: 0.24 },
+  hoods: { per: 1, pier: 0.1, sill: 0.14, head: 0.93, depth: 0.7 },
+  bowed: { per: 1, pier: 0.26, sill: 0.24, head: 0.94, depth: 0.1 },
+  commons: { per: 3, pier: 0.06, sill: 0.03, head: 0.985, depth: 0.05 },
+  serrated: { per: 1, pier: 0.04, sill: 0.42, head: 0.96, depth: 0.14 },
+  crate: { per: 14 / 9, pier: 0.2, sill: 0.04, head: 0.9, depth: 0.9 },
+  fins: { per: 3, pier: 0.17, sill: 0.3, head: 0.97, depth: 0.62 },
+  tilted: { per: 1, pier: 0.02, sill: 0.03, head: 0.985, depth: 0.05 },
+  shingle: { per: 2, pier: 0.05, sill: 0.03, head: 0.97, depth: 0.05 },
+  finned: { per: 3, pier: 0.05, sill: 0.17, head: 0.985, depth: 0.05 },
+  grooved: { per: 2, pier: 0.4, sill: 0.27, head: 0.97, depth: 0.55 },
+};
+
+const walls: Record<Kind, number[]> = {
+  glass: [0x9aa6b0, 0xaab2b8, 0x7f8a95, 0xb9bfc2],
+  loft: [0x96503d, 0x7f4535, 0xa4604a, 0xb39a78, 0xc4beb0, 0x8a5a47],
+  palazzo: [0xcfc4ad, 0xd8d2c4, 0xc2ac8a, 0xb9b4a8],
+  frame: [0xd3cdbf, 0xc4b9a4, 0xb8b4aa],
+  ribbon: [0xc8c0b0, 0xb4b0a8, 0xd5d0c6, 0xa89c8c],
+  stucco: [0xd6cfc0, 0xb9b8b2, 0xc9b596, 0x9ea4a4],
+  piers: [0xcbbfa9, 0xc0b6a4, 0xd4cec0],
+  granite: [0xb5a294, 0xa9a29b, 0xbdb0a2],
+  hoods: [0xd9d7d1],
+  bowed: [0xbab8b3],
+  commons: [0x9c8468],
+  serrated: [0xa78c7d],
+  crate: [0xe4e0d4],
+  fins: [0xb4b8ba],
+  tilted: [0xc4cdd4],
+  shingle: [0x59626a],
+  finned: [0xd5d9da],
+  grooved: [0xb9b2a7],
+};
+const tints: Record<Kind, number[]> = {
+  glass: [0x7f9fb4, 0x7ba39f, 0x8a9cae, 0x6f8ea6],
+  loft: [0x6f7f88], palazzo: [0x6b7880], frame: [0x5b636a],
+  ribbon: [0x66777f, 0x5c6a72], stucco: [0x74838a], piers: [0x5a5550, 0x5b646b],
+  granite: [0x67808a, 0x5f7480],
+  hoods: [0x6d8796],
+  bowed: [0x5f7480],
+  commons: [0x8a9aa2],
+  serrated: [0x6d7a80],
+  crate: [0x4b555b],
+  fins: [0x59646c],
+  tilted: [0x5b86b5],
+  shingle: [0x5d7484],
+  finned: [0x8fa9b5],
+  grooved: [0x6f9c94],
+};
+
+const known: Record<string, [Kind, number, number?]> = {
+  "b-225-bush-st": ["palazzo", 0xcbc1ab], // Standard Oil, 1922: buff granite and terracotta
+  "b-140-new-montgomery-st": ["piers", 0xd2ccbd], // Pacific Telephone, 1925: speckled terracotta
+  "b-114-sansome-st": ["palazzo", 0xd0c3a8], // Adam Grant Building
+  "b-1-market-st": ["palazzo", 0xa9705a], // Southern Pacific, 1916: brick over a stone base
+  "b-350-bush-st": ["palazzo", 0xd9d3c4], // Mining Exchange, 1923
+  "b-425-market-st": ["frame", 0xb4aea4, 0x4f5a60], // SOM, 1973: angled panels of anodized aluminium
+  "b-50-california-st": ["piers", 0xe0dbd0, 0x65747c], // Welton Becket, 1972: white precast columns
+  "b-50-fremont-st": ["granite", 0xb3aaa2, 0x64767f], // SOM, 1985: glass and stone in stepped bays
+  "b-535-mission-st": ["glass", 0xaebac2, 0x86a6bc], // 2014: a skin of silver-blue glass
+  "b-222-2nd-st": ["shingle", 0x59626a, 0x5d7484], // Phifer, 2016: glass lapped like shingles, each pane trimmed in dark aluminium
+  "b-150-drumm-st": ["piers", 0xbfb5a4, 0x4a5055], // Embarcadero Center, Portman: concrete ribs, tall windows
+  "b-301-clay-st": ["piers", 0xbfb5a4, 0x4a5055],
+  "b-201-clay-st": ["piers", 0xbfb5a4, 0x4a5055],
+  "b-1-california-st": ["piers", 0xe4e1d8, 0x2b2f33], // 1969: white columns, black curtain wall
+  "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows
+  "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers
+  "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
+  "b-555-mission-st": ["glass", 0xb7c5be, 0x84b09f], // KPF, 2008: translucent green, glass fins
+  "b-350-mission-st": ["tilted", 0xc4cdd4, 0x5b86b5], // SOM, 2015: panes tipped by turns to the sky and the street
+  "b-235-montgomery-st": ["palazzo", 0xd9cdb5], // Russ Building, 1927: pale terracotta
+  "b-465-california-st": ["palazzo", 0xbcaa99], // Merchants Exchange, 1904: Tennessee granite and brick
+  "b-505-montgomery-st": ["granite", 0xaeb1b3], // SOM, 1988: polished Barre Gray granite
+  [FOLSOM]: ["hoods", 0xd9d7d1], // Gensler, 2022: some 700 sunshade hoods over the windows
+  "b-580-california-st": ["bowed", 0xbab8b3], // Johnson/Burgee: bay windows between round granite columns; the grey is a guess
+  "b-345-california-st": ["granite", 0xc4c1bb, 0x6d838c], // SOM, 1986: grey and white granite
+  "b-303-2nd-st": ["granite", 0xc6bbad], // built 1988, a year the roll lacks; the stone itself is a guess
+  "b-650-california-st": ["crate", 0xe8e4d9], // Hartford Building, SOM, 1964: glass set deep in a grid of white precast
+  "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
+  "b-45-fremont-st": ["frame", 0xcabda4],
+  "b-575-market-st": ["piers", 0xcfc3ac],
+  "b-1-post-st": ["piers", 0x81776f, 0x4a4e50], // Welton Becket, 1969: strokes of dark granite; how dark is a guess
+  "b-100-montgomery-st": ["frame", 0xe6e3dc, 0x66747c], // 1955: white marble, windows framed in aluminum
+  "b-101-california-st": ["serrated", 0xa78c7d, 0x6d7a80], // Johnson/Burgee, 1982: bands of granite and glass, folded like a fan
+  "b-595-market-st": ["ribbon", 0xb7a797], // SOM, 1979: a hexagon banded with ribbon windows; the colour is a guess
+  "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
+  "b-50-beale-st": ["glass", 0x6b5744, 0x75604a], // SOM, 1967: bronze anodized aluminum round solar bronze glass
+  "b-430-california-st": ["piers", 0xcac2b3, 0x4c5559], // Anshen & Allen, 1967: fluted concrete; its shade is a guess
+  "b-680-folsom-st": ["finned", 0xd5d9da, 0x8fa9b5], // SOM reclad it in 2014, with sunshade fins to the northwest
+  "b-100-1st-st": ["grooved", 0xb9b2a7, 0x6f9c94], // SOM with Heller & Leake, 1988: grooved granite in setbacks; the greys and the green are guesses
+  "b-101-2nd-st": ["glass", 0xc9c2b2, 0x86a4ae],
+  "b-600-16th-st": ["frame", 0xc6b79c, 0x7b98a0], // SmithGroup and ZGF, 2003: pale vein-cut stone in a deep lattice; the shades are guesses
+  "b-501-2nd-st": ["loft", 0xb5ab9a], // Schmidt Lithograph, 1925: reinforced concrete, the colour a guess; three floors came in 1985
+  "b-55-2nd-st": ["grooved", 0xc3bbad, 0x6fa392], // Heller Manus, 2002: granite and green glass, with limestone and aluminum; the shades are guesses
+  "b-300-howard-st": ["glass", 0xa8b0b4, 0x7f9fae],
+  "b-400-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
+  "b-500-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
+  "b-505-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
+  "b-405-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
+  "b-1455-3rd-st": ["commons", 0x9c8468, 0x8a9aa2], // SHoP, 2021: clear glass between golden extrusions
+  "b-1515-3rd-st": ["commons", 0x9c8468, 0x8a9aa2],
+  "b-1800-owens-st": ["glass", 0xb4babd],
+  "b-550-terry-a-francois-blvd": ["ribbon", 0xc9c3b6],
+  "b-270-brannan-st": ["glass", 0x8c857c, 0x8099a5],
+  "b-505-brannan-st": ["glass", 0x565b60, 0x6f8792],
+  "b-580-20th-st": ["loft", 0x8f4e3b], // Pier 70's brick machine shops
+  "b-560-20th-st": ["loft", 0x8f4e3b],
+  "b-3180-18th-st": ["loft", 0x96543f],
+  "b-2-henry-adams-st": ["loft", 0x96553f], // Leo Devlin, 1915: red brick with blond courses
+  "b-101-townsend-st": ["loft", 0xa07c58], // 1913: concrete, painted brown in 2014
+  "b-400-montgomery-st": ["palazzo", 0xbfb29b], // Kohl Building, 1901: Colusa sandstone, the shade a guess
+  "b-77-geary-st": ["loft", 0xc4c0b3], // Liebes Building: pale glazed terracotta, steel windows
+  "b-650-townsend-st": ["loft", 0x8d4a3b, 0x39444b], // red brick and cream precast, dark glass
+  "b-2300-harrison-st": ["loft", 0x92979c], // American Can Company, 1913: painted concrete
+  "b-501-folsom-st": ["loft", 0x864a3b], // Gimbel Brothers, 1916: brick, the shade a guess
+  "b-128-king-st": ["loft", 0xa25f43], // Garcia & Maggini, 1913: brick
+  "b-660-market-st": ["palazzo", 0xd2cab7], // Gothic Revival, 1924: light terracotta
+  "b-564-market-st": ["palazzo", 0xc9bfa9], // Chancery Building, 1923: rusticated terracotta
+  "b-989-market-st": ["loft", 0xbdb29c], // 1907 loft; the colour is a guess
+  "b-115-sansome-st": ["palazzo", 0xb3a288], // Standard Oil, 1912: sandstone and pressed brick
+  "b-582-market-st": ["palazzo", 0xcfc4ad], // Hobart Building, 1914: sculpted terracotta
+  "b-1355-market-st": ["loft", 0xb3a08e], // Western Furniture Exchange, 1937: buff terracotta
+  "b-85-2nd-st": ["loft", 0x9f8972], // Wells Fargo, 1898: tan brick over pale stone
+  "b-665-3rd-st": ["loft", 0xaea38f], // MJB Coffee, 1916: painted concrete, the colour a guess
+  "b-731-market-st": ["palazzo", 0xb0aa9e], // Bancroft Building, 1908: painted stucco
+  "b-475-brannan-st": ["loft", 0x8f5541], // brick, 1908, with two later storeys
+  "b-410-townsend-st": ["loft", 0x8e5a45], // 1912: brick on timber over a concrete base
+  "b-149-new-montgomery-st": ["loft", 0x94664f], // Henry Schulze, 1907: brick, the shade a guess
+  "b-500-3rd-st": ["loft", 0xb0a690], // 1927: reinforced concrete, the colour a guess
+  "b-295-bay-st": ["loft", 0x9a5743],
+  "b-601-townsend-st": ["loft", 0x9c5a45], // Baker & Hamilton, 1905
+  [TOWNSEND]: ["loft", 0xbb5d41],
+  [BATTERY_WORKS]: ["loft", 0xd2cab9],
+  [PLOW_WORKS]: ["loft", 0x9c5742],
+  [SECOND]: ["loft", 0xa15d46],
+  [MINNA]: ["loft", 0xe0d8c8],
+  [MONADNOCK]: ["palazzo", 0xd2c5aa],
+  [PHELAN]: ["palazzo", 0xdedace],
+};
+
+// Built up from their own drawings in officeDetail.ts.
+const drawn = new Set([
+  TOWNSEND, BATTERY_WORKS, PLOW_WORKS, SECOND, MINNA, MONADNOCK, PHELAN,
+]);
+export const isDrawn = (id: string) =>
+  drawn.has(id) || foundrySquare.has(id) || thirdStreet.has(id);
+
+/** Fronts known in detail and built in the round: see oldDesigns.ts. */
+export const DRESSED = new Set([
+  "b-2-henry-adams-st", "b-101-townsend-st", "b-1355-market-st", "b-85-2nd-st", "b-665-3rd-st",
+  "b-731-market-st", "b-475-brannan-st", "b-149-new-montgomery-st", "b-410-townsend-st",
+  "b-500-3rd-st", BATTERY_WORKS, "b-400-montgomery-st", PLOW_WORKS, "b-77-geary-st",
+  "b-650-townsend-st", "b-501-folsom-st", "b-128-king-st", "b-2300-harrison-st",
+  "b-660-market-st", "b-582-market-st", "b-115-sansome-st", "b-564-market-st",
+  "b-989-market-st",
+]);
+
+const roll = facts as unknown as Record<string, [number, string] | undefined>;
+
+function hash(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+
+export function kindOf(year: number | undefined, structure: string, floors: number): Kind {
+  // Not on the roll: public land and lots built on since, mostly glass.
+  if (!year) return floors > 4 ? "glass" : "ribbon";
+  if (structure === "D" && floors < 5) return "stucco";
+  if (year < 1945) return floors > 7 ? "palazzo" : "loft";
+  if (year < 1980) return floors > 12 ? (year < 1970 ? "frame" : "piers") : "ribbon";
+  if (year < 2000) return floors > 8 ? "granite" : "ribbon";
+  return "glass";
+}
+
+export function character(site: Pick<Site, "id" | "floors">): Character {
+  const seed = hash(site.id);
+  const [year, structure] = roll[site.id] ?? [undefined, ""];
+  const [kind, wall, glass] = known[site.id] ?? [kindOf(year, structure, site.floors)];
+  return {
+    kind,
+    wall: wall ?? walls[kind][seed % walls[kind].length],
+    glass: glass ?? tints[kind][(seed >>> 8) % tints[kind].length],
+  };
+}

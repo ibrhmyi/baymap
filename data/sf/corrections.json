@@ -1,0 +1,966 @@
+{
+  "_note": "Hand-checked fixes applied on top of records.json and restored-orgs.json. Each entry says why (checked 2026-12-19).",
+  "stainless": {
+    "stage": "acquired",
+    "valuation": "Acquired by Anthropic",
+    "why": "stainless.com redirects to Anthropic's acquisition announcement"
+  },
+  "runloop": {
+    "stage": "acquired",
+    "valuation": "Acquired by OpenAI",
+    "why": "runloop.ai redirects to OpenAI Codex"
+  },
+  "codeium": {
+    "stage": "acquired",
+    "valuation": "Acquired by Cognition (2025)",
+    "why": "windsurf.com redirects to devin.ai"
+  },
+  "weights-biases": {
+    "stage": "acquired",
+    "valuation": "Acquired by CoreWeave (2025)",
+    "why": "wandb.ai redirects to CoreWeave"
+  },
+  "kubecost": {
+    "stage": "acquired",
+    "valuation": "Acquired by IBM (2024)",
+    "why": "kubecost.com redirects to IBM"
+  },
+  "skycatch": {
+    "stage": "acquired",
+    "valuation": "Acquired by Caterpillar (2026)",
+    "why": "skycatch.com redirects to the Caterpillar announcement; Caterpillar acquired Skycatch in July 2026"
+  },
+  "yurts": {
+    "stage": "acquired",
+    "valuation": "Acquired by Legion Intelligence",
+    "why": "yurts.ai redirects to legionintel.com"
+  },
+  "seniorly": {
+    "stage": "acquired",
+    "valuation": "Acquired by CareScout",
+    "why": "seniorly.com redirects to carescout.com"
+  },
+  "workstep": {
+    "stage": "acquired",
+    "valuation": "Acquired by Confirm",
+    "why": "workstep.com redirects to confirm.com"
+  },
+  "featureform": {
+    "stage": "acquired",
+    "valuation": "Acquired by Redis (2025)",
+    "why": "featureform.com redirects to redis.io; Redis announced its Featureform acquisition on 2025-10-09"
+  },
+  "conductorone": {
+    "stage": "series-b",
+    "domain": "c1.ai",
+    "why": "Renamed C1; not acquired",
+    "formerly": "ConductorOne"
+  },
+  "mobilecoin": {
+    "domain": "sentz.com",
+    "why": "MobileCoin renamed Sentz",
+    "formerly": "MobileCoin"
+  },
+  "raydiant": {
+    "name": "Displai",
+    "domain": "displai.ai",
+    "why": "raydiant.com redirects to Displai; No record of Raydiant being acquired; it acquired Sightcorp, Hoopla and Perch",
+    "formerly": "Raydiant",
+    "stage": null
+  },
+  "mindsdb": {
+    "name": "MindsHub",
+    "domain": "mindshub.ai",
+    "why": "mindsdb.com redirects to MindsHub",
+    "formerly": "MindsDB"
+  },
+  "cofactor-genomics": {
+    "domain": "oncoprism.com",
+    "why": "Site moved to its OncoPrism product"
+  },
+  "loft-labs": {
+    "domain": "vcluster.com",
+    "why": "loft.sh redirects to vcluster.com",
+    "formerly": "Loft Labs"
+  },
+  "cz-biohub": {
+    "name": "Biohub",
+    "domain": "biohub.org",
+    "why": "czbiohub.org redirects to biohub.org",
+    "formerly": "CZ Biohub SF"
+  },
+  "gic": {
+    "domain": "www.gic.com.sg",
+    "why": "Bare domain does not resolve"
+  },
+  "runway": {
+    "domain": "runway.com"
+  },
+  "zip": {
+    "domain": "zip.com"
+  },
+  "sieve": {
+    "domain": "sieve.ai"
+  },
+  "quilt-data": {
+    "domain": "quilt.bio"
+  },
+  "realroots": {
+    "domain": "therealroots.com",
+    "oneLiner": "Matches women into small in-person hangouts to make new friends"
+  },
+  "alembic": {
+    "domain": "alembic.com"
+  },
+  "prolynx": {
+    "domain": "prolynxinc.com"
+  },
+  "bloomlife": {
+    "domain": "bloom-life.com"
+  },
+  "terratrue": {
+    "domain": "terratruehq.com"
+  },
+  "rosebud-biosciences": {
+    "domain": "rosebudbiosci.com",
+    "oneLiner": "Grows miniature human organs to test new drugs",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "iconiq": {
+    "domain": "iconiq.com"
+  },
+  "true-wind-capital": {
+    "domain": "truewind.com"
+  },
+  "octave-health": {
+    "domain": "octavementalhealth.com"
+  },
+  "slope": {
+    "domain": "slopepay.com"
+  },
+  "ginkgo": {
+    "domain": "ginkgo.bio"
+  },
+  "theory-ventures": {
+    "domain": "theoryvc.com"
+  },
+  "pivotal-bioventure": {
+    "domain": "pivotallifesciences.com"
+  },
+  "numerion-labs": {
+    "formerly": "Atomwise",
+    "why": "atomwise.com redirects to numerionlabs.ai"
+  },
+  "scriptdash": {
+    "name": "FuzeRx",
+    "formerly": "Alto Pharmacy",
+    "stage": "acquired",
+    "valuation": "Acquired by Fuze Health (2025)",
+    "domain": "alto.com",
+    "why": "Fuze Health acquired Alto in 2025; Alto became FuzeRx on 2026-10-01"
+  },
+  "langai": {
+    "stage": "acquired",
+    "valuation": "Acquired by Capacity (2026)",
+    "domain": "lang.ai",
+    "why": "lang.ai redirects to capacity.com/lang"
+  },
+  "countable": {
+    "name": "Actionable",
+    "formerly": "Countable",
+    "domain": "myactionable.com",
+    "why": "countable.us redirects to myactionable.com"
+  },
+  "uptrust": {
+    "stage": "acquired",
+    "valuation": "Acquired by FieldWare (2023)",
+    "domain": "fieldware.com",
+    "why": "uptrust.co redirects to fieldware.com"
+  },
+  "poggio-labs-inc": {
+    "stage": "acquired",
+    "valuation": "Acquired by Baseten",
+    "domain": "poggio.io",
+    "why": "poggio.io says acquired by Baseten"
+  },
+  "munich-re-ventures": {
+    "domain": "munichre.com",
+    "why": "munichre.vc no longer resolves; MRV lives on munichre.com"
+  },
+  "shasqi": {
+    "domain": "shasqi.com",
+    "oneLiner": "Develops cancer drugs that activate only at the tumor using click chemistry",
+    "why": "Missing website; one-liner was a tagline"
+  },
+  "runsybil": {
+    "domain": "runsybil.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "catalyx-space": {
+    "domain": "catalyx.space",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "zipongo": {
+    "domain": "foodsmart.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "alchemy-insights-inc": {
+    "domain": "alchemy.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "hound-technology-inc": {
+    "domain": "honeycomb.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "lightbend": {
+    "domain": "akka.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "rune-labs": {
+    "domain": "runelabs.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "zerion": {
+    "domain": "zerion.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "ava-software-company": {
+    "domain": "ava.me",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "iterativeai": {
+    "domain": "datachain.ai",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "kevala": {
+    "domain": "kevala.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "ephos": {
+    "domain": "ephos.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "plusplus-inc": {
+    "domain": "plusplus.co",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "banyan-infrastructure": {
+    "domain": "banyaninfrastructure.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "safehub": {
+    "domain": "safehub.io",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "amfora": {
+    "domain": "amfora.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "matik-inc": {
+    "domain": "matik.ai",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "omniox": {
+    "domain": "omniox.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "revvable-inc": {
+    "domain": "revvable.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "sundae": {
+    "domain": "sundae.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "youverify": {
+    "domain": "youverify.co",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "deep-labs": {
+    "domain": "deeplabs.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "pathpoint-inc": {
+    "domain": "pathpoint.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "perfect-venue": {
+    "domain": "perfectvenue.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "perry-health-inc": {
+    "domain": "perryhealth.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "properfood-llc": {
+    "domain": "properfood.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "anzen-technologies-inc": {
+    "domain": "anzen.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "revel-pharmaceuticals-inc": {
+    "domain": "revelpharmaceuticals.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "4dreplayinc": {
+    "domain": "4dreplay.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "bitewell": {
+    "domain": "foodhealth.co",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "ray-therapeutics": {
+    "domain": "raytherapeutics.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "spinn": {
+    "domain": "spinn.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "ndb-inc": {
+    "domain": "ndb.technology",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "immunebridge": {
+    "domain": "immunebridge.com",
+    "why": "Missing website; site checked 2026-12-19"
+  },
+  "index-ventures": {
+    "oneLiner": "Venture firm from London and SF, early in Revolut, Notion and Figma",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "conviction": {
+    "oneLiner": "AI-focused venture firm founded by Sarah Guo",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "uncork": {
+    "oneLiner": "Seed-stage venture firm, formerly SoftTech VC",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "general-catalyst": {
+    "oneLiner": "Venture firm from seed to growth, backer of Stripe and Airbnb",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "greylock": {
+    "oneLiner": "Early-stage venture firm behind LinkedIn, Airbnb and Figma",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "first-round": {
+    "oneLiner": "Seed-stage venture firm behind Uber, Square and Roblox",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "nfx": {
+    "oneLiner": "Seed-stage venture firm focused on network-effect businesses",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "kleiner-perkins": {
+    "oneLiner": "Venture firm behind Google, Amazon and Figma",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "precursor": {
+    "oneLiner": "Pre-seed venture firm founded by Charles Hudson",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "benchmark": {
+    "oneLiner": "Early-stage venture firm behind eBay, Uber and Snapchat",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms; Description named a neighborhood that does not match the verified office",
+    "description": "Focused equal-partnership venture firm known for high-conviction early-stage investments in Uber, Discord, Cursor, Sierra, Benchling, Twitter, Snap, and eBay."
+  },
+  "afore": {
+    "oneLiner": "Pre-seed fund that writes first checks, often before a product exists",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "lightspeed": {
+    "oneLiner": "Venture firm behind Snap, Nutanix and Anthropic",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "redpoint": {
+    "oneLiner": "Early and growth-stage venture firm behind Snowflake and Netflix",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "susa": {
+    "oneLiner": "Seed-stage venture firm, an early backer of Robinhood",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "menlo": {
+    "oneLiner": "Venture firm behind Uber, Roku and Anthropic",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "coatue": {
+    "oneLiner": "Technology investor in public and private markets",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "spark": {
+    "oneLiner": "Venture firm behind Twitter, Oculus and Anthropic",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "slow": {
+    "oneLiner": "Seed fund that also runs a fund investing in online creators",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "bain-capital": {
+    "oneLiner": "Bain Capital Ventures, investing from seed to growth",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "a16z": {
+    "oneLiner": "Andreessen Horowitz: venture firm across AI, bio, crypto and consumer",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms; Description claimed SF hubs in Jackson Square and the Presidio, which no source supports",
+    "description": "Andreessen Horowitz (a16z) is a multi-stage venture capital firm founded in 2009 by Marc Andreessen and Ben Horowitz, investing across AI, enterprise software, bio and health, crypto, fintech and American Dynamism."
+  },
+  "founders-fund": {
+    "oneLiner": "Peter Thiel's venture firm behind SpaceX, Palantir and Anduril",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "forerunner": {
+    "oneLiner": "Consumer-focused venture firm behind Warby Parker and Glossier",
+    "why": "One-liner was the generic 'Invests in technology companies' shared by 20+ firms"
+  },
+  "casca": {
+    "oneLiner": "AI loan origination software for banks",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "pump-co": {
+    "oneLiner": "Group buying that lowers companies' AWS and Google Cloud bills",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "championeffect": {
+    "oneLiner": "AI coach for every employee",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "hyperbound": {
+    "oneLiner": "AI sales roleplay for training reps",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "forage-2": {
+    "oneLiner": "Lets online grocers accept SNAP EBT payments",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "revenuecat": {
+    "oneLiner": "In-app subscription infrastructure for mobile apps",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "fountain": {
+    "oneLiner": "Hiring software for high-volume hourly roles",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "snapdocs": {
+    "oneLiner": "Digital mortgage closing platform",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "oneschema": {
+    "oneLiner": "Imports and cleans customers' spreadsheet data",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "astro-mechanica": {
+    "oneLiner": "Builds engines for supersonic flight",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "julius": {
+    "oneLiner": "AI data analyst for spreadsheets and databases",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "hightouch": {
+    "oneLiner": "Data activation and AI marketing platform",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "brex": {
+    "stage": "acquired",
+    "valuation": "Acquired by Capital One (2026)",
+    "why": "Capital One completed its $5.15B acquisition of Brex on 2026-04-07 (capitalone.com newsroom)"
+  },
+  "xai": {
+    "tier": "A",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "thinking-machines-lab": {
+    "tier": "A",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "crusoe": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "glean": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "flexport": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "handshake": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "airwallex": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "lambda": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "exa": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "snorkel-ai": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "twitch": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size; Amazon acquired Twitch in 2014",
+    "stage": "acquired",
+    "valuation": "Acquired by Amazon (2014)"
+  },
+  "hex": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "clay": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "abridge": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "writer": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "ironclad": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "retool": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "checkr": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "amplitude": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "braintrust": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "reflection-ai": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "cartesia": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "reducto": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "waabi": {
+    "tier": "B",
+    "why": "Tier was set by an automatic default; raised for a company of this size"
+  },
+  "moveworks": {
+    "stage": "acquired",
+    "valuation": "Acquired by ServiceNow (2025)",
+    "why": "ServiceNow acquired Moveworks in 2025"
+  },
+  "hashicorp": {
+    "stage": "acquired",
+    "valuation": "Acquired by IBM (2025)",
+    "why": "IBM completed its HashiCorp acquisition in February 2025; HashiCorp is no longer listed"
+  },
+  "splunk": {
+    "stage": "acquired",
+    "valuation": "Acquired by Cisco (2024)",
+    "why": "Cisco completed its Splunk acquisition in March 2024"
+  },
+  "slack": {
+    "stage": "acquired",
+    "valuation": "Acquired by Salesforce (2021)",
+    "why": "Salesforce completed its Slack acquisition in July 2021"
+  },
+  "linkedin": {
+    "stage": "acquired",
+    "valuation": "Acquired by Microsoft (2016)",
+    "why": "Microsoft acquired LinkedIn in 2016"
+  },
+  "credit-karma": {
+    "stage": "acquired",
+    "valuation": "Acquired by Intuit (2020)",
+    "why": "Intuit acquired Credit Karma in 2020"
+  },
+  "grove-collaborative": {
+    "stage": "public",
+    "valuation": "Public (NYSE: GROV)",
+    "why": "Listed on the NYSE since 2022"
+  },
+  "heap": {
+    "stage": "acquired",
+    "valuation": "Acquired by Contentsquare (2023)",
+    "why": "Contentsquare acquired Heap in 2023"
+  },
+  "lever-company": {
+    "stage": "acquired",
+    "valuation": "Acquired by Employ (2022)",
+    "why": "Lever joined Employ Inc. in 2022",
+    "oneLiner": "Recruiting software that combines an applicant tracking system with a talent CRM"
+  },
+  "anyscale": {
+    "stage": "acquired",
+    "valuation": "Being acquired by Nscale (announced 2026)",
+    "why": "Nscale agreed to acquire Anyscale on 2026-07-30 (TechCrunch)"
+  },
+  "qualified": {
+    "stage": "acquired",
+    "valuation": "Acquired by Salesforce (2025)",
+    "why": "Salesforce signed to acquire Qualified in December 2025"
+  },
+  "particle-industries-inc": {
+    "stage": "acquired",
+    "valuation": "Acquired by Digi International (2026)",
+    "why": "Digi International acquired Particle in January 2026 (Business Wire)"
+  },
+  "chairish": {
+    "stage": "acquired",
+    "valuation": "Acquired by Auction Technology Group (2025)",
+    "why": "ATG acquired Chairish for about $85M in August 2025"
+  },
+  "wizeline": {
+    "stage": "acquired",
+    "valuation": "Acquired by Cognizant (2026)",
+    "why": "Cognizant announced its Wizeline acquisition in November 2026"
+  },
+  "replicate": {
+    "stage": "acquired",
+    "valuation": "Acquired by Cloudflare (2025)",
+    "why": "Cloudflare acquired Replicate in 2025; YC lists it as acquired"
+  },
+  "new-relic": {
+    "stage": "acquired",
+    "valuation": "Taken private by Francisco Partners, TPG (2023)",
+    "why": "New Relic was taken private in November 2023"
+  },
+  "bytedance": {
+    "stage": null,
+    "valuation": "Private",
+    "why": "ByteDance is privately held, not listed"
+  },
+  "nozomi-networks": {
+    "stage": "acquired",
+    "valuation": "Acquired by Mitsubishi Electric (2026)",
+    "why": "Mitsubishi Electric completed its ~$1B acquisition of Nozomi Networks in January 2026 (Business Wire)"
+  },
+  "focal-systems": {
+    "oneLiner": "Uses shelf cameras and computer vision to track inventory in grocery stores"
+  },
+  "bronco-ai": {
+    "oneLiner": "Builds AI agents that verify chip designs and find bugs before tape-out"
+  },
+  "autumn-labs": {
+    "oneLiner": "Monitors robotic assembly and test stations on manufacturing lines"
+  },
+  "steinmetz": {
+    "oneLiner": "Designs lighter, more efficient power electronics for EVs, robots and aircraft"
+  },
+  "salient": {
+    "oneLiner": "Automates loan servicing work for auto lenders with AI agents"
+  },
+  "truewind": {
+    "oneLiner": "AI bookkeeping and month-end close for startups and accounting firms"
+  },
+  "tamarind-bio": {
+    "oneLiner": "Runs protein models like AlphaFold for drug discovery through a web app and API"
+  },
+  "helium": {
+    "oneLiner": "Runs AI-driven paywall and funnel experiments for consumer apps"
+  },
+  "klarity": {
+    "oneLiner": "Maps how work gets done across a company to decide what agents can take over"
+  },
+  "moichor": {
+    "oneLiner": "AI-assisted blood work and diagnostics for veterinarians"
+  },
+  "rescale": {
+    "oneLiner": "Cloud platform for running engineering simulations on high-performance computing"
+  },
+  "inscribe": {
+    "oneLiner": "Detects forged and AI-generated financial documents for banks and lenders"
+  },
+  "rosebud-ai": {
+    "oneLiner": "Lets anyone build browser games by describing them to an AI"
+  },
+  "mach9": {
+    "oneLiner": "Extracts roads, poles and other features from lidar scans for civil engineers"
+  },
+  "agave": {
+    "oneLiner": "AI that reads and writes construction companies' legacy accounting systems"
+  },
+  "polymath-robotics": {
+    "oneLiner": "Self-driving software for tractors, mining trucks and other industrial vehicles"
+  },
+  "navier-ai": {
+    "oneLiner": "Runs fluid-dynamics simulations from a web app, with AI agents setting them up"
+  },
+  "furtherai": {
+    "oneLiner": "Automates insurance submission intake, policy comparison and underwriting audits"
+  },
+  "yoneda-labs": {
+    "oneLiner": "Recommends reaction conditions to chemists making drugs and materials"
+  },
+  "ligo-biosciences": {
+    "oneLiner": "Deep-learning models that design enzymes for chemical manufacturing"
+  },
+  "deepnight": {
+    "oneLiner": "Builds AI-enhanced night vision devices"
+  },
+  "mem0": {
+    "oneLiner": "Gives AI agents and assistants memory of past users and conversations"
+  },
+  "unsloth-ai": {
+    "oneLiner": "Open-source library for faster, lower-memory LLM fine-tuning and RL"
+  },
+  "pax": {
+    "oneLiner": "Recovers tariff refunds for importers through duty drawback"
+  },
+  "healthspark": {
+    "oneLiner": "Handles billing, credentialing and scheduling for independent physical therapists"
+  },
+  "archilabs": {
+    "oneLiner": "Software for planning and designing data center projects"
+  },
+  "flai": {
+    "oneLiner": "AI agents that answer dealership calls and texts after hours"
+  },
+  "stoa": {
+    "oneLiner": "Marketplace where companies buy and sell GPUs through vetted dealers"
+  },
+  "traceforce": {
+    "oneLiner": "Monitors how employees use AI apps and agents to block data leaks"
+  },
+  "sift": {
+    "oneLiner": "Detects payment fraud, account takeover and abuse for online businesses"
+  },
+  "andi": {
+    "oneLiner": "Search engine that answers questions with generative AI instead of links"
+  },
+  "avora": {
+    "oneLiner": "AI that listens to dental appointments to coach providers and write chart notes"
+  },
+  "pylon-2": {
+    "oneLiner": "Customer support platform for B2B companies, run by humans and AI agents"
+  },
+  "juicebox": {
+    "oneLiner": "AI search and outreach agents for recruiters"
+  },
+  "handle": {
+    "oneLiner": "Payment and lien compliance software for construction suppliers"
+  },
+  "true-link": {
+    "oneLiner": "Prepaid cards and investment accounts for people who need help managing money"
+  },
+  "osmind": {
+    "oneLiner": "Electronic health records and research data for psychiatry practices"
+  },
+  "imgix": {
+    "oneLiner": "Image processing and delivery API for websites and apps"
+  },
+  "seam": {
+    "oneLiner": "API for controlling smart locks, thermostats and other connected devices"
+  },
+  "variance": {
+    "oneLiner": "AI agents that review fraud and identity cases for banks and marketplaces"
+  },
+  "upfront-ventures": {
+    "oneLiner": "Los Angeles-based seed and Series A firm"
+  },
+  "crv": {
+    "oneLiner": "Seed and Series A firm; early investor in Zendesk and Airtable"
+  },
+  "lowercase-capital": {
+    "oneLiner": "Chris Sacca's fund behind early bets on Twitter, Uber and Instagram; no longer investing"
+  },
+  "hellman-friedman": {
+    "oneLiner": "San Francisco private equity firm investing in software, insurance and healthcare"
+  },
+  "polychain": {
+    "oneLiner": "Crypto investment firm founded by Coinbase's first employee, Olaf Carlson-Wee"
+  },
+  "carlyle": {
+    "oneLiner": "Global investment firm in private equity, credit and infrastructure"
+  },
+  "golden-gate-capital": {
+    "oneLiner": "San Francisco private equity firm that buys software and consumer companies"
+  },
+  "notion": {
+    "description": "All-in-one connected workspace combining docs, wikis, projects, calendars, and AI knowledge search inside a modular interface. Notion is used by millions of startups, builders, and Fortune 500 teams.",
+    "why": "Description named a neighborhood that does not match the verified office"
+  },
+  "physical-intelligence": {
+    "description": "Frontier robotics lab developing general-purpose vision-language-action foundation models (π0) that let robots fold laundry, bus tables, and manipulate complex physical objects.",
+    "why": "Description named a neighborhood that does not match the verified office"
+  },
+  "perplexity": {
+    "description": "Conversational AI answer engine that synthesizes real-time web knowledge with inline citations and Deep Research agents, built for consumers, researchers, and enterprises.",
+    "why": "Description named a neighborhood that does not match the verified office"
+  },
+  "captivateiq": {
+    "oneLiner": "Calculates and tracks sales commissions",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "sorcerer": {
+    "oneLiner": "Flies long-duration weather balloons to collect atmospheric data",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "aikido-technologies": {
+    "oneLiner": "Builds floating wind platforms with data centers on board",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "zeal": {
+    "oneLiner": "Payroll software for staffing companies and contractors",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "alixia": {
+    "oneLiner": "Develops drugs against treatment-resistant cancers",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "industrial-next": {
+    "oneLiner": "Builds AI-driven robotic systems for factory assembly",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "cambio-2": {
+    "oneLiner": "Software for running commercial real estate portfolios with AI",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "fleetworks": {
+    "oneLiner": "Matches truckloads with carriers through AI phone calls and messages",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "andon-labs": {
+    "oneLiner": "Tests how AI agents run real businesses without people",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "artos": {
+    "oneLiner": "Drafts regulatory and clinical documents for life sciences companies",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "commodityai": {
+    "oneLiner": "Automates shipping and trading paperwork for commodity companies",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "anthrogen": {
+    "oneLiner": "Develops general-purpose research tools for biotech",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "1849-bio": {
+    "oneLiner": "Engineers microbes that help mines recover metal from waste ore",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "luthor": {
+    "oneLiner": "Checks marketing material against financial regulations",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "singlestore": {
+    "oneLiner": "Database for real-time transactions and analytics",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "wefunder": {
+    "oneLiner": "Crowdfunding platform where anyone can invest in startups",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "go1": {
+    "oneLiner": "Online training library for employees",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "medplum": {
+    "oneLiner": "Open-source electronic health record and healthcare developer platform",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "agentcollect": {
+    "oneLiner": "Collects unpaid invoices with AI agents",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "ocular-ai": {
+    "oneLiner": "Labels and curates multimodal data for training AI models",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "pharos": {
+    "oneLiner": "Finds and reports preventable patient harm in hospital records",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "probo": {
+    "oneLiner": "Open-source software for SOC 2 and ISO 27001 compliance",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "lob": {
+    "oneLiner": "Prints and sends direct mail through an API",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "pulley": {
+    "oneLiner": "Cap table and equity management for startups",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "padlet": {
+    "oneLiner": "Shared online boards for classrooms and teams",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "backerkit": {
+    "oneLiner": "Crowdfunding and pledge management for creators",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "tint": {
+    "oneLiner": "Lets platforms offer their own insurance and protection plans",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "etleap": {
+    "oneLiner": "Moves and transforms data into cloud warehouses",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "general-proximity": {
+    "oneLiner": "Develops medicines that bring disease proteins together with their regulators",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "hockeystack": {
+    "oneLiner": "Analyzes marketing and sales data for business software companies",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "bitmovin": {
+    "oneLiner": "Video encoding, playback and analytics for streaming services",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "giga": {
+    "oneLiner": "AI agents for customer support by phone and chat",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "multiply-labs": {
+    "oneLiner": "Robots that manufacture cell therapies",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "vybe": {
+    "oneLiner": "Builds internal business apps from written instructions",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "ubicloud": {
+    "oneLiner": "Open-source cloud with virtual machines, databases and CI runners",
+    "why": "One-liner was a tagline that did not say what the company does"
+  },
+  "confluent": {
+    "stage": "acquired",
+    "valuation": "Acquired by IBM (2026)",
+    "why": "IBM completed its acquisition on 2026-03-17 (newsroom.ibm.com)"
+  },
+  "redfin": {
+    "stage": "acquired",
+    "valuation": "Acquired by Rocket (2025)",
+    "why": "Rocket Companies completed its acquisition in July 2025"
+  }
+}

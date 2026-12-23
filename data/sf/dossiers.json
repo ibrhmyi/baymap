@@ -1,0 +1,1486 @@
+{
+  "cursor": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2022,
+    "valuation": "$29.3B (Nov 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 240,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Michael Truell",
+      "Sualeh Asif",
+      "Arvid Lunnemark",
+      "Aman Sanger"
+    ],
+    "investors": [
+      "Thrive Capital",
+      "a16z",
+      "Benchmark",
+      "OpenAI"
+    ],
+    "productTags": [
+      "AI Code Editor",
+      "Coding Agents",
+      "Developer Tools",
+      "TypeScript / Rust"
+    ],
+    "links": {
+      "x": "https://x.com/cursor_ai",
+      "github": "https://github.com/getcursor",
+      "linkedin": "https://www.linkedin.com/company/cursorai",
+      "careers": "https://cursor.com/careers"
+    },
+    "description": "AI-native code editor built by Anysphere that understands entire codebases for multi-file generation, tab autocomplete, and autonomous background coding agents. Founded in 2022 by four MIT engineers, Cursor has become one of the fastest-growing developer tools in history and a centerpiece of San Francisco's AI application wave."
+  },
+  "openai": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2015,
+    "valuation": "$852B (Mar 2026)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 250,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Sam Altman",
+      "Greg Brockman",
+      "Ilya Sutskever",
+      "Wojciech Zaremba"
+    ],
+    "investors": [
+      "Thrive Capital",
+      "Khosla Ventures",
+      "Founders Fund",
+      "Sequoia Capital"
+    ],
+    "productTags": [
+      "Frontier LLMs",
+      "ChatGPT",
+      "Reasoning Models",
+      "Multimodal AI"
+    ],
+    "links": {
+      "x": "https://x.com/OpenAI",
+      "github": "https://github.com/openai",
+      "linkedin": "https://www.linkedin.com/company/openai"
+    },
+    "description": "Frontier AI research and deployment company creating ChatGPT, GPT-5, o-series reasoning models, Sora, and developer APIs. Anchoring San Francisco's Mission Bay campus, OpenAI builds general-purpose intelligence systems used by hundreds of millions of people and enterprises worldwide."
+  },
+  "anthropic": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2021,
+    "valuation": "$965B (May 2026)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 248,
+    "brandColor": "#D97757",
+    "founders": [
+      "Dario Amodei",
+      "Daniela Amodei",
+      "Jared Kaplan",
+      "Chris Olah"
+    ],
+    "investors": [
+      "Spark Capital",
+      "Menlo Ventures",
+      "Lightspeed",
+      "General Catalyst"
+    ],
+    "productTags": [
+      "Claude",
+      "AI Safety",
+      "Constitutional AI",
+      "Coding Agents"
+    ],
+    "links": {
+      "x": "https://x.com/AnthropicAI",
+      "github": "https://github.com/anthropics",
+      "linkedin": "https://www.linkedin.com/company/anthropicresearch"
+    },
+    "description": "AI safety and research company building the Claude family of frontier models, Claude Code, and interpretability science. Headquartered in downtown San Francisco, Anthropic combines deep mechanistic alignment research with enterprise-grade reasoning and agentic software engineering."
+  },
+  "y-combinator": {
+    "tier": "S",
+    "founded": 2005,
+    "teamSize": "51-200",
+    "editorialRankBoost": 245,
+    "brandColor": "#FF6600",
+    "founders": [
+      "Paul Graham",
+      "Jessica Livingston",
+      "Trevor Blackwell",
+      "Robert Morris"
+    ],
+    "productTags": [
+      "Startup Accelerator",
+      "Seed Funding",
+      "Pier 70 Campus",
+      "Founder Network"
+    ],
+    "links": {
+      "x": "https://x.com/ycombinator",
+      "linkedin": "https://www.linkedin.com/school/y-combinator",
+      "careers": "https://www.ycombinator.com/careers"
+    },
+    "description": "The world's most influential startup accelerator, operating from its waterfront Pier 70 campus in San Francisco's Dogpatch. Since 2005, YC has funded over 5,000 companies—including Stripe, Airbnb, Coinbase, DoorDash, and Reddit—helping define the modern Silicon Valley founder playbook."
+  },
+  "salesforce": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 1999,
+    "valuation": "Public (NYSE: CRM)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 235,
+    "brandColor": "#00A1E0",
+    "founders": [
+      "Marc Benioff",
+      "Parker Harris",
+      "Dave Moellenhoff",
+      "Frank Dominguez"
+    ],
+    "productTags": [
+      "Enterprise CRM",
+      "Agentforce",
+      "Cloud Platform",
+      "Slack"
+    ],
+    "links": {
+      "x": "https://x.com/salesforce",
+      "linkedin": "https://www.linkedin.com/company/salesforce"
+    },
+    "description": "San Francisco's largest tech employer and global leader in cloud CRM, enterprise data, and autonomous Agentforce workflows. Anchoring the city skyline from Salesforce Tower at 415 Mission Street, Salesforce pioneered enterprise SaaS and owns Slack, Tableau, and MuleSoft."
+  },
+  "uber": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 2009,
+    "valuation": "Public (NYSE: UBER)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 225,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Travis Kalanick",
+      "Garrett Camp"
+    ],
+    "investors": [
+      "Benchmark",
+      "First Round",
+      "Menlo Ventures"
+    ],
+    "productTags": [
+      "Mobility",
+      "Uber Eats",
+      "Autonomous Fleet",
+      "Marketplace"
+    ],
+    "links": {
+      "x": "https://x.com/Uber",
+      "linkedin": "https://www.linkedin.com/company/uber-com"
+    },
+    "description": "Global mobility, delivery, and freight marketplace connecting riders, drivers, restaurants, and autonomous vehicle fleets across more than 70 countries. Uber's multi-building Mission Bay headquarters anchors San Francisco's southern waterfront innovation corridor."
+  },
+  "airbnb": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 2008,
+    "valuation": "Public (NASDAQ: ABNB)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 222,
+    "brandColor": "#FF5A5F",
+    "founders": [
+      "Brian Chesky",
+      "Joe Gebbia",
+      "Nathan Blecharczyk"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "Greylock",
+      "Founders Fund"
+    ],
+    "productTags": [
+      "Hospitality",
+      "Marketplace",
+      "Design Systems",
+      "Global Travel"
+    ],
+    "links": {
+      "x": "https://x.com/Airbnb",
+      "linkedin": "https://www.linkedin.com/company/airbnb"
+    },
+    "description": "Global travel and hospitality marketplace born in a San Francisco apartment and now headquartered at 888 Brannan Street in SoMa. Airbnb's design-led product culture connects millions of hosts and travelers across homes, experiences, and long-term stays worldwide."
+  },
+  "databricks": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2013,
+    "valuation": "$190B (Aug 2026)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 230,
+    "brandColor": "#FF3621",
+    "founders": [
+      "Ali Ghodsi",
+      "Matei Zaharia",
+      "Ion Stoica",
+      "Reynold Xin"
+    ],
+    "investors": [
+      "a16z",
+      "Thrive Capital",
+      "Coatue",
+      "NEA"
+    ],
+    "productTags": [
+      "Data Lakehouse",
+      "Apache Spark",
+      "Mosaic AI",
+      "Enterprise Data"
+    ],
+    "links": {
+      "x": "https://x.com/databricks",
+      "github": "https://github.com/databricks",
+      "linkedin": "https://www.linkedin.com/company/databricks"
+    },
+    "description": "Unified data intelligence and AI lakehouse platform founded by the original creators of Apache Spark, Delta Lake, and MLflow at UC Berkeley. From its San Francisco headquarters at 160 Spear Street, Databricks powers analytics and enterprise AI for over half of the Fortune 500."
+  },
+  "figma": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 2012,
+    "valuation": "Public (NYSE: FIG)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 228,
+    "brandColor": "#F24E1E",
+    "founders": [
+      "Dylan Field",
+      "Evan Wallace"
+    ],
+    "investors": [
+      "Index Ventures",
+      "Greylock",
+      "Kleiner Perkins",
+      "Sequoia Capital"
+    ],
+    "productTags": [
+      "Collaborative Design",
+      "WebGL Engine",
+      "Dev Mode",
+      "Design Systems"
+    ],
+    "links": {
+      "x": "https://x.com/figma",
+      "linkedin": "https://www.linkedin.com/company/figma"
+    },
+    "description": "Browser-first collaborative interface design, prototyping, and developer handoff platform powered by a custom C++/WebAssembly/WebGL rendering engine. Headquartered on Market Street in San Francisco, Figma is the daily canvas for product designers and frontend teams globally."
+  },
+  "scale-ai": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2016,
+    "valuation": "$29B (Jun 2025, Meta deal)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 218,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Alexandr Wang",
+      "Lucy Guo"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Founders Fund",
+      "Index Ventures",
+      "Coatue"
+    ],
+    "productTags": [
+      "AI Data Foundry",
+      "RLHF & Evals",
+      "Enterprise AI",
+      "Defense AI"
+    ],
+    "links": {
+      "x": "https://x.com/scale_AI",
+      "linkedin": "https://www.linkedin.com/company/scaleai"
+    },
+    "description": "Data foundry and post-training infrastructure powering frontier AI labs, autonomous vehicle fleets, and enterprise generative AI applications. Operating out of San Francisco's Design District, Scale provides RLHF, evaluation benchmarks, and domain-expert data pipelines."
+  },
+  "notion": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2013,
+    "valuation": "$10B (2021)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 215,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Ivan Zhao",
+      "Simon Last"
+    ],
+    "investors": [
+      "Index Ventures",
+      "Sequoia Capital",
+      "Coatue",
+      "First Round"
+    ],
+    "productTags": [
+      "Connected Workspace",
+      "Notion AI",
+      "Docs & Wikis",
+      "Productivity"
+    ],
+    "links": {
+      "x": "https://x.com/NotionHQ",
+      "linkedin": "https://www.linkedin.com/company/notionhq"
+    },
+    "description": "All-in-one connected workspace combining docs, wikis, projects, calendars, and AI knowledge search inside a craft-obsessed modular interface. Headquartered in San Francisco's Mission District, Notion is used by millions of startups, builders, and Fortune 500 teams."
+  },
+  "rippling": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2016,
+    "valuation": "$16.8B (May 2025)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 212,
+    "brandColor": "#FDB71C",
+    "founders": [
+      "Parker Conrad",
+      "Prasanna Sankar"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Founders Fund",
+      "Kleiner Perkins",
+      "Coatue"
+    ],
+    "productTags": [
+      "Workforce Platform",
+      "HR & Payroll",
+      "IT & Devices",
+      "Spend Management"
+    ],
+    "links": {
+      "x": "https://x.com/Rippling",
+      "linkedin": "https://www.linkedin.com/company/rippling"
+    },
+    "description": "Compound workforce platform unifying HR, global payroll, IT device management, and corporate spend on a single employee graph. Headquartered in San Francisco's Financial District, Rippling automates company operations from onboarding to compliance across 50+ countries."
+  },
+  "stripe": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2010,
+    "valuation": "$91.5B (Feb 2025)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 238,
+    "brandColor": "#635BFF",
+    "founders": [
+      "Patrick Collison",
+      "John Collison"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "Founders Fund",
+      "Thrive Capital"
+    ],
+    "productTags": [
+      "Payments API",
+      "Financial Infrastructure",
+      "Billing",
+      "Stablecoins"
+    ],
+    "links": {
+      "x": "https://x.com/stripe",
+      "github": "https://github.com/stripe",
+      "linkedin": "https://www.linkedin.com/company/stripe"
+    },
+    "description": "Programmable financial infrastructure for the internet, powering payments, subscriptions, treasury, and global commerce for millions of startups and Fortune 500 enterprises. Founded by Patrick and John Collison in YC S09, Stripe remains the gold standard for developer-first fintech."
+  },
+  "linear": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2019,
+    "valuation": "$1.25B (Jun 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 195,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Karri Saarinen",
+      "Jori Lallo",
+      "Tuomas Artman"
+    ],
+    "investors": [
+      "Sequoia Capital",
+      "Index Ventures"
+    ],
+    "productTags": [
+      "Issue Tracking",
+      "Product Planning",
+      "Sync Engine",
+      "Craft UI"
+    ],
+    "links": {
+      "x": "https://x.com/linear",
+      "linkedin": "https://www.linkedin.com/company/linearapp"
+    },
+    "description": "Purpose-built planning and issue tracking tool engineered for high-velocity software teams, famed for its sub-50ms local-first sync engine and keyboard-driven dark aesthetic. Linear's San Francisco hub hosts product and engineering teams shaping modern software workflows."
+  },
+  "vercel": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2015,
+    "valuation": "$9.3B (Sep 2025)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 192,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Guillermo Rauch"
+    ],
+    "investors": [
+      "Index Ventures",
+      "GV",
+      "Bedrock"
+    ],
+    "productTags": [
+      "Frontend Cloud",
+      "Next.js",
+      "v0 AI",
+      "AI SDK"
+    ],
+    "links": {
+      "x": "https://x.com/vercel",
+      "github": "https://github.com/vercel",
+      "linkedin": "https://www.linkedin.com/company/vercel"
+    },
+    "description": "The AI Cloud and frontend developer platform behind Next.js, v0 generative UI, and the open-source AI SDK. Headquartered in San Francisco, Vercel gives web and AI teams instant previews, global edge compute, and zero-config deployments."
+  },
+  "perplexity": {
+    "tier": "S",
+    "stage": "series-c-plus",
+    "founded": 2022,
+    "valuation": "$20B (Sep 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 205,
+    "brandColor": "#20B8CD",
+    "founders": [
+      "Aravind Srinivas",
+      "Denis Yarats",
+      "Johnny Ho",
+      "Andy Konwinski"
+    ],
+    "investors": [
+      "IVP",
+      "NEA",
+      "Databricks",
+      "NVIDIA"
+    ],
+    "productTags": [
+      "AI Answer Engine",
+      "Deep Research",
+      "Real-Time Search",
+      "Sonar API"
+    ],
+    "links": {
+      "x": "https://x.com/perplexity_ai",
+      "linkedin": "https://www.linkedin.com/company/perplexity-ai"
+    },
+    "description": "Conversational AI answer engine that synthesizes real-time web knowledge with inline citations and Deep Research agents. Based in San Francisco's Jackson Square, Perplexity is reimagining information discovery for consumers, researchers, and enterprises."
+  },
+  "vanta": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2018,
+    "valuation": "$2.45B (Jul 2024)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 175,
+    "brandColor": "#7C3AED",
+    "founders": [
+      "Christina Cacioppo",
+      "Erik Goldman",
+      "Matt Spitz"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "Craft Ventures",
+      "Coatue"
+    ],
+    "productTags": [
+      "Trust Management",
+      "SOC 2 Automation",
+      "Security Compliance",
+      "AI GRC"
+    ],
+    "links": {
+      "x": "https://x.com/trustvanta",
+      "linkedin": "https://www.linkedin.com/company/vanta-security"
+    },
+    "description": "Automated security compliance and trust management platform helping thousands of startups and enterprises continuously verify SOC 2, ISO 27001, and HIPAA posture. Founded in YC W18 and headquartered in San Francisco's Financial District."
+  },
+  "brex": {
+    "tier": "A",
+    "stage": "acquired",
+    "founded": 2017,
+    "valuation": "Acquired by Capital One (2026)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 172,
+    "brandColor": "#FF6B2B",
+    "founders": [
+      "Henrique Dubugras",
+      "Pedro Franceschi"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Ribbit Capital",
+      "Kleiner Perkins",
+      "Greenoaks"
+    ],
+    "productTags": [
+      "Corporate Cards",
+      "Spend Management",
+      "Business Accounts",
+      "Global Travel"
+    ],
+    "links": {
+      "x": "https://x.com/brexHQ",
+      "linkedin": "https://www.linkedin.com/company/brexhq"
+    },
+    "description": "Corporate card, expense management, bill pay and business accounts for startups and enterprises. Founded in 2017 and backed by YC (W17), Brex was acquired by Capital One in a deal completed in April 2026 and keeps operating under its own brand."
+  },
+  "physical-intelligence": {
+    "tier": "A",
+    "stage": "series-a",
+    "founded": 2024,
+    "valuation": "$5.6B (Nov 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 190,
+    "brandColor": "#38BDF8",
+    "founders": [
+      "Karol Hausman",
+      "Sergey Levine",
+      "Chelsea Finn",
+      "Lachy Groom"
+    ],
+    "investors": [
+      "Thrive Capital",
+      "Lux Capital",
+      "OpenAI",
+      "Sequoia Capital"
+    ],
+    "productTags": [
+      "Robotics Foundation Models",
+      "Vision-Language-Action",
+      "Generalist Robots"
+    ],
+    "links": {
+      "x": "https://x.com/physical_int",
+      "linkedin": "https://www.linkedin.com/company/physical-intelligence"
+    },
+    "description": "Frontier robotics lab developing general-purpose vision-language-action foundation models (pi0) that enable robots to fold laundry, bus tables, and manipulate complex physical objects. Headquartered in San Francisco's Dogpatch/Potrero robotics corridor."
+  },
+  "cognition": {
+    "tier": "A",
+    "stage": "series-b",
+    "founded": 2023,
+    "valuation": "$10.2B (Sep 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 188,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Scott Wu",
+      "Steven Hao",
+      "Walden Yan"
+    ],
+    "investors": [
+      "Founders Fund",
+      "Khosla Ventures",
+      "8VC"
+    ],
+    "productTags": [
+      "Devin",
+      "Autonomous Software Engineer",
+      "Coding Agents"
+    ],
+    "links": {
+      "x": "https://x.com/cognition_labs",
+      "linkedin": "https://www.linkedin.com/company/cognition-ai-labs"
+    },
+    "description": "Applied AI lab building Devin, the autonomous AI software engineer capable of planning, writing, debugging, and shipping production pull requests end-to-end. Headquartered in San Francisco and backed by Founders Fund."
+  },
+  "harvey": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2022,
+    "valuation": "$8B (Dec 2025)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 182,
+    "brandColor": "#D4AF6A",
+    "founders": [
+      "Winston Weinberg",
+      "Gabriel Pereyra"
+    ],
+    "investors": [
+      "Sequoia Capital",
+      "OpenAI",
+      "Kleiner Perkins",
+      "Coatue"
+    ],
+    "productTags": [
+      "Legal AI",
+      "Domain-Specific Models",
+      "Enterprise Workflows"
+    ],
+    "links": {
+      "x": "https://x.com/harvey_ai",
+      "linkedin": "https://www.linkedin.com/company/harvey-ai"
+    },
+    "description": "Domain-specific AI platform for elite law firms, corporate legal departments, and professional services teams. Headquartered in San Francisco, Harvey deploys custom-trained models for due diligence, litigation, regulatory compliance, and M&A workflows."
+  },
+  "sierra": {
+    "tier": "A",
+    "stage": "series-b",
+    "founded": 2023,
+    "valuation": "$10B (Sep 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 184,
+    "brandColor": "#22C55E",
+    "founders": [
+      "Bret Taylor",
+      "Clay Bavor"
+    ],
+    "investors": [
+      "Sequoia Capital",
+      "Benchmark",
+      "Greenoaks"
+    ],
+    "productTags": [
+      "Conversational AI Agents",
+      "Enterprise CX",
+      "Agent OS"
+    ],
+    "links": {
+      "x": "https://x.com/siaboratory",
+      "linkedin": "https://www.linkedin.com/company/sierra-ai"
+    },
+    "description": "Enterprise conversational AI agent platform founded by Bret Taylor and Clay Bavor in San Francisco. Sierra enables major consumer brands to build empathetic, deeply integrated AI agents that resolve complex customer service and commerce workflows."
+  },
+  "cloudflare": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 2009,
+    "valuation": "Public (NYSE: NET)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 208,
+    "brandColor": "#F38020",
+    "founders": [
+      "Matthew Prince",
+      "Lee Holloway",
+      "Michelle Zatlyn"
+    ],
+    "investors": [
+      "NEA",
+      "Pelion Venture Partners",
+      "Venrock"
+    ],
+    "productTags": [
+      "Global Edge Network",
+      "Workers",
+      "Zero Trust",
+      "Workers AI"
+    ],
+    "links": {
+      "x": "https://x.com/Cloudflare",
+      "github": "https://github.com/cloudflare",
+      "linkedin": "https://www.linkedin.com/company/cloudflare"
+    },
+    "description": "Global connectivity cloud protecting and accelerating roughly 20% of the web across 330+ cities. Headquartered at 101 Townsend Street in SoMa, Cloudflare's Workers and R2 platforms have become core infrastructure for serverless apps and edge AI inference."
+  },
+  "dropbox": {
+    "tier": "A",
+    "stage": "public",
+    "founded": 2007,
+    "valuation": "Public (NASDAQ: DBX)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 170,
+    "brandColor": "#0061FF",
+    "founders": [
+      "Drew Houston",
+      "Arash Ferdowsi"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "Index Ventures"
+    ],
+    "productTags": [
+      "Cloud Storage",
+      "Dropbox Dash",
+      "AI Search",
+      "Collaboration"
+    ],
+    "links": {
+      "x": "https://x.com/Dropbox",
+      "linkedin": "https://www.linkedin.com/company/dropbox"
+    },
+    "description": "Cloud content collaboration and universal AI search pioneer founded in YC S07. Serving over 700 million registered users, Dropbox pairs cloud file sync with Dropbox Dash for unified team knowledge discovery across work apps."
+  },
+  "discord": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2015,
+    "valuation": "$15B (2021)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 180,
+    "brandColor": "#5865F2",
+    "founders": [
+      "Jason Citron",
+      "Stanislav Vishnevskiy"
+    ],
+    "investors": [
+      "Benchmark",
+      "Greylock",
+      "Index Ventures",
+      "Spark Capital"
+    ],
+    "productTags": [
+      "Voice & Video",
+      "Real-Time Messaging",
+      "Communities",
+      "Gaming"
+    ],
+    "links": {
+      "x": "https://x.com/discord",
+      "linkedin": "https://www.linkedin.com/company/discord"
+    },
+    "description": "Real-time voice, video, and community chat platform serving over 200 million monthly active users across gaming, AI builder groups, and creator communities. Headquartered in San Francisco's Potrero Hill."
+  },
+  "doordash": {
+    "tier": "S",
+    "stage": "public",
+    "founded": 2013,
+    "valuation": "Public (NASDAQ: DASH)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 202,
+    "brandColor": "#FF3008",
+    "founders": [
+      "Tony Xu",
+      "Stanley Tang",
+      "Andy Fang",
+      "Evan Moore"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "Khosla Ventures",
+      "SoftBank"
+    ],
+    "productTags": [
+      "Local Commerce",
+      "Last-Mile Logistics",
+      "Delivery Marketplace"
+    ],
+    "links": {
+      "x": "https://x.com/DoorDash",
+      "linkedin": "https://www.linkedin.com/company/doordash"
+    },
+    "description": "Leading local commerce and last-mile logistics marketplace connecting consumers, restaurants, grocers, and retail stores. Headquartered at 303 2nd Street in San Francisco, DoorDash operates across 30+ countries."
+  },
+  "reddit": {
+    "tier": "A",
+    "stage": "public",
+    "founded": 2005,
+    "valuation": "Public (NYSE: RDDT)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 186,
+    "brandColor": "#FF4500",
+    "founders": [
+      "Steve Huffman",
+      "Alexis Ohanian",
+      "Aaron Swartz"
+    ],
+    "investors": [
+      "Y Combinator",
+      "Sequoia Capital",
+      "a16z",
+      "Coatue"
+    ],
+    "productTags": [
+      "Communities",
+      "Human Conversations",
+      "Search & Data"
+    ],
+    "links": {
+      "x": "https://x.com/Reddit",
+      "linkedin": "https://www.linkedin.com/company/reddit-com"
+    },
+    "description": "Network of more than 100,000 active interest-based communities powering authentic human discussion, product reviews, and real-time culture across the internet. Born in YC's inaugural S05 batch and headquartered at 303 2nd Street in San Francisco."
+  },
+  "pinterest": {
+    "tier": "A",
+    "stage": "public",
+    "founded": 2010,
+    "valuation": "Public (NYSE: PINS)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 176,
+    "brandColor": "#E60023",
+    "founders": [
+      "Ben Silbermann",
+      "Paul Sciarra",
+      "Evan Sharp"
+    ],
+    "investors": [
+      "First Round",
+      "Bessemer",
+      "a16z"
+    ],
+    "productTags": [
+      "Visual Discovery",
+      "Computer Vision",
+      "Shoppable Inspiration"
+    ],
+    "links": {
+      "x": "https://x.com/Pinterest",
+      "linkedin": "https://www.linkedin.com/company/pinterest"
+    },
+    "description": "Visual discovery engine used by over 500 million monthly users to save, curate, and shop ideas across design, fashion, food, and home decor. Headquartered at 651 Brannan Street in SoMa."
+  },
+  "gusto": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2011,
+    "valuation": "$9.5B (2021)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 168,
+    "brandColor": "#F45D48",
+    "founders": [
+      "Josh Reeves",
+      "Edward Kim",
+      "Tomer London"
+    ],
+    "investors": [
+      "Y Combinator",
+      "General Catalyst",
+      "Kleiner Perkins",
+      "Emergence"
+    ],
+    "productTags": [
+      "Payroll & Benefits",
+      "SMB HR",
+      "Embedded Fintech"
+    ],
+    "links": {
+      "x": "https://x.com/GustoHQ",
+      "linkedin": "https://www.linkedin.com/company/gustohq"
+    },
+    "description": "Modern payroll, benefits, and HR platform built for over 400,000 small and midsize businesses across the United States. Anchoring Dogpatch's historic Pier 70 waterfront complex, Gusto also powers embedded payroll APIs for leading fintech apps."
+  },
+  "benchling": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2012,
+    "valuation": "$6.1B (2021)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 162,
+    "brandColor": "#2563EB",
+    "founders": [
+      "Sajith Wickramasekara",
+      "Ashu Singhal"
+    ],
+    "investors": [
+      "Y Combinator",
+      "a16z",
+      "Benchmark",
+      "Thrive Capital"
+    ],
+    "productTags": [
+      "Biotech R&D Cloud",
+      "Molecular Biology",
+      "Lab Informatics"
+    ],
+    "links": {
+      "x": "https://x.com/benchling",
+      "linkedin": "https://www.linkedin.com/company/benchling"
+    },
+    "description": "Cloud R&D platform powering modern biotechnology, CRISPR gene editing, and biopharma labs around the world. Headquartered in San Francisco's SoMa, Benchling unifies molecular design, electronic lab notebooks, and AI-assisted biological analytics."
+  },
+  "astranis": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2015,
+    "valuation": "$1.6B (2023)",
+    "teamSize": "201-1000",
+    "editorialRankBoost": 164,
+    "brandColor": "#38BDF8",
+    "founders": [
+      "John Gedmark",
+      "Ryan McLinko"
+    ],
+    "investors": [
+      "Y Combinator",
+      "a16z",
+      "BlackRock",
+      "Venrock"
+    ],
+    "productTags": [
+      "MicroGEO Satellites",
+      "Aerospace Manufacturing",
+      "Global Broadband"
+    ],
+    "links": {
+      "x": "https://x.com/Astranis",
+      "linkedin": "https://www.linkedin.com/company/astranis"
+    },
+    "description": "Next-generation aerospace company designing, manufacturing, and operating compact MicroGEO communications satellites directly from its Pier 70 factory in San Francisco to bring dedicated broadband to underserved regions worldwide."
+  },
+  "minerva-university": {
+    "tier": "A",
+    "founded": 2012,
+    "teamSize": "51-200",
+    "editorialRankBoost": 178,
+    "brandColor": "#F97316",
+    "founders": [
+      "Ben Nelson"
+    ],
+    "investors": [
+      "Benchmark"
+    ],
+    "productTags": [
+      "Global University",
+      "Active Learning",
+      "7-City Rotation",
+      "San Francisco HQ"
+    ],
+    "links": {
+      "x": "https://x.com/MinervaUni",
+      "linkedin": "https://www.linkedin.com/school/minerva-university"
+    },
+    "description": "Selective global university headquartered in San Francisco where undergraduate students rotate across seven world cities—starting in SF—while studying interdisciplinary cognitive science, computation, economics, and policy through live active-learning seminars."
+  },
+  "founders-fund": {
+    "tier": "A",
+    "founded": 2005,
+    "teamSize": "11-50",
+    "editorialRankBoost": 196,
+    "brandColor": "#818CF8",
+    "founders": [
+      "Peter Thiel",
+      "Ken Howery",
+      "Luke Nosek"
+    ],
+    "productTags": [
+      "Venture Capital",
+      "Deep Tech",
+      "Defense & AI",
+      "Presidio"
+    ],
+    "links": {
+      "x": "https://x.com/foundersfund",
+      "linkedin": "https://www.linkedin.com/company/founders-fund"
+    },
+    "description": "Contrarian San Francisco venture capital firm headquartered in the Presidio, investing across all stages in companies building revolutionary technologies—including SpaceX, Palantir, Stripe, Anduril, Airbnb, OpenAI, Cognition, and Rippling."
+  },
+  "a16z": {
+    "tier": "A",
+    "founded": 2009,
+    "teamSize": "201-1000",
+    "editorialRankBoost": 194,
+    "brandColor": "#F97316",
+    "founders": [
+      "Marc Andreessen",
+      "Ben Horowitz"
+    ],
+    "productTags": [
+      "Venture Capital",
+      "AI & Infra",
+      "Bio + Health",
+      "American Dynamism"
+    ],
+    "links": {
+      "x": "https://x.com/a16z",
+      "linkedin": "https://www.linkedin.com/company/andreessen-horowitz"
+    },
+    "description": "Andreessen Horowitz (a16z) is a multi-stage venture capital firm backing bold founders across AI, enterprise, bio, crypto, fintech, and American Dynamism—with a major San Francisco builder hub in Jackson Square and the Presidio."
+  },
+  "sequoia": {
+    "tier": "A",
+    "founded": 1972,
+    "teamSize": "51-200",
+    "editorialRankBoost": 198,
+    "brandColor": "#10B981",
+    "founders": [
+      "Don Valentine"
+    ],
+    "productTags": [
+      "Venture Capital",
+      "Seed to Growth",
+      "Arc Accelerator"
+    ],
+    "links": {
+      "x": "https://x.com/sequoia",
+      "linkedin": "https://www.linkedin.com/company/sequoia"
+    },
+    "description": "Iconic venture capital partnership helping daring founders build legendary companies from idea to IPO and beyond—backing Apple, Google, NVIDIA, Stripe, Airbnb, OpenAI, Harvey, Linear, and Sierra with an active San Francisco hub."
+  },
+  "benchmark": {
+    "tier": "A",
+    "founded": 1995,
+    "teamSize": "11-50",
+    "editorialRankBoost": 185,
+    "brandColor": "#38BDF8",
+    "founders": [
+      "Bob Kagle",
+      "Bruce Dunlevie",
+      "Andy Rachleff",
+      "Kevin Harvey",
+      "David Beirne"
+    ],
+    "productTags": [
+      "Early-Stage VC",
+      "Equal Partnership",
+      "Series A"
+    ],
+    "links": {
+      "x": "https://x.com/benchmark",
+      "linkedin": "https://www.linkedin.com/company/benchmark-capital"
+    },
+    "description": "Focused equal-partnership venture firm in San Francisco's Financial District known for high-conviction early-stage investments in Uber, Discord, Cursor, Sierra, Benchling, Twitter, Snap, and eBay."
+  },
+  "khosla": {
+    "tier": "A",
+    "founded": 2004,
+    "teamSize": "51-200",
+    "editorialRankBoost": 182,
+    "brandColor": "#F59E0B",
+    "founders": [
+      "Vinod Khosla"
+    ],
+    "productTags": [
+      "Venture Capital",
+      "Frontier AI",
+      "Climate & Deep Tech"
+    ],
+    "links": {
+      "x": "https://x.com/khoslaventures",
+      "linkedin": "https://www.linkedin.com/company/khosla-ventures"
+    },
+    "description": "Early-stage venture firm investing in bold, impactful technology bets across frontier AI, robotics, healthcare, and sustainable energy—famously the first institutional venture investor in OpenAI alongside DoorDash, Affirm, and Square."
+  },
+  "shack15": {
+    "tier": "A",
+    "founded": 2019,
+    "teamSize": "11-50",
+    "editorialRankBoost": 160,
+    "brandColor": "#E879F9",
+    "productTags": [
+      "Founder Club",
+      "Ferry Building",
+      "AI Events",
+      "Waterfront Hub"
+    ],
+    "links": {
+      "x": "https://x.com/SHACK15SF",
+      "linkedin": "https://www.linkedin.com/company/shack15"
+    },
+    "description": "Premier founders' social club, workspace, and event venue overlooking the Bay Bridge from the second floor of San Francisco's historic Ferry Building—hosting flagship AI demo nights, investor summits, and tech salons."
+  },
+  "frontier-tower": {
+    "tier": "A",
+    "founded": 2025,
+    "teamSize": "11-50",
+    "editorialRankBoost": 158,
+    "brandColor": "#38BDF8",
+    "productTags": [
+      "Vertical Village",
+      "16 Floors",
+      "AI & Robotics Labs",
+      "Event Hub"
+    ],
+    "links": {
+      "x": "https://x.com/frontiertower"
+    },
+    "description": "Sixteen-story vertical tech village at 995 Market Street uniting frontier AI labs, robotics workshops, biotech makerspaces, and community event floors under one roof in downtown San Francisco."
+  },
+  "south-park-commons": {
+    "tier": "A",
+    "founded": 2016,
+    "teamSize": "11-50",
+    "editorialRankBoost": 166,
+    "brandColor": "#14B8A6",
+    "founders": [
+      "Ruchi Sanghvi",
+      "Aditya Agarwal"
+    ],
+    "productTags": [
+      "Builder Community",
+      "-1 to 0 Fellowship",
+      "Seed Fund",
+      "South Park"
+    ],
+    "links": {
+      "x": "https://x.com/southparkcomm",
+      "linkedin": "https://www.linkedin.com/company/south-park-commons"
+    },
+    "description": "Technical community and -1 to 0 founder fellowship anchored around San Francisco's historic South Park, bringing together engineers, researchers, and repeat founders exploring what to build next."
+  },
+  "hf0": {
+    "tier": "A",
+    "founded": 2019,
+    "teamSize": "1-10",
+    "editorialRankBoost": 156,
+    "brandColor": "#F43F5E",
+    "founders": [
+      "Dave Fontenot",
+      "Lucy Guo"
+    ],
+    "productTags": [
+      "Hacker Residency",
+      "AI Accelerator",
+      "12-Week Monastery"
+    ],
+    "links": {
+      "x": "https://x.com/HF0"
+    },
+    "description": "Ultra-intense 12-week San Francisco residency for technical AI founders, designed as a zero-distraction monastery where small teams live, build, and launch breakout AI products."
+  },
+  "founders-inc": {
+    "tier": "A",
+    "founded": 2021,
+    "teamSize": "11-50",
+    "editorialRankBoost": 154,
+    "brandColor": "#FB923C",
+    "founders": [
+      "Furqan Rydhan"
+    ],
+    "productTags": [
+      "Startup Studio",
+      "Fort Mason",
+      "Incubator",
+      "Builder Events"
+    ],
+    "links": {
+      "x": "https://x.com/f_inc_"
+    },
+    "description": "Startup studio, incubator, and waterfront builder space at Fort Mason Center helping ambitious early-stage technical founders go from prototype to venture scale through hands-on support and hackathons."
+  },
+  "agi-house": {
+    "tier": "A",
+    "founded": 2023,
+    "teamSize": "1-10",
+    "editorialRankBoost": 152,
+    "brandColor": "#A855F7",
+    "founders": [
+      "Rocky Yu",
+      "Jeremy Nixon"
+    ],
+    "productTags": [
+      "AI Hackathons",
+      "Builder Community",
+      "Cerebral Valley"
+    ],
+    "links": {
+      "x": "https://x.com/AGIHouses"
+    },
+    "description": "San Francisco AI builder community and weekend hackathon venue at the center of Cerebral Valley, regularly gathering frontier researchers, open-source maintainers, and founders for high-energy build days."
+  },
+  "moscone-center": {
+    "tier": "A",
+    "founded": 1981,
+    "teamSize": "201-1000",
+    "editorialRankBoost": 150,
+    "brandColor": "#60A5FA",
+    "productTags": [
+      "Convention Campus",
+      "Dreamforce",
+      "Figma Config",
+      "GDC"
+    ],
+    "description": "San Francisco's flagship convention and exhibition complex spanning three city blocks in SoMa—home to Dreamforce, Figma Config, RSA Conference, GDC, and major global AI developer summits."
+  },
+  "ramp": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2019,
+    "valuation": "$32B (Nov 2025)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 182,
+    "brandColor": "#C9E82B",
+    "founders": [
+      "Eric Glyman",
+      "Karim Atiyeh",
+      "Gene Lee"
+    ],
+    "investors": [
+      "Founders Fund",
+      "Thrive Capital",
+      "Khosla Ventures",
+      "General Catalyst"
+    ],
+    "productTags": [
+      "Finance Automation",
+      "Corporate Cards",
+      "AI Accounting",
+      "Procurement"
+    ],
+    "links": {
+      "x": "https://x.com/tryramp",
+      "linkedin": "https://www.linkedin.com/company/ramp"
+    },
+    "description": "Financial operations platform combining corporate cards, expense automation, procurement, bill pay, and AI-driven savings intelligence—growing a major San Francisco engineering and GTM hub."
+  },
+  "plaid": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2013,
+    "valuation": "$6.1B (Apr 2025)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 172,
+    "brandColor": "#14B8A6",
+    "founders": [
+      "Zach Perret",
+      "William Hockey"
+    ],
+    "investors": [
+      "Spark Capital",
+      "NEA",
+      "Index Ventures",
+      "Kleiner Perkins"
+    ],
+    "productTags": [
+      "Open Banking",
+      "Financial Data API",
+      "Identity & Fraud",
+      "Payments"
+    ],
+    "links": {
+      "x": "https://x.com/Plaid",
+      "linkedin": "https://www.linkedin.com/company/plaid-"
+    },
+    "description": "Financial data network connecting thousands of fintech applications, digital banks, and payment services to over 12,000 financial institutions. Headquartered in San Francisco's SoMa."
+  },
+  "coinbase": {
+    "tier": "A",
+    "stage": "public",
+    "founded": 2012,
+    "valuation": "Public (NASDAQ: COIN)",
+    "teamSize": "1000+",
+    "editorialRankBoost": 180,
+    "brandColor": "#0052FF",
+    "founders": [
+      "Brian Armstrong",
+      "Fred Ehrsam"
+    ],
+    "investors": [
+      "Y Combinator",
+      "a16z",
+      "Union Square Ventures",
+      "Ribbit Capital"
+    ],
+    "productTags": [
+      "Crypto Exchange",
+      "Base L2",
+      "Onchain Payments",
+      "Custody"
+    ],
+    "links": {
+      "x": "https://x.com/coinbase",
+      "linkedin": "https://www.linkedin.com/company/coinbase"
+    },
+    "description": "Leading publicly traded digital asset platform, developer of the Base Ethereum Layer-2 network, and institutional crypto custodian—born in YC S12 in San Francisco."
+  },
+  "elevenlabs": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2022,
+    "valuation": "$6.6B (Sep 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 178,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Mati Staniszewski",
+      "Piotr Dabkowski"
+    ],
+    "investors": [
+      "a16z",
+      "Sequoia Capital",
+      "ICONIQ"
+    ],
+    "productTags": [
+      "Voice AI",
+      "Conversational Audio",
+      "Dubbing & SFX",
+      "Speech Models"
+    ],
+    "links": {
+      "x": "https://x.com/elevenlabsio",
+      "linkedin": "https://www.linkedin.com/company/elevenlabsio"
+    },
+    "description": "Audio AI research and product leader building expressive speech synthesis, real-time conversational voice agents, and multilingual dubbing models used by creators, publishers, and enterprises worldwide."
+  },
+  "mercor": {
+    "tier": "A",
+    "stage": "series-b",
+    "founded": 2023,
+    "valuation": "$10B (Oct 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 174,
+    "brandColor": "#FFFFFF",
+    "founders": [
+      "Brendan Foody",
+      "Adarsh Hiremath",
+      "Surya Midha"
+    ],
+    "investors": [
+      "Benchmark",
+      "General Catalyst",
+      "Felicis"
+    ],
+    "productTags": [
+      "AI Recruiting",
+      "Expert RLHF Network",
+      "Talent Marketplace"
+    ],
+    "links": {
+      "x": "https://x.com/mercor_ai",
+      "linkedin": "https://www.linkedin.com/company/mercor-ai"
+    },
+    "description": "AI-powered talent and domain-expert evaluation platform headquartered in San Francisco, connecting frontier AI labs and fast-growing companies with vetted specialists across software, law, finance, and science."
+  },
+  "langchain": {
+    "tier": "A",
+    "stage": "series-a",
+    "founded": 2022,
+    "teamSize": "51-200",
+    "editorialRankBoost": 170,
+    "brandColor": "#10B981",
+    "founders": [
+      "Harrison Chase",
+      "Ankush Gola"
+    ],
+    "investors": [
+      "Benchmark",
+      "Sequoia Capital"
+    ],
+    "productTags": [
+      "Agent Frameworks",
+      "LangGraph",
+      "LangSmith",
+      "LLM Observability"
+    ],
+    "links": {
+      "x": "https://x.com/LangChainAI",
+      "github": "https://github.com/langchain-ai",
+      "linkedin": "https://www.linkedin.com/company/langchain"
+    },
+    "description": "Developer platform for building, orchestrating, and observing production LLM agents through open-source LangChain, LangGraph, and LangSmith—anchored in San Francisco's SoMa."
+  },
+  "decagon": {
+    "tier": "A",
+    "stage": "series-b",
+    "founded": 2023,
+    "valuation": "$1.5B (Jun 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 168,
+    "brandColor": "#6366F1",
+    "founders": [
+      "Jesse Zhang",
+      "Ashwin Sreenivas"
+    ],
+    "investors": [
+      "Accel",
+      "a16z",
+      "Bain Capital Ventures"
+    ],
+    "productTags": [
+      "Enterprise AI Agents",
+      "Customer Support",
+      "Agent Operating Procedures"
+    ],
+    "links": {
+      "x": "https://x.com/decagonai",
+      "linkedin": "https://www.linkedin.com/company/decagon-ai"
+    },
+    "description": "Enterprise conversational AI platform deploying reliable, policy-governed customer experience agents across chat, voice, and email for high-scale consumer and SaaS brands from San Francisco."
+  },
+  "together-ai": {
+    "tier": "A",
+    "stage": "series-b",
+    "founded": 2022,
+    "valuation": "$3.3B (Feb 2025)",
+    "teamSize": "51-200",
+    "editorialRankBoost": 172,
+    "brandColor": "#3B82F6",
+    "founders": [
+      "Vipul Ved Prakash",
+      "Ce Zhang",
+      "Chris Re",
+      "Percy Liang"
+    ],
+    "investors": [
+      "General Catalyst",
+      "Kleiner Perkins",
+      "NVIDIA",
+      "Coatue"
+    ],
+    "productTags": [
+      "AI Acceleration Cloud",
+      "Open-Weight Inference",
+      "GPU Clusters",
+      "FlashAttention"
+    ],
+    "links": {
+      "x": "https://x.com/togethercompute",
+      "github": "https://github.com/togethercomputer",
+      "linkedin": "https://www.linkedin.com/company/togethercomputer"
+    },
+    "description": "AI Acceleration Cloud providing ultra-fast inference, fine-tuning, and dedicated GPU clusters for open-source and custom models, co-founded by Stanford researchers behind FlashAttention."
+  },
+  "baseten": {
+    "tier": "A",
+    "stage": "series-c-plus",
+    "founded": 2019,
+    "teamSize": "51-200",
+    "editorialRankBoost": 164,
+    "brandColor": "#22C55E",
+    "founders": [
+      "Tuhin Srivastava",
+      "Amir Haghighat",
+      "Philip Howes"
+    ],
+    "investors": [
+      "IVP",
+      "Spark Capital",
+      "Greylock",
+      "Conviction"
+    ],
+    "productTags": [
+      "Model Inference",
+      "GPU Infrastructure",
+      "Truss",
+      "Production AI"
+    ],
+    "links": {
+      "x": "https://x.com/basetenco",
+      "linkedin": "https://www.linkedin.com/company/baseten"
+    },
+    "description": "High-performance ML inference infrastructure powering low-latency, autoscaling GPU deployments for AI-native companies including Cursor, Notion, and Patreon from San Francisco.",
+    "valuation": "$2.15B (Sep 2025)"
+  },
+  "minerva-residence-hall": {
+    "tier": "A",
+    "founded": 2012,
+    "editorialRankBoost": 174,
+    "brandColor": "#F97316",
+    "founders": [
+      "Ben Nelson"
+    ],
+    "productTags": [
+      "Student Residence Hall",
+      "Russian Hill",
+      "Van Ness Ave",
+      "Minerva University"
+    ],
+    "links": {
+      "x": "https://x.com/MinervaUni",
+      "linkedin": "https://www.linkedin.com/school/minerva-university"
+    },
+    "description": "Minerva University's San Francisco residence hall at 2550 Van Ness Ave in Russian Hill, home to first-year students during their San Francisco rotation. Students cook in communal kitchens, and front desk or security staff cover the entrance 24 hours a day."
+  }
+}

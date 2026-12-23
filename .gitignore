@@ -1,0 +1,17 @@
+node_modules
+.next
+test-results
+playwright-report
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel
+out/
+site/
+
+review/
+
+# pipeline downloads (scripts/pipeline/city.ts)
+.cache/
+public/data/sf/rooftops.webp
+public/data/sf/rooftops.json

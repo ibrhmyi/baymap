@@ -1,0 +1,40 @@
+name: Refresh SF hiring
+on:
+  schedule:
+    - cron: "23 */12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sf-hiring
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run data:hiring
+        timeout-minutes: 4
+      - run: npm test
+      - name: Publish a consistent snapshot
+        run: |
+          # The job lists travel with the counts: committing one without the
+          # other left profiles saying "Careers (537)" over a list of 536.
+          git add public/data/sf/{hiring.json,orgs.json,buildings.geojson} public/data/sf/jobs
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh BayMap hiring snapshot"
+            git push
+          fi
+      - name: Trigger BayMap deployment
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_BAYMAP }}
+        run: |
+          # A pushed snapshot already deploys through Vercel's git integration;
+          # the hook only matters for redeploying without a new commit.
+          if [ -z "$HOOK" ]; then echo "::warning::VERCEL_DEPLOY_HOOK_BAYMAP is not set; relying on the git push to deploy"; exit 0; fi
+          curl --fail --silent --show-error --max-time 30 --output /dev/null -X POST "$HOOK"
