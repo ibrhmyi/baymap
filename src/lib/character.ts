@@ -159,6 +159,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-55-2nd-st": ["grooved", 0xc3bbad, 0x6fa392], // Heller Manus, 2002: granite and green glass, with limestone and aluminum; the shades are guesses
   "b-300-toni-stone-xing": ["basalt", 0xe6e1d5, 0x5f727d], // Henning Larsen, 2023: white precast folded like basalt columns
   "b-1090-dr-maya-angelou-ln": ["ribbon", 0xefece4, 0x5f727d], // WORKac, 2024: layers of white rippled precast
+  "b-1275-market-st": ["granite", 0xa5776a, 0x5b666c], // State Fund, 1977: rust-coloured granite, for Dolby since 2015; the shade is a guess
   "b-300-howard-st": ["glass", 0xa8b0b4, 0x7f9fae],
   "b-400-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
   "b-500-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
