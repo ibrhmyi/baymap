@@ -4,6 +4,7 @@ import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
 import { southern } from "./oldSouth";
 import { brick, iron, metal, stone, tarred } from "./oldPaint";
 import { warehouses } from "./oldWarehouses";
+import { layers } from "./layersFront";
 import { visa } from "./visaFront";
 import { works } from "./oldWorks";
 
@@ -842,6 +843,7 @@ export const designs: Record<string, Design> = {
   ...warehouses,
   "b-300-toni-stone-xing": { floors: 13, build: visa },
   ...works,
+  "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },
   "b-1355-market-st": { floors: 11, build: mart },

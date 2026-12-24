@@ -156,6 +156,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-501-2nd-st": ["loft", 0xb5ab9a], // Schmidt Lithograph, 1925: reinforced concrete, the colour a guess; three floors came in 1985
   "b-55-2nd-st": ["grooved", 0xc3bbad, 0x6fa392], // Heller Manus, 2002: granite and green glass, with limestone and aluminum; the shades are guesses
   "b-300-toni-stone-xing": ["basalt", 0xe6e1d5, 0x5f727d], // Henning Larsen, 2023: white precast folded like basalt columns
+  "b-1090-dr-maya-angelou-ln": ["ribbon", 0xefece4, 0x5f727d], // WORKac, 2024: layers of white rippled precast
   "b-300-howard-st": ["glass", 0xa8b0b4, 0x7f9fae],
   "b-400-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
   "b-500-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
@@ -218,7 +219,7 @@ export const isDrawn = (id: string) =>
 
 /** Fronts known in detail and built in the round: see oldDesigns.ts. */
 export const DRESSED = new Set([
-  "b-300-toni-stone-xing",
+  "b-300-toni-stone-xing", "b-1090-dr-maya-angelou-ln",
   "b-2-henry-adams-st", "b-101-townsend-st", "b-1355-market-st", "b-85-2nd-st", "b-665-3rd-st",
   "b-731-market-st", "b-475-brannan-st", "b-149-new-montgomery-st", "b-410-townsend-st",
   "b-500-3rd-st", BATTERY_WORKS, "b-400-montgomery-st", PLOW_WORKS, "b-77-geary-st",
