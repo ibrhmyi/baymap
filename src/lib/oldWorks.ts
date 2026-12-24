@@ -697,7 +697,16 @@ function exchange(kit: Kit) {
   };
 
   const north = kit.fronts.find((f) => f.faces(351, 8) && f.span > 20)!, west = kit.fronts.filter((f) => f.faces(261, 8) && f.span > 5);
-  wall(north, 7, true, 3);
+  // The outline steps out two metres at the corner by the next building and
+  // again along that side, less than a front of its own: both are wrapped.
+  const step = 2.2, face = north.part(-step, north.span);
+  face.stop = [W, Infinity];
+  Object.defineProperty(face, "right", { value: north.right });
+  wall(face, 7, true, 3);
+  kit.solid(north, [-step - W, -0.8], [-3.2, W - 0.02], -1.3, rim, cream, tarred);
+  kit.solid(north, [-0.8, 0], [-3.18, -0.05], -1.3, rim - 0.02, cream, tarred);
+  const east = kit.fronts.find((f) => f.faces(80, 6) && f.span > 20);
+  if (east) kit.solid(east, [-0.4, 4.8], [0, 1.75], -1.3, rim, plain, tarred);
   // Leidesdorff Street: two end bays stand forward of the long wall.
   for (const f of west) {
     const long = f.span > 20, part = f.part(0, f.span), next = kit.fronts[(kit.fronts.indexOf(f) + 1) % kit.fronts.length], first = next.span < 3;
