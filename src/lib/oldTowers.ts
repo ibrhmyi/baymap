@@ -193,6 +193,64 @@ function dulin(kit: Kit) {
   }
 }
 
+/**
+ * 703 Market, Central Tower: the Reid Brothers' Call Building of 1898, made
+ * over by Albert Roller in 1938, when six plain storeys replaced its dome. The
+ * city's survey form gives three parts one above the other, stucco piers and
+ * spandrels, steel casements, notched corners on the six added storeys and a
+ * plain frieze with incised ornament; the dark brown stripes are a later coat
+ * of paint. How many bays there are, the shopfronts and the cream are guesses.
+ * https://sfplanninggis.org/docs/DPRForms/3706001.pdf
+ * https://en.wikipedia.org/wiki/Central_Tower_(San_Francisco)
+ */
+function central(kit: Kit) {
+  const cream = stone(0xd6cbb4), pale = stone(0xded5c2), brown = stone(0x6d4f3d), dark = metal(0x2e2c2a), base = stone(0xb9ab92);
+  const W = 0.95, back = 0.3, nick = 2.7, low = 0.14, frieze = kit.top - 1.6;
+  const floors = stack(kit, [0, 6.4, 10.4], 19, kit.top - 1.6, []), h = levels(kit, floors), n = floors.length, added = n - 7;
+  for (const f of kit.fronts) {
+    const bays = 5, side = 3.1, pier = 1.15, wide = (f.span - 2 * side - (bays - 1) * pier) / bays, us = Array.from({ length: bays }, (_, i) => side + i * (wide + pier));
+    const pane = (i: number): Point => [h(floors[i] + 1), h(floors[i] + 3.15)];
+    // Shops, a canopy line and one tall storey over them.
+    f.wall(-1.3, h(6.4), W, base, us.map((u) => ({ u: u - 0.15, w: wide + 0.3, lo: 0.35, hi: h(4.2), back, sash: { cols: 3, rows: 1, shop: true } })));
+    f.band(h(4.45), h(4.85), W, W + 0.5, dark);
+    f.band(h(6), h(6.4), W, W + 0.14, pale);
+    f.wall(h(6.4), h(10.4), W, cream, us.map((u) => ({ u, w: wide, lo: h(7), hi: h(9.6), back, sash: { cols: 4, rows: 3, group: 2 } })));
+    f.band(h(10), h(10.4), W, W + 0.14, pale);
+    const run = (from: number, to: number): Hole[] => us.map((u) => {
+      const panes = Array.from({ length: to - from }, (_, i) => pane(from + i));
+      ladder(f, u, wide, panes, back, { cols: 4, rows: 4, group: 2 }, brown, back + 0.2);
+      return { u, w: wide, lo: panes[0][0], hi: panes[panes.length - 1][1], back };
+    });
+    const foot = h(floors[2]), notch = h(floors[added]), rim = kit.deck + 0.15;
+    f.wall(foot, notch, W, cream, run(2, added), 2.6, f.span - 2.6);
+    for (const [from, to, u] of [[undefined, 2.6, 1.05], [f.span - 2.6, undefined, f.span - 2.05]] as [number | undefined, number | undefined, number][])
+      for (let i = 2; i < added; i++) f.wall(h(floors[i]), h(floors[i + 1]), W, cream, [{ u, w: 1, lo: pane(i)[0], hi: pane(i)[1], back, sash: { cols: 2, rows: 4 } }], from, to);
+    f.flat(0, 0, low, W, notch, pale, true, true);
+    // The six storeys of 1938, a little in at the corners.
+    f.wall(notch, h(frieze), W, cream, run(added, n - 1), nick, f.span - nick);
+    f.wall(h(frieze), rim, W, cream, [], nick, f.span - nick);
+    f.side(nick, 0, W, notch, rim, cream, -1);
+    f.side(f.span - nick, 0, W, notch, rim, cream, 1);
+    const [l, r] = f.ends(low);
+    for (let i = added; i < n - 1; i++) for (const [from, to, u] of [[l, nick, 0.95], [f.span - nick, r, f.span - 1.95]])
+      f.wall(h(floors[i]), h(floors[i + 1]), low, cream, [{ u, w: 1, lo: pane(i)[0], hi: pane(i)[1], back: 0.05, sash: { cols: 2, rows: 4 } }], from, to);
+    f.wall(h(frieze), rim - 0.5, low, cream, [], l, nick);
+    f.wall(h(frieze), rim - 0.5, low, cream, [], f.span - nick, r);
+    // Piers as flat fins the whole height, and the frieze.
+    for (const u of [side, ...us.map((x) => x + wide)]) {
+      const at = u === side ? u - pier : u;
+      f.block(at + 0.2, at + pier - 0.2, foot, h(frieze) + 0.15, W, W + 0.16, pale);
+    }
+    f.carved(nick + 0.15, f.span - nick - 0.15, h(frieze) + 0.45, h(frieze) + 1.45, W + 0.03, 0xcfc4ad, 0.9);
+    for (const z of [0.25, 1.6]) f.block(nick, f.span - nick, h(frieze) + z, h(frieze) + z + 0.1, W, W + 0.1, pale);
+    const mid = f.part(nick, f.span - nick);
+    mid.stop = [0, 0];
+    mid.parapet(W, kit.top, rim, 0.4, cream, pale);
+    f.parapet(low, kit.top, rim - 0.5, 0.3, cream, pale);
+  }
+}
+
 export const towers: Record<string, Design> = {
   "b-111-sutter-st": { floors: 23, build: dulin },
+  "b-703-market-st": { floors: 21, build: central },
 };
