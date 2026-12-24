@@ -151,6 +151,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   // Stern, 2001: limestone over six storeys of red brick; the shades are guesses. Its foot: gapBase.ts
   "b-2-folsom-st": ["loft", 0xcdbb98, 0x5f7078, [0x96503a, 6]],
   "b-550-kearny-st": ["frame", 0xe6e3dc, 0x7a6248], // 1957: polished white marble, solar bronze glass framed in metal
+  "b-49-stevenson-st": ["frame", 0xcfc6b6], // 1989: panels of glass fibre concrete by Clark Pacific; their shade and depth are guesses
   "b-1-montgomery-st": ["palazzo", 0xb3ada2], // Polk, 1908: Sierra granite; its fronts: oneMontgomery.ts
   "b-1-maritime-plz": ["glass", 0x4d443b, 0x6b5a48], // SOM, 1967: brown glass; the shades are guesses. Its bracing: maritimePlaza.ts
   "b-250-howard-st": ["glass", 0xaebcc6, 0x6489ab], // Goettsch, 2018: glass from floor to ceiling, tinted dark blue
