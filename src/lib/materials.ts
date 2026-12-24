@@ -48,3 +48,4 @@ export const MAT_GOLDEN_DECK = 47;
 export const MAT_CARNELIAN = 48; // Polished granite piers and bronze glass
 export const MAT_FLOODLIT = 49; // Coit Tower's fluted concrete under its floodlights
 export const MAT_MOSAIC = 50; // One-inch tiles in many dark tones
+export const MAT_GLYPH = 51; // Terra cotta cast with stepped Mayan patterns

@@ -362,6 +362,23 @@ export const close = `// glsl
     vec3 hue = mix(vec3(.86,1.,1.1),vec3(1.12,1.02,.86),hash21(floor(tile/4.)+3.)*(1.-smoothstep(.35,1.1,far/4.))+.25);
     lit = albedo*hue*max(.25,1.+tone)*(.42+.62*diffKey+.26*diffFill)*(1.-.35*grout);
     lit += vec3(.16,.19,.23)*pow(fresnel,2.)*.5;
+  } else if (mat == 51) {
+    // 450 Sutter's terra cotta: stepped lozenges round the middle of each
+    // storey's spandrel, every other one turned inside out, between two fillets. x runs from the
+    // middle of the face; what lies higher on the cast catches the light.
+    float storey = 96.3/26., level = floor(pos.z/storey+.5);
+    vec2 cell = vec2(abs(pos.x),pos.z-level*storey-.025)/.145;
+    float far = max(fwidth(cell.x),fwidth(cell.y)), raised[2];
+    for (int i = 0; i < 2; i++) {
+      vec2 at = floor(cell+vec2(.5,.5+float(i)*.36));
+      float ring = mod(at.x+abs(at.y)+2.*mod(level,2.),4.);
+      raised[i] = abs(abs(at.y)-5.) < .5 ? 1. : step(ring,1.5);
+    }
+    float seen = 1.-smoothstep(.4,1.3,far);
+    float relief = mix(.9,mix(.77,1.03,raised[0])+.2*(raised[0]-raised[1]),seen);
+    float joint = seam(pos.x/1.16+.5,.012)*(1.-smoothstep(.1,.4,far));
+    lit = albedo*relief*(1.-.3*joint)*(.42+.62*diffKey+.26*diffFill)*groundAO;
+    lit += vec3(.12,.13,.15)*pow(fresnel,2.);
   } else if (mat == 9) {
     // Painted timber, alternating shingle courses and cedar shakes.
     float course = floor(pos.z*5.);
