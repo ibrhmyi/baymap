@@ -196,7 +196,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-149-new-montgomery-st": ["loft", 0x94664f], // Henry Schulze, 1907: brick, the shade a guess
   "b-500-3rd-st": ["loft", 0xb0a690], // 1927: reinforced concrete, the colour a guess
   "b-295-bay-st": ["loft", 0x9a5743],
-  "b-601-townsend-st": ["loft", 0x9c5a45], // Baker & Hamilton, 1905
+  "b-601-townsend-st": ["loft", 0xa3583f], // Baker & Hamilton, 1905: orange-red brick
   [TOWNSEND]: ["loft", 0xbb5d41],
   [BATTERY_WORKS]: ["loft", 0xd2cab9],
   [PLOW_WORKS]: ["loft", 0x9c5742],
@@ -227,6 +227,7 @@ export const DRESSED = new Set([
   "b-165-jessie-st",
   "b-444-de-haro-st",
   "b-340-bryant-st",
+  "b-601-townsend-st",
 ]);
 
 function hash(id: string) {
