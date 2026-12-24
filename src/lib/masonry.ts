@@ -44,6 +44,8 @@ export interface Openings {
   glass?: RGB;
   lamp?: RGB;
   arch?: boolean;
+  /** Straight pieces in each arch: more for a very wide one. */
+  steps?: number;
 }
 
 /** A wall from x to x and z to z with its windows; the glass is at y = 0. */
@@ -67,7 +69,7 @@ export function openings(g: GeoBuilder, wall: LocalFrame, [left, right]: Point, 
       g.panel(wall, [l, y, sill], [r, y, sill], [r, 0, sill], [l, 0, sill], color, mat);
       const spring = o.arch ? Math.max(sill, head - half) : head;
       if (o.arch) {
-        const steps = 6;
+        const { steps = 6 } = o;
         for (let s = 0; s < steps; s++) {
           const [a, b] = [s, s + 1].map((n) => {
             const t = Math.PI * (1 - n / steps);

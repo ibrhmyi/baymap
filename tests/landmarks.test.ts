@@ -71,6 +71,7 @@ import { symphonyHall } from "../src/lib/symphonyHall";
 import { aquaticPark } from "../src/lib/aquaticPark";
 import { castroTheatre } from "../src/lib/castroTheatre";
 import { legionOfHonor } from "../src/lib/legionOfHonor";
+import { civicAuditorium } from "../src/lib/civicAuditorium";
 import { peacePagoda } from "../src/lib/peacePagoda";
 import { levisPlaza } from "../src/lib/levisPlaza";
 import { letterman } from "../src/lib/letterman";
@@ -134,7 +135,7 @@ function overlap(a: number[][], b: number[][]) {
 
 test.each([
   { name: "downtown", models: [...LANDMARK_BUILDERS, ...ferryBuilding, ...coitTower, ...exploratorium, ...gianniniPlaza, ...californiaCenter, ...civicCenter, ...sfmoma, ...redwoodPark, ...salesforcePark, ...busBridge, ...salesforceTower, ...financialDistrict] },
-  { name: "city icons", models: [...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul, ...flowerConservatory, ...warMemorial, ...missionDolores, ...symphonyHall, ...peacePagoda, ...legionOfHonor, ...castroTheatre, ...aquaticPark, ...lombardStreet] },
+  { name: "city icons", models: [...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul, ...flowerConservatory, ...warMemorial, ...missionDolores, ...symphonyHall, ...peacePagoda, ...legionOfHonor, ...castroTheatre, ...aquaticPark, ...lombardStreet, ...civicAuditorium] },
   { name: "181 Fremont up close", models: fremont181 },
   { name: "Mission Bay and SoMa arenas", models: [...ballpark, ...thriveCity, ...bascule, ...willieMaysPlaza, ...southBeachHarbor, ...bayfrontPark] },
   { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase, ...crownZellerbach, ...hooperAlley, ...montgomery101, ...hammsBuilding, ...market388] },
