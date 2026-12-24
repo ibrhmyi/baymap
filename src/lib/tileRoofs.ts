@@ -23,7 +23,7 @@ export function tiled(
       const [s, t] = [i / steps, (i + 1) / steps];
       const [low, high] = [(k: number) => from + (to - from) * k, (k: number) => from + lean + (to - from - 2 * lean) * k];
       g.panel(f, at(low(s), mid + side * half, z), at(low(t), mid + side * half, z), at(high(t), mid, z + rise), at(high(s), mid, z + rise),
-        shade(color, 0.93 + 0.14 * noise(i + a0, side + b0)), MAT_STONE);
+        shade(color, hip ? 1 : 0.93 + 0.14 * noise(i + a0, side + b0)), MAT_STONE);
     }
   for (const [a, top] of [[from, from + lean], [to, to - lean]] as Point[]) {
     if (lean) g.tri(f, at(a, mid - half, z), at(a, mid + half, z), at(top, mid, z + rise), shade(color, 0.97), MAT_STONE);
