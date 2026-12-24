@@ -348,6 +348,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "audacious-ventures",
+  "buildingId": "b-215-2nd-st",
+  "address": "215 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "august-capital",
   "buildingId": "b-66-townsend-st",
   "address": "66 Townsend St",
@@ -477,6 +483,12 @@
   "orgId": "bloomlife",
   "buildingId": "b-181-2nd-st",
   "address": "181 2nd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "blue-ocean-gear",
+  "buildingId": "b-1500-michigan-st",
+  "address": "1500 Michigan St",
   "reason": "no floor in any source"
  },
  {
@@ -1030,6 +1042,12 @@
   "buildingId": "b-2815-23rd-st",
   "address": "2815 23rd St",
   "reason": "held: a building with homes, and no page of the company gives the address"
+ },
+ {
+  "orgId": "engram",
+  "buildingId": "b-76-south-park",
+  "address": "76 South Park",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "entvin",
@@ -2388,6 +2406,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "pronto",
+  "buildingId": "b-1186-folsom-st",
+  "address": "1186 Folsom St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "properfood-llc",
   "buildingId": "b-350-townsend-st",
   "address": "350 Townsend St",
@@ -2481,6 +2505,12 @@
   "orgId": "reach-capital",
   "buildingId": "b-474-bryant-st",
   "address": "474 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "recast-systems",
+  "buildingId": "b-1500-michigan-st",
+  "address": "1500 Michigan St",
   "reason": "no floor in any source"
  },
  {
