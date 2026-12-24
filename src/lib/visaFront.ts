@@ -1,5 +1,5 @@
 import type { Front, Kit, Paint } from "./oldFronts";
-import { levels, tarred } from "./oldPaint";
+import { tarred } from "./oldPaint";
 import { VISA_BLOCKS } from "./visaPlan";
 
 /**
@@ -20,8 +20,8 @@ const BAY = 2.9, DEEP = 0.95, FLAT = 0.6;
 
 export function visa(kit: Kit) {
   const street = 6.4, each = (kit.top - street) / 12;
-  const h = levels(kit, [0, ...Array.from({ length: 13 }, (_, i) => street + i * each)]);
-  const at = (floor: number) => h(floor ? street + (floor - 1) * each : 0);
+  // Opened or not, its own floors: the ledges have to meet the planting on them.
+  const at = (floor: number) => (floor ? street + (floor - 1) * each : 0);
   const rim = kit.deck + 0.95;
   // The four fronts, clockwise from the park.
   const fronts = kit.fronts.map((f) => ({ f, plan: VISA_BLOCKS[Math.round(((f.bearing + 4) % 360) / 90) % 4] }));

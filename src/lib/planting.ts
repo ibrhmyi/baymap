@@ -3,13 +3,13 @@ import type { GeoBuilder, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { MAT_FOLIAGE } from "./materials";
 
 // Trunks start below the ground, so a tree on a slope never floats.
-export function tree(g: GeoBuilder, f: LocalFrame, [x, y]: Point, i: number, size = 1, ground = 0) {
+export function tree(g: GeoBuilder, f: LocalFrame, [x, y]: Point, i: number, size = 1, ground = 0, root = 4) {
   const noise = (k: number) => Math.abs(Math.sin(i * 12.9898 + x + k * 78.233) * 43758.5453) % 1;
   const n = noise(0);
   const r = (2.9 + 1.7 * n) * size;
   const h = (6.4 + 3.8 * noise(1)) * size;
   const leaf: RGB = [0.14 + 0.05 * n, 0.24 + 0.06 * noise(2), 0.13 + 0.02 * noise(1)];
-  g.cylinder(f, x, y, 0.34, 0.34, ground - 4, 0.24, 0.24, ground + h * 0.45, 6, [0.24, 0.20, 0.16]);
+  g.cylinder(f, x, y, 0.34, 0.34, ground - root, 0.24, 0.24, ground + h * 0.45, 6, [0.24, 0.20, 0.16]);
   // Smooth-normal organic crown: rings gently lobe outward with interpolated
   // hemispherical normals so foliage shades softly instead of sharp facets.
   const rings = [[0.28, 0.25], [0.76, 0.35], [1.0, 0.54], [0.92, 0.74], [0.58, 0.92], [0, 1.0]];

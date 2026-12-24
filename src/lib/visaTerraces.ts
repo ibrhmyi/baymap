@@ -36,7 +36,7 @@ function build(g: GeoBuilder) {
         row(g, f, at(a), at(b), edge - 0.35, z + 0.78, side * 40 + block * 9 + k, 0.7);
         // Small trees where a ledge is deep enough to stand on.
         if (edge - back > 1.5) for (let u = a + 1.6, i = 0; u < b - 1; u += 3.1 + (i++ % 3) * 0.7)
-          tree(g, f, [at(u), edge - 0.75], side * 31 + block * 7 + i, 0.3 + 0.06 * (i % 3), z + 0.4);
+          tree(g, f, [at(u), edge - 0.75], side * 31 + block * 7 + i, 0.3 + 0.06 * (i % 3), z + 0.4, 0.3);
       });
       from = to;
     });
@@ -44,6 +44,6 @@ function build(g: GeoBuilder) {
     // Round the top, inside the parapet.
     g.box(f, at(long / 2), -1.05, long - 4, 1.1, ROOF - 0.5, ROOF + 0.75, soil, MAT_STONE);
     row(g, f, at(2.5), at(long - 2.5), -0.95, ROOF + 0.7, side + 200, 0.75);
-    for (let u = 4, i = 0; u < long - 3; u += 5.3 + (i++ % 4) * 1.3) tree(g, f, [at(u), -1.1], i + side * 17, 0.32 + 0.05 * (i % 3), ROOF + 0.5);
+    for (let u = 4, i = 0; u < long - 3; u += 5.3 + (i++ % 4) * 1.3) tree(g, f, [at(u), -1.1], i + side * 17, 0.32 + 0.05 * (i % 3), ROOF + 0.5, 0.5);
   });
 }
