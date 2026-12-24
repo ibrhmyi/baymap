@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
 import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
-import { archivolt, balcony, boss, brick, levels, metal, stone, tarred, teeth } from "./oldPaint";
+import { archivolt, balcony, boss, brick, column, levels, metal, stone, tarred, teeth } from "./oldPaint";
 
 /** Downtown's older office towers, after written descriptions and city files. */
 
@@ -250,7 +250,124 @@ function central(kit: Kit) {
   }
 }
 
+/**
+ * 220 Montgomery, the Mills Building: Burnham & Root, 1892, restored and
+ * extended by Willis Polk from 1907. Documented: ten storeys and 154 feet, a
+ * front of carved terracotta, brick and marble, the lowest two storeys all of
+ * white Inyo marble, and on Montgomery a round arch two storeys high, carved
+ * with acanthus and egg and dart, on four pairs of marble Corinthian columns.
+ * Guesses: the shade of the brick, how many bays there are, the tall arcade
+ * and the small arches over it, and the plain rear walls.
+ * https://themillsbuilding.com/about-the-building/facts-and-features
+ * https://en.wikipedia.org/wiki/Mills_Building_and_Tower
+ */
+function mills(kit: Kit) {
+  const buff = brick(0xc6b08c), clay = stone(0xcebb99), trim = stone(0xd6c6a6), marble = stone(0xdedad0), light = stone(0xe5e2da), dark = metal(0x3a342c), plain = brick(0xb09c7c), carve = 0xc6b28f;
+  const W = 0.55, back = 0.1, floors = stack(kit, [0, 5.7, 10.4], 8, kit.top - 0.1, []), h = levels(kit, floors), n = floors.length, rim = kit.deck + 0.35;
+  const wall = (f: Front, bays: number, gate: number) => {
+    const [left, right] = f.ends(W), edge = 1.1, extra = gate ? 2.2 : 0, pitch = (f.span - 2 * edge - extra) / bays, mid = (bays - 1) / 2;
+    const at = Array.from({ length: bays }, (_, i) => edge + (i + 0.5) * pitch + (gate ? (i > mid ? extra : i === mid ? extra / 2 : 0) : 0));
+    const sides = at.filter((_, i) => !gate || i !== mid), c = f.span / 2, wide = pitch - 1.25;
+
+    // Two storeys of marble.
+    const g = gate / 2, spring = 9.5 - g;
+    const hole = (lo: number, hi: number, arch = 0): Hole[] => (gate ? [{ u: c - g, w: gate, lo, hi, arch, back }] : []);
+    f.wall(-1.3, h(5.7), W, marble, [...sides.map((x) => ({ u: x - wide / 2 - 0.1, w: wide + 0.2, lo: 0.75, hi: h(4.5), back, sash: { cols: 3, rows: 2, shop: true } })), ...hole(0.05, h(5.7))]);
+    f.wall(h(5.7), h(10.4), W, marble, [...sides.flatMap((x) => [x - wide / 2, x + 0.16].map((u) => ({ u, w: wide / 2 - 0.16, lo: h(6.7), hi: h(9.2), back, sash: { cols: 1, rows: 2 } }))), ...hole(h(5.7), h(9.5), kit.bare ? 1.2 : 9.5 - Math.max(5.71, spring))]);
+    f.band(-1.3, 0.75, W, W + 0.2, marble);
+    const runs: Point[] = gate ? [[left, c - g - 1.35], [c + g + 1.35, right]] : [[left, right]];
+    for (const [a, b] of runs) {
+      f.block(a, b, h(5.15), h(5.4), W, W + 0.26, light);
+      f.block(a, b, h(6.35), h(6.55), W, W + 0.18, light);
+    }
+    sides.forEach((x) => {
+      f.block(x - wide / 2 - 0.1, x + wide / 2 + 0.1, h(3.3), h(3.5), back, back + 0.2, dark);
+      f.block(x - 0.12, x + 0.12, h(6.7), h(9.2), W, W + 0.12, light);
+      f.block(x - wide / 2 - 0.12, x + wide / 2 + 0.12, h(9.2), h(9.5), W, W + 0.14, light);
+    });
+    for (const x of [edge - 0.05, ...at.map((x, i) => x + pitch / 2 + (gate && i === mid ? extra / 2 : 0))]) {
+      if (gate && Math.abs(x - c) < g + 1.6) continue;
+      const [a, b] = [Math.max(left, x - 0.42), Math.min(right, x + 0.42)];
+      f.block(a, b, 0.75, h(9.6), W, W + 0.16, marble);
+      f.block(a - 0.06, b + 0.06, h(4.75), h(5.15), W, W + 0.28, light);
+    }
+    f.carved(left, right, h(9.65), h(10.1), W + 0.05, 0xd9d5ca, 0.45);
+    f.band(h(10.1), h(10.4), W, W + 0.42, light);
+    if (gate) {
+      f.glaze({ u: c - g, w: gate, lo: 0.05, hi: h(9.5), arch: g, back, sash: { cols: 6, rows: 5, shop: true } });
+      f.block(c - g, c + g, h(3.5), h(4), back, back + 0.3, dark);
+      for (const k of [-0.34, 0.34]) f.block(c + k * gate - 0.07, c + k * gate + 0.07, 0.05, h(3.5), back, back + 0.24, dark);
+      if (!kit.bare) {
+        [0, 1, 2].forEach((k) => archivolt(f, c, spring, g + k * 0.42, g + k * 0.42 + 0.4, W, 0.16 + k * 0.2, k === 1 ? { hex: 0xd6d2c6, skin: "carved" } : light, Math.PI / 2, 16));
+        boss(f, c, 9.5 + 0.55, 0.5, W + 0.5, 0.16, light);
+      }
+      for (const s of [-1, 1]) {
+        const [a, b] = [c + s * (g + 0.02), c + s * (g + 1.3)].sort((p, q) => p - q);
+        f.block(a, b, 0, 0.9, W, W + 1.05, light);
+        // Four pairs of columns: two abreast, one pair before the other.
+        for (const u of [a + 0.33, b - 0.33]) {
+          for (const v of [W + 0.1, W + 0.66]) {
+            column(f, u, 0.21, 0.9, h(spring - 0.85), v, light, 0.18);
+            column(f, u, 0.2, h(spring - 0.85), h(spring - 0.25), v, { hex: 0xd9d5ca, skin: "carved" }, 0.34);
+          }
+        }
+        f.block(a - 0.06, b + 0.06, h(spring - 0.25), h(spring + 0.05), W, W + 1.1, light);
+      }
+    }
+
+    // One storey of pairs, an arcade over it, small arches, and the attic.
+    const pairs = (i: number, arch = 0): Hole[] => at.flatMap((x) => [x - wide / 2, x + 0.18].map((u) => ({ u, w: wide / 2 - 0.18, lo: h(floors[i] + 1), hi: h(floors[i] + 3.15), arch, back: 0.2, sash: { cols: 1, rows: 2 } })));
+    f.wall(h(floors[2]), h(floors[3]), W, buff, pairs(2));
+    f.band(h(floors[3]) - 0.35, h(floors[3]), W, W + 0.2, clay);
+    const from = 3, to = n - 3, w = wide + 0.1;
+    const head = h(floors[to - 1] + 3.45), first = h(floors[from] + 0.95);
+    f.wall(h(floors[from]), h(floors[to]), W, buff, at.map((x) => ({ u: x - w / 2, w, lo: first, hi: head, arch: w / 2, back })));
+    for (const x of at) {
+      for (let i = from; i < to; i++) {
+        const last = i === to - 1, lo = h(floors[i] + 0.95), hi = last ? head : h(floors[i] + 3.2);
+        f.glaze({ u: x - w / 2, w, lo, hi, arch: last ? w / 2 : 0, back, sash: { cols: 4, rows: 2, group: 2 } });
+        if (i === from) continue;
+        f.block(x - w / 2, x + w / 2, h(floors[i - 1] + 3.2), lo, back, back + 0.16, clay);
+        for (const e of [-1, 1]) f.rect(x + e * w / 4 - w / 5, x + e * w / 4 + w / 5, h(floors[i - 1] + 3.42), lo - 0.24, back + 0.2, trim);
+      }
+      f.block(x - 0.13, x + 0.13, first, head - 1.2, back, back + 0.26, clay);
+      if (!kit.bare) archivolt(f, x, head - w / 2, w / 2, w / 2 + 0.34, W, 0.14, clay);
+      f.block(x - pitch / 2 + 0.28, x - pitch / 2 + 0.97 - 0.3, h(floors[from]) + 0.3, head - w / 2 - 0.5, W, W + 0.12, buff);
+      for (const e of [x - w / 2 - 0.34, x + w / 2]) f.block(e, e + 0.34, head - w / 2 - 0.45, head - w / 2, W, W + 0.2, clay);
+    }
+    f.band(h(floors[to]) - 0.25, h(floors[to]) + 0.05, W, W + 0.24, clay);
+    const thirds = (i: number, tall: number, arch: number): Hole[] => at.flatMap((x) => [-1, 0, 1].map((k) => ({ u: x + (k * wide) / 3 - wide / 6 + 0.13, w: wide / 3 - 0.26, lo: h(floors[i] + 0.95), hi: h(floors[i] + tall), arch, back: 0.2, sash: { cols: 1, rows: 2 } })));
+    const arch = wide / 6 - 0.131;
+    f.wall(h(floors[to]), h(floors[to + 1]), W, buff, thirds(to, 3.1, arch));
+    for (const x of at) f.block(x - wide / 2 - 0.1, x + wide / 2 + 0.1, h(floors[to] + 0.75), h(floors[to] + 0.95), W, W + 0.14, clay);
+    f.carved(left, right, h(floors[to + 1]) - 0.55, h(floors[to + 1]) - 0.05, W + 0.05, carve, 0.5);
+    f.band(h(floors[to + 1]) - 0.05, h(floors[to + 1]) + 0.2, W, W + 0.24, clay);
+    f.wall(h(floors[to + 1]), rim, W, buff, thirds(to + 1, 2.45, 0));
+    const eave = h(floors[to + 1] + 2.75), k = (e: number) => eave + e * (rim - eave);
+    f.carved(left, right, k(0), k(0.34), W + 0.06, carve, 0.8);
+    teeth(f, left - 0.1, right + 0.1, 0.72, 0.34, k(0.36), k(0.56), W, W + 0.62, clay);
+    f.band(k(0.56), k(0.74), W, W + 0.85, clay);
+    f.band(k(0.74), k(0.94), W, W + 1.1, clay);
+    f.parapet(W + 0.1, kit.top, rim, 0.6, clay, tarred);
+  };
+  const west = kit.fronts.find((f) => f.faces(261, 8) && f.span > 30)!, south = kit.fronts.find((f) => f.faces(171, 8) && f.span > 40)!;
+  kit.square([west, south], W);
+  wall(west, 11, 5.4);
+  // The outline has a lug at the far corner, too short for a front of its own.
+  kit.solid(west, [-2.8, 0], [-3.1, W - 0.03], -1.3, h(10.4), marble);
+  kit.solid(west, [-2.8, 0], [-3.1, W - 0.03], h(10.4), rim, buff, clay);
+  wall(south, 15, 0);
+  for (const f of kit.fronts) {
+    if (f === west || f === south) continue;
+    const bays = Math.floor(f.span / 3.9), p = f.span / Math.max(1, bays);
+    for (let i = 0; i < n - 1; i++) f.wall(i ? h(floors[i]) : -1.3, i === n - 2 ? kit.deck + 0.1 : h(floors[i + 1]), 0.28, plain,
+      i < 2 || bays < 1 ? [] : Array.from({ length: bays }, (_, k) => ({ u: (k + 0.5) * p - 0.75, w: 1.5, lo: h(floors[i] + 1), hi: h(floors[i] + 3), back: 0.08, sash: { cols: 2, rows: 2 } })));
+    f.parapet(0.28, kit.top, kit.deck + 0.1, 0.35, plain, tarred);
+  }
+}
+
 export const towers: Record<string, Design> = {
   "b-111-sutter-st": { floors: 23, build: dulin },
   "b-703-market-st": { floors: 21, build: central },
+  "b-220-montgomery-st": { floors: 10, build: mills },
 };
