@@ -1,6 +1,6 @@
 import type { Design } from "./oldDesigns";
 import type { Front, Hole, Kit } from "./oldFronts";
-import { archivolt, brick, column, iron, letters, levels, metal, stone, tarred, teeth } from "./oldPaint";
+import { archivolt, boss, brick, column, iron, letters, levels, metal, stone, tarred, teeth } from "./oldPaint";
 
 /** More fronts drawn after the elevations and photographs in planning files. */
 
@@ -716,9 +716,80 @@ function exchange(kit: Kit) {
   }
 }
 
+/**
+ * 420 Taylor, Nextdoor's: Radio City, built for NBC in 1940-42 by Albert F.
+ * Roller. From written descriptions only: an austere Streamline Moderne block
+ * of two boxes, pink, the larger one turning the corner of O'Farrell with a
+ * ribbon of glass round every storey (glass brick, until offices replaced the
+ * studios), the other a blank tower with the entrance under a tall mosaic of
+ * 2,560 tiles. The shade, the lines in the stucco, the canopy and the plain
+ * walls to the neighbours are guesses. C. J. Fitzgerald's mural is only hinted
+ * at, by rings of its colours in a panel of its size: it is not copied.
+ */
+function radio(kit: Kit) {
+  const pink = stone(0xc9a295), pale = stone(0xdcc0b4), deep = stone(0xa98377), block = metal(0x9db8ab), dark = stone(0x35302f), steel = metal(0xb9bab4);
+  const W = 0.5, S = kit.storey, n = kit.floors, rim = kit.deck + 0.1;
+  const side = kit.fronts.filter((f) => f.faces(260, 6)), tower = side.filter((f) => f.span > 6 && f.span < 10), south = kit.fronts.find((f) => f.faces(171, 6) && f.span > 20)!;
+  const first = tower.find((f) => f.faces(262, 1.6)) ?? tower[0], steps = kit.fronts.filter((f) => f.span < 3);
+
+  const ribbons = (f: Front, from: number, to: number) => {
+    const w = to - from, cols = Math.max(2, Math.round(w / 1.45));
+    for (let i = 0; i < n; i++) {
+      const lo = (i + (i ? 0.3 : 0.2)) * S, hi = (i + 0.72) * S;
+      f.wall(i ? i * S : -1.3, i === n - 1 ? rim : (i + 1) * S, W, pink, [{ u: from, w, lo, hi, back: 0.14, sash: { cols, rows: 2, shop: i === 0 } }]);
+      // A course of glass brick is kept under and over the clear panes.
+      if (!kit.bare) for (const [a, b] of [[lo, lo + 0.34], [hi - 0.34, hi]]) f.block(from, to, a, b, 0.14, 0.3, block);
+      f.band(lo - 0.2, lo, W, W + 0.16, pale);
+      f.band(hi, hi + 0.2, W, W + 0.24, pale);
+      if (!kit.bare) for (const e of [0.4, 0.62]) f.band(hi + e, hi + e + 0.06, W, W + 0.04, deep);
+    }
+    f.parapet(W, kit.top, rim, 0.4, pink, pale);
+    f.band(rim - 0.3, rim, W, W + 0.12, pale);
+    f.band(-1.3, 0.5, W, W + 0.08, dark);
+  };
+  for (const f of side) if (!tower.includes(f)) ribbons(f, f.span > 10 ? 1.1 : 0.5, f.span - 0.45);
+  ribbons(south, 0.45, south.span - 5);
+  for (const f of kit.fronts) {
+    if (side.includes(f) || f === south || steps.includes(f)) continue;
+    f.wall(-1.3, rim, W, deep);
+    f.parapet(W, kit.top, rim, 0.4, deep, pale);
+  }
+
+  // The tower, one flat plane across a slight bend in the map's outline.
+  const wide = tower[0].span + tower[1].span, f = first.part(0, wide), high = kit.deck + 2.3, c = wide / 2;
+  f.stop = [0, 0];
+  const door: [number, number] = [c - 3, c + 3];
+  f.wall(-1.3, high, W, pink, [{ u: door[0], w: 6, lo: 0.05, hi: 3.45, back: 0.14, sash: { cols: 6, rows: 2, shop: true } }]);
+  f.side(0, -3, W, -1.3, high, pink, -1);
+  f.side(wide, -3, W, -1.3, high, pink, 1);
+  kit.solid(f, [0, wide], [-7.4, W - 0.25], kit.top, high - 0.02, pink, deep);
+  f.block(-0.06, wide + 0.06, high - 0.25, high + 0.05, W - 0.4, W + 0.14, pale);
+  for (let i = 0; i < 3; i++) f.block(0, wide, high - 0.85 - i * 0.4, high - 0.75 - i * 0.4, W, W + 0.07, pale);
+  f.block(door[0] - 0.7, door[0], -1.3, 3.6, W, W + 0.16, dark);
+  f.block(door[1], door[1] + 0.7, -1.3, 3.6, W, W + 0.16, dark);
+  for (const e of [0, 1 / 3, 2 / 3, 1]) f.block(door[0] + e * 5.9, door[0] + e * 5.9 + 0.1, 0, 3.45, 0.14, 0.34, steel);
+  // The canopy, in three steps.
+  for (const [i, out] of [2.7, 2.85, 2.7].entries()) f.block(door[0] - 0.9, door[1] + 0.9, 3.55 + i * 0.2, 3.72 + i * 0.2, W, W + out, i === 1 ? steel : pale);
+  f.block(door[0] - 0.8, door[1] + 0.8, 3.5, 4.1, W, W + 2.6, dark);
+
+  // The mosaic, sixteen feet by forty.
+  const half = 2.44, foot = 4.75, head = foot + 12.2, V = W + 0.1, hub = foot + 1.9;
+  f.block(c - half - 0.16, c + half + 0.16, foot - 0.16, head + 0.16, W, V, pale);
+  f.rect(c - half, c + half, foot, head, V + 0.02, stone(0x27496c));
+  const waves = [0xe3b04b, 0xc9603c, 0xefe2c4, 0x4c948f, 0x8c3f4d, 0xe3b04b, 0x5f86b3, 0xd98a3d];
+  for (let i = 0; i < 17; i++) {
+    const r0 = 0.75 + i * 0.54, r1 = r0 + 0.3 + (i % 3) * 0.06;
+    if (hub + r1 > head) break;
+    archivolt(f, c, hub, r0, r1, V + 0.02, 0.04, stone(waves[i % waves.length]), r1 < half ? Math.PI / 2 : Math.asin((half - 0.02) / r1), 10);
+  }
+  for (const [i, colour] of [0xc9603c, 0xe3b04b, 0x4c948f].entries()) f.block(c - half + 0.02, c + half - 0.02, foot + 0.12 + i * 0.5, foot + 0.42 + i * 0.5, V, V + 0.05, stone(colour));
+  boss(f, c, hub, 0.5, V, 0.08, stone(0xefe2c4));
+}
+
 export const works: Record<string, Design> = {
   "b-601-townsend-st": { floors: 3, build: hardware },
   "b-135-townsend-st": { floors: 5, build: storage },
   "b-525-20th-st": { floors: 3, build: shipyard },
   "b-433-california-st": { floors: 11, build: exchange },
+  "b-420-taylor-st": { floors: 4, build: radio },
 };
