@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { base } from "@/lib/catalog";
 
 /**
  * The broken link's last path segment, offered as a search: a moved
@@ -23,9 +23,9 @@ export function SearchFor() {
   if (!query || query === "baymap") return null;
   return (
     <>
-      <Link href={"/?q=" + encodeURIComponent(query)} prefetch={false}>
+      <a href={base + "/?q=" + encodeURIComponent(query)}>
         Search the map for “{query}”
-      </Link>
+      </a>
       {" · "}
     </>
   );
