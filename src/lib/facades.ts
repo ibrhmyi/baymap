@@ -5,10 +5,11 @@ import type {
   Map as CityMap,
   MercatorCoordinate,
 } from "maplibre-gl";
-import { base, type Site } from "./catalog";
+import type { Site } from "./catalog";
 import { floorLights } from "./xray";
 import { foldingPanels, thirdStreet } from "./thirdStreet";
 import { FACADE_ORIGIN, type RoofPlan } from "./rooftops";
+import type { roofLogos } from "./roofLogos";
 import type { neighborhood } from "./blocks";
 import type { fronts } from "./fronts";
 import { BATTERY_WORKS, PLOW_WORKS, MINNA, SECOND, MONADNOCK, PHELAN, windowBays } from "./officeFronts";
@@ -30,7 +31,7 @@ const wallVertex = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec4 grid;   // bay, storey, total floors, wall angle
 layout(location=2) in vec4 ink;    // rgb: brand glass color, a: intensity
-layout(location=3) in vec2 meta;   // context (-1), normal (0), selected (1), cutaway (2), lit office (3); total bays
+layout(location=3) in vec2 meta;   // normal (0), selected (1), cutaway (2), lit office (3); total bays
 layout(location=4) in float lift;  // ground under this building (terrain)
 ${sunVertex}
 uniform mat4 projection;
@@ -63,7 +64,7 @@ in vec4 tint;
 in vec2 vMeta;
 flat in float vGlow;
 uniform vec4 floorLamps[64];
-uniform vec2 detailMix;
+uniform float detailMix;
 out vec4 color;
 
 float rule(float coordinate, float width) {
@@ -116,16 +117,13 @@ void main() {
 
   // At city scale individual panes are smaller than a pixel. Shade the
   // broad planes and bring window detail in as the user approaches.
-  bool context = vMeta.x < -.5;
   bool selected = vMeta.x > .5;
   vec3 normal = vec3(-sin(wall.w),cos(wall.w),0.);
   float face = .60 + .40 * abs(dot(normal.xy,vec2(.71,-.71)));
-  vec3 slate = mix(vec3(.11,.16,.22),vec3(.26,.34,.44),t);
-  vec3 plane = face * (context ? slate * .71 : tint.rgb * (.8 + .3*t));
+  vec3 plane = face * tint.rgb * (.8 + .3*t);
   float alpha = tint.a;
-  float reflection = context ? detailMix.y : detailMix.x;
   plane += (plane * .3 + tint.rgb * .14) * vGlow;
-  if (!selected && reflection == 0.) {
+  if (!selected && detailMix == 0.) {
     plane *= 1. - shade() * vec3(.42, .35, .27);
     color = vec4(plane * alpha, alpha);
     return;
@@ -157,8 +155,8 @@ void main() {
   // The glass reflects the same neutral night sky as the rest of the map.
   vec3 horizon = mix(vec3(.09,.095,.11),vec3(.5,.53,.58),sky);
   horizon += vec3(.6,.5,.4)*glint*(.42+.58*sky);
-  bool branded = !context && !selected && alpha > .8;
-  vec3 glass = mix(tint.rgb * (.44+.62*sky), horizon, branded ? .22 : context ? .56 : .32);
+  bool branded = !selected && alpha > .8;
+  vec3 glass = mix(tint.rgb * (.44+.62*sky), horizon, branded ? .22 : .32);
   if (branded) glass *= 1.08;
   glass *= face * (.92 + .12*paneJitter*paneVisible);
   // The silhouette in the glass moves with the reflected view direction.
@@ -173,7 +171,7 @@ void main() {
   opening *= smoothstep(.01,.06,fx)*(1.-smoothstep(.94,.99,fx));
   // A few lit suites, warm-white and even: an occupied building, not a
   // checkerboard.
-  float occupied = step(context ? .68 : .7, suiteCluster*.68+floorSeed*.32);
+  float occupied = step(.7, suiteCluster*.68+floorSeed*.32);
   float lamp = opening * occupied * paneVisible * (.34+.16*paneJitter);
   // At skyline scale a single window is subpixel. Group suites together
   // so a distant tower still looks occupied without shimmering on a pan.
@@ -199,8 +197,7 @@ void main() {
   finalRgb *= mix(.52,1.,smoothstep(0.,.23,t));
   if (!selected) {
     // Resolve broad reflections before individual window panes are visible.
-    float strength = context ? .34 : .92;
-    finalRgb = mix(plane, finalRgb, reflection * strength);
+    finalRgb = mix(plane, finalRgb, detailMix * .92);
   }
   if (vMeta.x > 2.5) {
     // In the full-screen view light the glass itself, including setbacks.
@@ -216,74 +213,6 @@ void main() {
     alpha *= .34*trim;
   }
   color = vec4(finalRgb * alpha, alpha);
-}`;
-
-// Pass 2: High-Resolution Strictly-Interior Single Rooftop (or Side-Fallback) Logo Decals
-const logoVertex = `#version 300 es
-layout(location=0) in vec3 position;
-layout(location=1) in vec2 uv;
-layout(location=2) in vec2 localUv;
-layout(location=3) in float alphaFlag;
-layout(location=4) in float lift;
-uniform mat4 projection;
-out vec2 vUv;
-out vec2 vLocal;
-out float vWeight;
-void main() {
-  gl_Position = projection * vec4(position.xy, position.z + lift, 1.);
-  gl_Position.z -= 0.000045 * gl_Position.w;
-  vUv = uv;
-  vLocal = localUv;
-  vWeight = alphaFlag;
-}`;
-
-const logoFragment = `#version 300 es
-precision highp float;
-in vec2 vUv;
-in vec2 vLocal;
-in float vWeight;
-uniform sampler2D atlas;
-uniform float zoomFade;
-uniform float maxPx;
-uniform float cellSpan;
-out vec4 color;
-
-float sdRoundedBox(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
-
-void main() {
-  if (vWeight <= 0.01) discard;
-  // A mark is sized in metres, so up close a big roof's logo grew larger
-  // than the street. Past maxPx on screen it shrinks toward the middle of
-  // its quad and stays a sign on the roof instead of a billboard.
-  // On-screen length of each edge; a roof seen at a slant is short in one
-  // direction, so the longer edge decides.
-  float ex = 1.0 / max(length(vec2(dFdx(vLocal.x), dFdy(vLocal.x))), 1e-6);
-  float ey = 1.0 / max(length(vec2(dFdx(vLocal.y), dFdy(vLocal.y))), 1e-6);
-  float px = max(ex, ey);
-  float k = max(1.0, px / maxPx);
-  vec2 local = 0.5 + (vLocal - 0.5) * k;
-  if (any(lessThan(local, vec2(0.0))) || any(greaterThan(local, vec2(1.0)))) discard;
-  vec2 uv = vUv + (local - vLocal) * cellSpan;
-  vec2 p = local * 2.0 - 1.0;
-  float dOuter = sdRoundedBox(p, vec2(0.96), 0.28);
-  float edge = max(fwidth(dOuter), 0.015);
-  float mask = 1.0 - smoothstep(-edge, edge, dOuter);
-  if (mask <= 0.01) discard;
-
-  float dInner = sdRoundedBox(p, vec2(0.89), 0.24);
-  float innerMask = 1.0 - smoothstep(-edge, edge, dInner);
-
-  vec4 tex = texture(atlas, uv);
-  vec3 bezelCol = vec3(0.09, 0.09, 0.10);
-  float rim = (1.0 - smoothstep(0.0, 0.09, abs(dOuter + 0.02))) * 0.48;
-  float boost = vWeight > 1.2 ? 1.10 : 1.0;
-  vec3 logoRgb = min(vec3(1.0), tex.rgb * boost);
-  vec3 rgb = mix(bezelCol, logoRgb, innerMask) + vec3(rim);
-  float alpha = mask * clamp(vWeight, 0.0, 1.0) * zoomFade;
-  color = vec4(rgb * alpha, alpha);
 }`;
 
 type GL = WebGL2RenderingContext;
@@ -312,13 +241,6 @@ function createProgram(gl: GL, vert: string, frag: string, label: string) {
   }
   return program;
 }
-
-export type Quad = [
-  [number, number, number],
-  [number, number, number],
-  [number, number, number],
-  [number, number, number],
-];
 
 export function facades(
   sites: Site[],
@@ -489,101 +411,32 @@ export function facades(
   // Only companies' buildings get facades. The rest of the city is a quiet
   // grey extrusion: windows on every wall made it read as a game, pulled the
   // eye from the offices, and cost a textured pass over most of the screen.
-  const officeCount = wallVerts.length / 7;
   const wallMesh = new Float32Array(wallVerts);
   const wallVertCount = wallMesh.length / 7;
   const wallColors = new Uint8Array(4 * wallVertCount);
   const wallMeta = new Float32Array(2 * wallVertCount);
   for (let i = 0; i < wallVertCount; i++) {
     wallMeta[2 * i + 1] = wallBays[i];
-    if (i >= officeCount) {
-      wallColors.set([64, 78, 102, 255], 4 * i);
-      wallMeta[2 * i] = -1;
-    }
   }
-
-  // --- Pass 2 geometry: rooftop logos. A shared building shows up to four,
-  // most important first; one atlas cell per logo. ---
-  const grid = plan?.grid ?? 0;
-  const logoVerts: number[] = [];
-  const logoRanges: {
-    site: Site;
-    start: number;
-    end: number;
-    at: [number, number];
-  }[] = [];
-  const pushQuad = (quad: Quad, slot: number) => {
-    const col = slot % grid;
-    const row = Math.floor(slot / grid);
-    const pad = 0.045 / grid;
-    const u0 = col / grid + pad;
-    const v0 = row / grid + pad;
-    const u1 = (col + 1) / grid - pad;
-    const v1 = (row + 1) / grid - pad;
-    const [p0, p1, p2, p3] = quad;
-    logoVerts.push(p0[0], p0[1], p0[2], u0, v0, 0, 0);
-    logoVerts.push(p1[0], p1[1], p1[2], u1, v0, 1, 0);
-    logoVerts.push(p2[0], p2[1], p2[2], u1, v1, 1, 1);
-    logoVerts.push(p2[0], p2[1], p2[2], u1, v1, 1, 1);
-    logoVerts.push(p3[0], p3[1], p3[2], u0, v1, 0, 1);
-    logoVerts.push(p0[0], p0[1], p0[2], u0, v0, 0, 0);
-  };
-
-  for (const site of sites) {
-    const roof = plan?.roofs?.[site.id];
-    if (
-      !Number.isInteger(grid) || grid < 1 ||
-      !Array.isArray(roof?.marks) || !Array.isArray(roof.at) ||
-      roof.at.length !== 2 || !roof.at.every(Number.isFinite)
-    ) continue;
-    const start = logoVerts.length / 7;
-    for (const mark of roof.marks) {
-      if (!Array.isArray(mark) || mark.length !== 7 || !mark.every(Number.isFinite)) continue;
-      const [slot, x, y, z, dx, dy, height] = mark;
-      if (!Number.isInteger(slot) || slot < 0 || slot >= grid * grid) continue;
-      // Origin-relative centimetres. The second edge follows the roof
-      // at right angles to the first, or drops down a wall sign.
-      const cm = unit / 100;
-      const u = height ? 0 : -dy;
-      const v = height ? 0 : dx;
-      const quad: Quad = [
-        [x * cm, y * cm, z * cm],
-        [(x + dx) * cm, (y + dy) * cm, z * cm],
-        [(x + dx + u) * cm, (y + dy + v) * cm, (z + height) * cm],
-        [(x + u) * cm, (y + v) * cm, (z + height) * cm],
-      ];
-      pushQuad(quad, slot);
-    }
-    logoRanges.push({ site, start, end: logoVerts.length / 7, at: roof.at });
-  }
-
-  const logoMesh = new Float32Array(logoVerts);
-  const logoVertCount = logoMesh.length / 7;
-  const logoWeights = new Float32Array(logoVertCount);
-  logoWeights.fill(0.98);
 
   const wallLift = new Float32Array(wallVertCount);
-  const logoLift = new Float32Array(logoVertCount);
   let liftDirty = true;
   /** Stand every wall and logo on the ground under its building. */
   function relift() {
     const ground = map && groundOf(map);
     for (const { start, end, at } of wallGround)
       wallLift.fill(ground ? ground(at[0], at[1]) * unit : 0, start, end);
-    for (const { start, end, at } of logoRanges)
-      logoLift.fill(ground ? ground(at[0], at[1]) * unit : 0, start, end);
+    logos?.relift();
     liftDirty = true;
     map?.triggerRepaint();
   }
   let stopGround: (() => void) | undefined;
   let wallLiftBuf: WebGLBuffer | null = null;
-  let logoLiftBuf: WebGLBuffer | null = null;
 
   let wallsDirty = true;
-  let logosDirty = true;
-  let atlasImage: HTMLImageElement | undefined;
-  let uploaded = false;
-
+  let logos: ReturnType<typeof roofLogos>;
+  /** How strongly a building's roof logos show. */
+  let weigh: (site: Site) => number = () => 0.98;
   let showLogos = true;
   let focused = false;
   let quiet = new Set<string>();
@@ -641,15 +494,10 @@ export function facades(
       }
     }
 
-    for (const { site, start, end } of logoRanges) {
-      const isSelected = selected.has(site.id);
-      const isDim = dimmed.has(site.id);
-      const w = isSelected ? 1.45 : isDim || landmarkView || selected.size ? 0 : 0.84;
-      for (let i = start; i < end; i++) logoWeights[i] = w;
-    }
-
+    weigh = ({ id }) =>
+      selected.has(id) ? 1.45 : dimmed.has(id) || landmarkView || selected.size ? 0 : 0.84;
+    logos?.weigh(weigh);
     wallsDirty = true;
-    logosDirty = true;
   }
 
   let wallProg: WebGLProgram | undefined;
@@ -683,18 +531,6 @@ export function facades(
     map?.triggerRepaint();
   }
 
-  let logoProg: WebGLProgram | undefined;
-  let logoVao: WebGLVertexArrayObject | null = null;
-  let logoGeoBuf: WebGLBuffer | null = null;
-  let logoWeightBuf: WebGLBuffer | null = null;
-  let logoProjLoc: WebGLUniformLocation | null = null;
-  let logoAtlasLoc: WebGLUniformLocation | null = null;
-  let logoZoomLoc: WebGLUniformLocation | null = null;
-  let logoMaxLoc: WebGLUniformLocation | null = null;
-  let logoCellLoc: WebGLUniformLocation | null = null;
-  let atlasTex: WebGLTexture | null = null;
-  let maxAniso = 1;
-  let anisoExt: EXT_texture_filter_anisotropic | null = null;
   let map: CityMap;
   let blocks: ReturnType<typeof neighborhood>;
   let real: ReturnType<typeof fronts>;
@@ -710,8 +546,10 @@ export function facades(
     const loadFronts = () => {
       if (city.getZoom() < 14.35) return;
       city.off("zoom", loadFronts);
-      import("./fronts").then(({ fronts, tuckBodies }) => {
+      Promise.all([import("./fronts"), import("./roofLogos")]).then(([{ fronts, tuckBodies }, { roofLogos }]) => {
         if (signal.aborted) return;
+        logos = roofLogos(gl, city, sites, plan, unit, createProgram);
+        logos?.weigh(weigh);
         real = fronts(gl, siteRanges, { grid: wallMesh, meta: wallMeta, metres: 1 / unit },
           [wallGeoBuf, wallColBuf, wallMetaBuf, wallLiftBuf], sun, createProgram);
         if (real) tuckBodies(city);
@@ -753,7 +591,8 @@ export function facades(
       city.off("zoom", loadFronts);
       blocks?.destroy();
       real?.destroy();
-      blocks = real = undefined;
+      logos?.destroy();
+      blocks = real = logos = undefined;
     };
   }
 
@@ -803,52 +642,7 @@ export function facades(
         gl.bindVertexArray(null);
       }
 
-      if (logoVertCount > 0) {
-        logoProg = createProgram(gl, logoVertex, logoFragment, "rooftop-logos");
-        if (logoProg) {
-          logoProjLoc = gl.getUniformLocation(logoProg, "projection");
-          logoAtlasLoc = gl.getUniformLocation(logoProg, "atlas");
-          logoZoomLoc = gl.getUniformLocation(logoProg, "zoomFade");
-          logoMaxLoc = gl.getUniformLocation(logoProg, "maxPx");
-          logoCellLoc = gl.getUniformLocation(logoProg, "cellSpan");
-
-          logoVao = gl.createVertexArray();
-          gl.bindVertexArray(logoVao);
-          logoGeoBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, logoGeoBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, logoMesh, gl.STATIC_DRAW);
-          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
-          gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 12);
-          gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 28, 20);
-          gl.enableVertexAttribArray(0);
-          gl.enableVertexAttribArray(1);
-          gl.enableVertexAttribArray(2);
-
-          logoWeightBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, logoWeightBuf);
-          gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 0, 0);
-          gl.enableVertexAttribArray(3);
-
-          logoLiftBuf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, logoLiftBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, logoLift, gl.DYNAMIC_DRAW);
-          gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
-          gl.enableVertexAttribArray(4);
-          gl.bindVertexArray(null);
-
-          atlasTex = gl.createTexture();
-          anisoExt = gl.getExtension("EXT_texture_filter_anisotropic");
-          if (anisoExt) {
-            maxAniso = Math.min(
-              16,
-              gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4,
-            );
-          }
-        }
-      }
-
       wallsDirty = true;
-      logosDirty = true;
       stopGround = onGroundChange(city, relift);
     },
 
@@ -857,10 +651,6 @@ export function facades(
         if (wallLiftBuf) {
           gl.bindBuffer(gl.ARRAY_BUFFER, wallLiftBuf);
           gl.bufferData(gl.ARRAY_BUFFER, wallLift, gl.DYNAMIC_DRAW);
-        }
-        if (logoLiftBuf) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, logoLiftBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, logoLift, gl.DYNAMIC_DRAW);
         }
         liftDirty = false;
       }
@@ -902,10 +692,7 @@ export function facades(
         sun.bind?.(wallProg, walls());
         gl.uniformMatrix4fv(wallProjLoc, false, matrix);
         const eye = Mercator.fromLngLat(map.transform.getCameraLngLat(), map.transform.getCameraAltitude());
-        gl.uniform2f(wallDetail,
-          Math.min(1, Math.max(0, (zoom - 12.1) / 1.7)),
-          Math.min(1, Math.max(0, (zoom - 14.5) / 1.8)),
-        );
+        gl.uniform1f(wallDetail, Math.min(1, Math.max(0, (zoom - 12.1) / 1.7)));
         if (lamps) gl.uniform4fv(wallLamps, lamps);
         const lit = new Float32Array(6);
         light.now().forEach(({ on, level }, i) => lit.set([on.start, on.end, level], 3 * i));
@@ -935,82 +722,17 @@ export function facades(
         gl.bindVertexArray(null);
       }
 
-      // Keep the atlas off the opening page. Marks become legible at
-      // neighborhood scale, after the camera leaves the city overview.
-      if (showLogos && zoom >= 15 && atlasTex && !uploaded && !atlasImage) {
-        const image = new Image();
-        atlasImage = image;
-        image.decoding = "async";
-        image.onload = () => {
-          if (atlasImage === image) map.triggerRepaint();
-        };
-        image.src = base + "/data/sf/rooftops.webp";
-      }
-      const ready = uploaded || (atlasImage?.complete && atlasImage.naturalWidth > 0);
-      if (showLogos && ready && logoProg && logoVao && atlasTex && zoom > 15) {
-        if (atlasImage) {
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-          gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGBA,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            atlasImage,
-          );
-          gl.generateMipmap(gl.TEXTURE_2D);
-          gl.texParameteri(
-            gl.TEXTURE_2D,
-            gl.TEXTURE_MIN_FILTER,
-            gl.LINEAR_MIPMAP_LINEAR,
-          );
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          if (anisoExt) {
-            gl.texParameterf(
-              gl.TEXTURE_2D,
-              anisoExt.TEXTURE_MAX_ANISOTROPY_EXT,
-              maxAniso,
-            );
-          }
-          uploaded = true;
-          atlasImage = undefined;
-        }
-        if (logosDirty) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, logoWeightBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, logoWeights, gl.DYNAMIC_DRAW);
-          logosDirty = false;
-        }
-        const zoomFade = Math.max(0, Math.min(1, (zoom - 15) / 1.3));
-        gl.useProgram(logoProg);
-        gl.uniformMatrix4fv(logoProjLoc, false, matrix);
-        gl.uniform1i(logoAtlasLoc, 0);
-        gl.uniform1f(logoZoomLoc, zoomFade);
-        gl.uniform1f(logoMaxLoc, 64 * map.getPixelRatio());
-        // The UV span of one atlas cell inside its padding (see pushQuad).
-        gl.uniform1f(logoCellLoc, grid ? 0.91 / grid : 0);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-        gl.bindVertexArray(logoVao);
-        gl.drawArrays(gl.TRIANGLES, 0, logoVertCount);
-        gl.bindVertexArray(null);
-      }
+      if (showLogos) logos?.draw(matrix, zoom);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
     },
 
     onRemove(_, gl) {
-      uploaded = false;
-      atlasImage = undefined;
       stopNeighborhood?.();
       stopNeighborhood = undefined;
       stopGround?.();
       if ("deleteBuffer" in gl) {
         if (wallLiftBuf) gl.deleteBuffer(wallLiftBuf);
-        if (logoLiftBuf) gl.deleteBuffer(logoLiftBuf);
       }
       if (!("deleteVertexArray" in gl)) return;
       if (wallColBuf) gl.deleteBuffer(wallColBuf);
@@ -1018,11 +740,6 @@ export function facades(
       if (wallGeoBuf) gl.deleteBuffer(wallGeoBuf);
       if (wallVao) gl.deleteVertexArray(wallVao);
       if (wallProg) gl.deleteProgram(wallProg);
-      if (logoWeightBuf) gl.deleteBuffer(logoWeightBuf);
-      if (logoGeoBuf) gl.deleteBuffer(logoGeoBuf);
-      if (logoVao) gl.deleteVertexArray(logoVao);
-      if (logoProg) gl.deleteProgram(logoProg);
-      if (atlasTex) gl.deleteTexture(atlasTex);
     },
   };
 

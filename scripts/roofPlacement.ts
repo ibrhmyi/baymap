@@ -1,5 +1,5 @@
 import { MercatorCoordinate } from "maplibre-gl";
-import type { Quad } from "../src/lib/facades";
+import type { Quad } from "../src/lib/roofLogos";
 import { polygonCentroid } from "../src/lib/terrain";
 import type { Site } from "../src/lib/catalog";
 import {
