@@ -1020,6 +1020,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "ego",
+  "buildingId": "b-300-broadway",
+  "address": "300 Broadway",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "elastic",
   "buildingId": "b-33-new-montgomery-st",
   "address": "33 New Montgomery St",
@@ -1101,6 +1107,12 @@
   "orgId": "evolv-ai",
   "buildingId": "b-185-clara-st",
   "address": "185 Clara St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "exonic",
+  "buildingId": "b-953-indiana-st",
+  "address": "953 Indiana St",
   "reason": "no floor in any source"
  },
  {
@@ -1944,6 +1956,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "momentic",
+  "buildingId": "b-670-5th-st",
+  "address": "670 5th St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "monomer-bio",
   "buildingId": "b-83-shotwell-st",
   "address": "83 Shotwell St",
@@ -2772,6 +2790,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "sculpta",
+  "buildingId": "b-135-mississippi-st",
+  "address": "135 Mississippi St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "seam",
   "buildingId": "b-2948-20th-st",
   "address": "2948 20th St",
@@ -3004,6 +3028,12 @@
   "buildingId": "b-965-mission-st",
   "address": "965 Mission St",
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "standard-intelligence",
+  "buildingId": "b-28-south-park",
+  "address": "28 South Park",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "starship-technologies",
