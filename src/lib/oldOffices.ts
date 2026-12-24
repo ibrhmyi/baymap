@@ -278,8 +278,67 @@ function farnsworth(kit: Kit) {
   blind(kit, [f], deep);
 }
 
+/**
+ * 400 Alabama, a two-storey industrial building along 17th Street between
+ * Alabama and Harrison. The city's case file has measured elevations (2014) of
+ * all three streets: steel sash of twenty panes, nine, five
+ * and five to a floor, a wall of glass at the Harrison Street corner, roll-up
+ * doors, and a market's awnings and canopy as approved then. The drawings are
+ * a tenth taller than the map and are pressed to fit; the hill
+ * is left out, so Harrison Street starts a few metres lower than it does. The colours are guesses and the penthouse, which
+ * would stand by the logo, is left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2014.0703C.pdf
+ */
+function alabama(kit: Kit) {
+  const wall = stone(0xb5ada0), foot = stone(0x76797a), pale = stone(0xc6c0b4), dark = metal(0x3a3d40), door = metal(0x8d8f8d), canvas = metal(0x55625c);
+  const W = 0.3, back = 0.05, rim = kit.deck + 0.12, s = rim / 11.54, second = 5.2 * s, h = levels(kit, [0, second, kit.top]);
+  const [east, south, west] = [86, 174, 266].map((d) => kit.fronts.find((f) => f.faces(d, 8))!);
+  kit.square([west, south, east], W);
+  // Dots of the sheet, 15.6 to the metre, measured down from the roof line.
+  for (const f of [east, south, west]) {
+    const [from, long, top] = f === east ? [420, 972, 640] : f === south ? [420, 577, 1134] : [420, 972, 242];
+    const x = (e: number) => ((e - from) / long) * f.span, z = (e: number) => h(Math.max(0, rim - ((e - top) / 15.6) * s)), box = ([a, b]: Point) => ({ u: x(a), w: x(b) - x(a), back });
+    const sash = { cols: 5, rows: 4 }, lo = z(top + 84), hi = z(top + 34), split = h(second);
+    if (f === east) {
+      f.wall(split, rim, W, wall, Array.from({ length: 9 }, (_, i) => ({ ...box([531 + i * 96, 609 + i * 96]), lo, hi, sash })));
+      f.wall(-1.3, split, W, foot, [
+        { ...box([440, 514]), lo: z(802), hi: z(785), sash: { cols: 5, rows: 1, shop: true } },
+        { ...box([530, 611]), lo: 0.05, hi: z(780), sash: { cols: 4, rows: 1, shop: true } },
+        { ...box([823, 852]), lo: 0.05, hi: z(770), fill: dark }, { ...box([865, 895]), lo: 0.05, hi: z(774), fill: dark },
+        { ...box([981, 997]), lo: 0.05, hi: z(784), fill: dark },
+        ...[1011, 1107, 1203].map((a) => ({ ...box([a, a + 78]), lo: 0.05, hi: z(751), fill: door })),
+        { ...box([1364, 1380]), lo: 0.05, hi: z(784), fill: dark },
+      ]);
+      for (const a of [1011, 1107, 1203]) for (let v = 0.35; v < z(753); v += 0.4) f.block(x(a), x(a + 78), v, v + 0.06, back, back + 0.05, foot);
+      f.awning(x(425), x(514), z(762), z(777), W, 1.1, canvas);
+      f.awning(x(626), x(802), z(762), z(777), W, 1.1, canvas);
+      f.block(x(520), x(622), z(778), z(748), W, W + 1.3, dark);
+    } else if (f === south) {
+      f.wall(split, rim, W, wall, [[524, 609], [619, 704], [713, 796], [811, 890], [907, 984]].map((e) => ({ ...box(e as Point), lo, hi: z(top + 35), sash })));
+      f.wall(-1.3, split, W, foot, [{ ...box([817, 885]), lo: z(1296), hi: z(1268), sash: { cols: 5, rows: 2 } }]);
+      f.awning(x(811), x(890), z(1256), z(1266), W, 0.9, canvas);
+    } else {
+      // Glass from the floor to the head of the windows, through both storeys.
+      const rows = [324, 299, 324, 324, 324, 324], from2 = [532, 629, 820, 916, 1012, 1108], to2 = [608, 704, 895, 991, 1087, 1164];
+      f.wall(split, rim, W, wall, [...from2.map((a, i) => ({ ...box([a, to2[i]]), lo: Math.max(split + 0.05, z(rows[i])), hi: z(276), sash: { cols: i === 5 ? 4 : 5, rows: i === 1 ? 2 : 4 } })), { ...box([1198, 1380]), lo: split, hi: z(276), sash: { cols: 8, rows: 4 } }]);
+      f.wall(-1.3, split, W, foot, [
+        { ...box([630, 701]), lo: 0.05, hi: Math.min(split - 0.3, z(310)), sash: { cols: 4, rows: 4 } }, { ...box([731, 755]), lo: 0.05, hi: 2.4, fill: dark },
+        { ...box([820, 895]), lo: 0.05, hi: 2.7, sash: { cols: 4, rows: 1, shop: true } },
+        { ...box([1224, 1330]), lo: 0.9, hi: split, sash: { cols: 5, rows: 3 } }, { ...box([1339, 1380]), lo: 0.05, hi: split, sash: { cols: 2, rows: 2, shop: true } },
+      ]);
+      f.block(x(1198), x(1380), split - 0.06, split + 0.06, back, back + 0.12, dark);
+      f.block(x(809), x(905), 3, 3.25, W, W + 1.3, dark);
+      f.block(x(531), x(1380), z(275), z(272), W, W + 0.22, pale);
+    }
+    f.band(rim - 0.32, rim - 0.2, W, W + 0.06, pale);
+    f.parapet(W, kit.top, rim, 0.3, wall, pale);
+  }
+  blind(kit, [east, south, west], wall);
+}
+
 export const offices: Record<string, Design> = {
   "b-1088-sansome-st": { floors: 4, build: bemis },
   "b-207-powell-st": { floors: 8, build: mooser },
   "b-660-3rd-st": { floors: 4, build: farnsworth },
+  "b-400-alabama-st": { floors: 2, build: alabama },
 };
