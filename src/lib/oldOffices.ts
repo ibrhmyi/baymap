@@ -173,7 +173,113 @@ function mooser(kit: Kit) {
   blind(kit, [f], worn);
 }
 
+/**
+ * 660 3rd Street: William Koenig for Lotta Farnsworth, about 1900, a red brick
+ * warehouse in the South End landmark district. The city's 2014 case file has
+ * it in words and in a photograph of the whole front: seven bays of two
+ * wood-sash windows between piers, belts of dentils from pier to pier, moulded
+ * hoods, sunk panels with stepped corbels, shops under small-paned transoms, a
+ * parapet notched over every other bay and raised over the fourth, and two
+ * fire escapes. All heights are judged from that photograph and fitted to the
+ * map's; the other three walls are guesses.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2013.0627BC.pdf
+ */
+function farnsworth(kit: Kit) {
+  const red = brick(0xa46c49), deep = brick(0x8c5a3e), shade = brick(0x7a4e37), cap = stone(0xb4ab9b), dark = metal(0x2c3137);
+  const s = kit.top / 15.7, h = levels(kit, [0, 5 * s, 8.4 * s, 11.8 * s, kit.top]), H = (z: number) => h(z * s);
+  const f = kit.fronts.find((g) => g.faces(45, 10))!, W = 0.35, P = 0.56, back = 0.05, rim = kit.deck + 0.2, bays = 7, pitch = f.span / bays, half = 0.58;
+  kit.square([f], P);
+  const [left, right] = f.ends(P), w = 1.25;
+  const cells = Array.from({ length: bays }, (_, i): Point => [i ? i * pitch + half : 1.1, i < bays - 1 ? (i + 1) * pitch - half : f.span - 1.1]);
+  const piers = Array.from({ length: bays + 1 }, (_, i): Point => [i ? cells[i - 1][1] : left, i < bays ? cells[i][0] : right]);
+
+  // Shops: plate glass and a door under steel transoms, between dark posts.
+  f.wall(-1.3, H(4.95), W, red, cells.map(([a, b]) => ({ u: a, w: b - a, lo: 0.05, hi: H(4.25), back })));
+  cells.forEach(([a, b], i) => {
+    const parts = i === 2 ? 2 : 3, step = (b - a) / parts;
+    for (let k = 0; k < parts; k++) {
+      const u = a + k * step, door = i === 2 || k === 1;
+      f.glaze({ u, w: step, lo: door ? 0.05 : 0.7, hi: H(2.95), back, sash: { cols: 1, rows: 1, shop: true } });
+      f.glaze({ u, w: step, lo: H(3.05), hi: H(4.25), back, sash: { cols: 5, rows: 4 } });
+      if (!door) f.block(u, u + step, 0.05, 0.7, back, W - 0.08, deep);
+      if (k) f.block(u - 0.14, u + 0.14, 0.05, H(4.25), back, W - 0.04, dark);
+    }
+    f.block(a, b, H(2.9), H(3.1), back, W - 0.06, dark);
+    if (i === 2) f.block(a - 0.5, b + 0.5, H(2.95), H(3.3), W - 0.1, W + 1.15, dark);
+  });
+  // The belt over the shops.
+  f.band(H(4.95), H(5.05), W, W + 0.1, red);
+  teeth(f, left, right, 0.24, 0.12, H(5.05), H(5.3), W, W + 0.2, deep);
+  f.band(H(5.3), H(5.42), W, W + 0.28, red);
+
+  // Three storeys of windows, two to a bay.
+  const storeys: Point[] = [[6, 8.05], [9.4, 11.45], [12.7, 14.6]], pairs = cells.map(([a, b]) => [a + 0.62, b - 0.62 - w]);
+  storeys.forEach(([lo, hi], i) => {
+    f.wall(H([5.42, 8.4, 11.8][i]), i < 2 ? H([8.4, 11.8][i]) : H(16.1), W, red, pairs.flat().map((u) => ({ u, w, lo: H(lo), hi: H(hi), back, sash: { cols: 1, rows: 2 } })));
+    const mid = lo + 1.02;
+    cells.forEach(([a, b], k) => {
+      const [p, q] = pairs[k];
+      for (const [c, d] of [[a, p], [p + w, q], [q + w, b]]) {
+        f.block(c, d, H(mid + 0.24), H(mid + 0.32), W, W + 0.13, deep);
+        f.block(c, d, H(mid - 0.06), H(mid + 0.02), W, W + 0.07, deep);
+        teeth(f, c + 0.04, d - 0.04, 0.2, 0.1, H(mid + 0.06), H(mid + 0.24), W, W + 0.1, deep);
+      }
+      for (const [c, d] of i ? [[p, q + w]] : [[p, p + w], [q, q + w]]) {
+        f.block(c - 0.12, d + 0.12, H(lo - 0.14), H(lo), W, W + 0.18, deep);
+        f.block(c - 0.06, d + 0.06, H(lo - 0.26), H(lo - 0.14), W, W + 0.1, red);
+      }
+      if (i < 2) for (const u of [p, q]) for (const [gap, out] of [[0.14, 0.07], [0.36, 0.13]]) {
+        f.block(u - gap - 0.09, u + w + gap + 0.09, H(hi + gap), H(hi + gap + 0.09), W, W + out, deep);
+        for (const x of [u - gap - 0.09, u + w + gap]) f.block(x, x + 0.09, H(mid + 0.32), H(hi + gap), W, W + out, deep);
+      }
+    });
+  });
+
+  // Piers with a sunk panel below and one at the top, on stepped corbels.
+  piers.forEach(([a, b]) => {
+    const m = (a + b) / 2, edge = (b - a) / 2 - 0.24;
+    f.block(a, b, -1.3, H(4.95), W, P, red);
+    f.block(a, b, H(5.42), H(15.1), W, P, red);
+    f.block(a, b, -1.3, 0.9, P, P + 0.08, deep);
+    for (const [lo, hi] of [[1.5, 4.05], [12, 14.55]]) {
+      for (const [c, d] of [[a, m - edge], [m + edge, b]]) f.block(c, d, H(lo - 0.3), H(hi + 0.3), P, P + 0.09, red);
+      f.block(a, b, H(hi + 0.3), H(hi + 0.42), P, P + 0.12, deep);
+      for (let k = 0; k < 3; k++) {
+        f.block(m - edge + 0.08 * k, m + edge - 0.08 * k, H(hi + 0.2 - 0.1 * k), H(hi + 0.3 - 0.1 * k), P, P + 0.14 - 0.04 * k, deep);
+        f.block(m - edge + 0.08 * k, m + edge - 0.08 * k, H(lo - 0.1 * k), H(lo + 0.1 - 0.1 * k), P, P + 0.14 - 0.04 * k, deep);
+      }
+    }
+    teeth(f, a, b, 0.22, 0.11, H(15), H(15.2), P, P + 0.12, deep);
+    f.block(a - 0.06, b + 0.06, H(15.2), H(15.45), W, P + 0.2, red);
+  });
+  for (const [a, b] of cells) for (const [z, out] of [[14.85, 0.05], [15.2, 0.09], [15.33, 0.15]]) f.block(a, b, H(z), H(z + 0.08), W, W + out, deep);
+  // Dentils the whole length, and the parapet.
+  f.band(H(15.62), H(15.72), W, W + 0.16, red);
+  teeth(f, left, right, 0.24, 0.12, H(15.72), H(15.92), W, W + 0.28, deep);
+  f.band(H(15.92), H(16.08), W, W + 0.36, red);
+  const notches = cells.flatMap(([a, b], i) => {
+    const n = Math.floor((b - a) / 0.62), step = (b - a) / n;
+    return i % 2 ? [] : Array.from({ length: n }, (_, k) => ({ u: a + (k + 0.27) * step, w: step * 0.46, lo: rim - 0.52, hi: rim - 0.16, back: W - 0.2, fill: shade }));
+  });
+  f.wall(H(16.1), rim, W, red, notches);
+  f.parapet(W, kit.top, rim, 0.4, red, cap);
+  f.block(cells[3][0], cells[3][1], rim, rim + 0.5, W - 0.4, W + 0.02, red, cap);
+  piers.forEach(([a, b], i) => {
+    const up = rim + (i === 3 || i === 4 ? 0.85 : 0.4);
+    f.block(a, b, H(16.1), up, W - 0.42, W + 0.16, red);
+    f.block(a - 0.06, b + 0.06, up, up + 0.12, W - 0.48, W + 0.24, cap);
+  });
+  for (const i of [0, 4]) {
+    const u = cells[i][0] + 0.05, long = pairs[i][1] + 0.35 - u, x = pairs[i][0] + w + 0.9;
+    f.fireEscape(u, long, [5.95, 9.35, 12.65].map(H), W + 0.16, dark);
+    for (const e of [x, x + 0.45]) f.block(e, e + 0.05, H(12.65), rim + 1, W + 0.5, W + 0.55, dark);
+    for (let z = H(13); z < rim + 0.8; z += 0.4) f.block(x, x + 0.5, z, z + 0.04, W + 0.51, W + 0.54, dark);
+  }
+  blind(kit, [f], deep);
+}
+
 export const offices: Record<string, Design> = {
   "b-1088-sansome-st": { floors: 4, build: bemis },
   "b-207-powell-st": { floors: 8, build: mooser },
+  "b-660-3rd-st": { floors: 4, build: farnsworth },
 };
