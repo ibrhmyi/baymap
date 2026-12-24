@@ -58,6 +58,7 @@ import { oldSaintMarys } from "../src/lib/oldSaintMarys";
 import { fortMason } from "../src/lib/fortMason";
 import { assumptionCathedral } from "../src/lib/assumptionCathedral";
 import { peterAndPaul } from "../src/lib/peterAndPaul";
+import { flowerConservatory } from "../src/lib/flowerConservatory";
 import { levisPlaza } from "../src/lib/levisPlaza";
 import { letterman } from "../src/lib/letterman";
 import { yerbaBuena } from "../src/lib/yerbaBuena";
@@ -120,7 +121,7 @@ function overlap(a: number[][], b: number[][]) {
 
 test.each([
   { name: "downtown", models: [...LANDMARK_BUILDERS, ...ferryBuilding, ...coitTower, ...exploratorium, ...gianniniPlaza, ...californiaCenter, ...civicCenter, ...sfmoma, ...redwoodPark, ...salesforcePark, ...busBridge, ...salesforceTower, ...financialDistrict] },
-  { name: "city icons", models: [...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul] },
+  { name: "city icons", models: [...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul, ...flowerConservatory] },
   { name: "181 Fremont up close", models: fremont181 },
   { name: "Mission Bay and SoMa arenas", models: [...ballpark, ...thriveCity, ...bascule, ...willieMaysPlaza, ...southBeachHarbor, ...bayfrontPark] },
   { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase] },

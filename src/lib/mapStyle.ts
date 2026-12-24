@@ -122,6 +122,7 @@ const plainGrey = (h: string): ExpressionSpecification => [
  *  and landmarks of cityIcons.ts, these only from the zoom that shows their models. */
 export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468], [75, -122.41367, 37.79183], [9.6, -122.41066, 37.81071],
   ...[18.9, 60, 77.7].map((h) => [h, -122.42539, 37.78423, 15]),
+  [15, -122.4602, 37.7726, 15], [8.3, -122.46032, 37.77237, 15],
 ];
 
 const PLAIN_LAYERS = ["context-buildings", "vacant-buildings"];
