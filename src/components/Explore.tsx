@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { base, type Selection, type Tenant } from "@/lib/catalog";
 import type { Org } from "@/lib/schema";
@@ -6,10 +6,17 @@ import { orgBrandPalette } from "@/lib/colors";
 import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
 import { category, floorLabel } from "@/lib/view";
 import { orgPriority, type Lens } from "@/lib/priority";
-import { families, jobTypeLabels, workplaceLabels } from "./HiringSummary";
 import type { Filters } from "./CommandBar";
 import { Artwork } from "./ui";
-import { LandmarkGallery } from "./LandmarkGallery";
+
+// Each opens from a tab, so neither is part of the first download.
+const LandmarkGallery = lazy(() =>
+  import("./LandmarkGallery").then((m) => ({ default: m.LandmarkGallery })),
+);
+const loadHiringFilters = () => import("./HiringFilters");
+const HiringFilters = lazy(() =>
+  loadHiringFilters().then((m) => ({ default: m.HiringFilters })),
+);
 
 export type Select = (s: Selection) => void;
 export type SortMode = "Featured" | "Most Jobs" | "Newest / Seed" | "A–Z";
@@ -217,7 +224,9 @@ export function ExploreView({
             Landmarks <span>· {LANDMARK_PINS.length}</span>
           </h1>
         </div>
-        <LandmarkGallery visit={onFlyLandmark} />
+        <Suspense fallback={<div className="landmark-gallery" />}>
+          <LandmarkGallery visit={onFlyLandmark} />
+        </Suspense>
       </>
     );
   }
@@ -266,6 +275,7 @@ export function ExploreView({
             className={
               "dir-tab hiring-tab " + (filters.hiringOnly ? "is-active" : "")
             }
+            onPointerEnter={() => void loadHiringFilters()}
             onClick={() =>
               setFilters({ ...filters, hiringOnly: true })
             }
@@ -291,81 +301,9 @@ export function ExploreView({
 
       {/* Inline Job-Type & Role Filters inside Directory when Hiring tab is active */}
       {filters.hiringOnly && (
-        <div className="dir-hiring-filters">
-          <div className="dir-filter-pills">
-            <button
-              className={
-                "fam-pill " + (!filters.roleFamily ? "seg-pill-active" : "")
-              }
-              onClick={() => setFilters({ ...filters, roleFamily: undefined })}
-            >
-              All Roles
-            </button>
-            {(
-              Object.entries(families) as Array<[keyof typeof families, string]>
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                className={
-                  "fam-pill " +
-                  (filters.roleFamily === key ? "seg-pill-active" : "")
-                }
-                onClick={() =>
-                  setFilters({
-                    ...filters,
-                    roleFamily: filters.roleFamily === key ? undefined : key,
-                  })
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="dir-filter-pills">
-            {(
-              Object.entries(jobTypeLabels) as Array<
-                ["full-time" | "internship" | "contract", string]
-              >
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                className={
-                  "jtype-pill " +
-                  (filters.jobType === key ? "seg-pill-active" : "")
-                }
-                onClick={() =>
-                  setFilters({
-                    ...filters,
-                    jobType: filters.jobType === key ? undefined : key,
-                  })
-                }
-              >
-                {label}
-              </button>
-            ))}
-            {(
-              Object.entries(workplaceLabels) as Array<
-                ["in-person" | "hybrid", string]
-              >
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                className={
-                  "jtype-pill " +
-                  (filters.workplace === key ? "seg-pill-active" : "")
-                }
-                onClick={() =>
-                  setFilters({
-                    ...filters,
-                    workplace: filters.workplace === key ? undefined : key,
-                  })
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Suspense fallback={<div className="dir-hiring-filters" />}>
+          <HiringFilters filters={filters} setFilters={setFilters} />
+        </Suspense>
       )}
 
       {!ordered.length && (

@@ -2,9 +2,6 @@ import type { LandmarkPin } from "@/lib/landmarkPins";
 import type { Entry } from "@/lib/catalogSearch";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
-  Building2,
-  MapPin,
-  MapPinOff,
   Search,
   X,
   ChevronDown,
@@ -13,9 +10,9 @@ import {
 } from "lucide-react";
 import type { Catalog } from "@/lib/catalog";
 import type { Org, Hiring } from "@/lib/schema";
-import { families } from "./HiringSummary";
+import type { families } from "./HiringSummary";
 import { sectors, stages } from "@/lib/view";
-import { Logo, type Select } from "./Explore";
+import type { Select } from "./Explore";
 
 export type Menu = "search" | "region" | "share" | "info" | null;
 export type MenuProps = { menu: Menu; show: (menu: Menu) => void };
@@ -125,8 +122,8 @@ export function matches(o: Org, f: Filters) {
   );
 }
 
-// Load the index builder and the search engine together on hover, focus or ⌘K.
-const loadSearch = () => import("@/lib/catalogSearch");
+// Load the search engine and its result rows together on hover, focus or ⌘K.
+const loadSearch = () => import("./SearchResults");
 
 export function TopDock({
   onFlyLandmark,
@@ -349,36 +346,9 @@ export function TopDock({
               {search && <small>Try a company, a street or a neighborhood.</small>}
             </p>
           )}
-          {results.map((r, i) => (
-            <div key={r.id} role="presentation">
-              {r.group !== results[i - 1]?.group && (
-                <h2 aria-hidden="true">{r.group}</h2>
-              )}
-              <div
-                role="option"
-                id={"match-" + i}
-                aria-selected={i === active}
-                aria-disabled={!r.selection && !r.landmark}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => choose(r)}
-                onMouseMove={() => setActive(i)}
-              >
-                {r.org ? (
-                  <Logo src={r.org.logo} org={r.org} size={30} />
-                ) : r.group === "Buildings" ? (
-                  <Building2 />
-                ) : !r.selection && !r.landmark ? (
-                  <MapPinOff />
-                ) : (
-                  <MapPin />
-                )}
-                <span className="row-text">
-                  <strong>{r.name}</strong>
-                  <small>{r.detail}</small>
-                </span>
-              </div>
-            </div>
-          ))}
+          {results.length > 0 && engine && (
+            <engine.SearchResults {...{ results, active, setActive, choose }} />
+          )}
         </div>
       )}
     </header>

@@ -7,6 +7,8 @@ module.exports = function shaders(source) {
     shader
       .replace(/\/\/[^\n]*/g, "")
       .replace(/^[ \t]+|[ \t]+$/gm, "")
-      .replace(/[ \t]*([(),;={}])[ \t]*/g, "$1"),
+      .replace(/^(?!#).*$/gm, (line) => line.replace(/[ \t]*([(),;={}*/<>?:])[ \t]*/g, "$1"))
+      // A directive, and an inserted part that may start with one, keep their line.
+      .replace(/([;{,])\n+(?!#|\$\{)/g, "$1"),
   );
 };
