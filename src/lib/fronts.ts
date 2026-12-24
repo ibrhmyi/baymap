@@ -198,7 +198,7 @@ void main() {
   stone *= 1.-.16*smoothstep(.45,.9,streak);
   float near = 1.-smoothstep(.02,.09,w.y);
   bool old = ${is("loft", "palazzo")};
-  if (old && body.r > body.b*1.9) {
+  if ((old || ${is("serrated")}) && body.r > body.b*1.9) {
     vec2 brick = metres/vec2(.42,.17);
     brick.x += .5*mod(floor(brick.y),2.);
     vec2 bw = max(fwidth(metres)/vec2(.42,.17),.001);

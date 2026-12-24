@@ -138,7 +138,7 @@ export function addOfficeDetail(
   const colors = own && wallColors(own);
   /** Its lowest storeys, where they are faced with another stone. */
   const plinth = own?.base && wallColors({ ...own, wall: own.base[0] });
-  const bricks = own?.kind === "loft" || own?.kind === "palazzo"
+  const bricks = own && ["loft", "palazzo", "serrated"].includes(own.kind)
     ? [colors, plinth].flatMap((paint) => paint && paint.stone[0] > paint.stone[2] * 1.4 ? [paint.stone] : []) : [];
   const modelled = MODELLED[site.id] ?? 0;
   const commons = thirdStreet.get(site.id);

@@ -142,6 +142,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-101-montgomery-st": ["granite", 0xc9bfae], // 1984: precast concrete; the shade is a guess. Its scalloped front: montgomery101.ts
   // Hamm's brewery, 1915: brick, with steel windows of 2012; the shade of the brick is a guess. Its canopy: hammsBuilding.ts
   "b-1550-bryant-st": ["loft", 0x8f5240],
+  "b-201-spear-st": ["serrated", 0x86594a, 0x66727a], // 1984: brown brick, folded like an accordion; the shades and the bands are guesses
   "b-101-california-st": ["serrated", 0xa78c7d, 0x6d7a80], // Johnson/Burgee, 1982: bands of granite and glass, folded like a fan
   "b-595-market-st": ["ribbon", 0xb7a797], // SOM, 1979: a hexagon banded with ribbon windows; the colour is a guess
   "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
