@@ -8,6 +8,7 @@ import { warehouses } from "./oldWarehouses";
 import { layers } from "./layersFront";
 import { visa } from "./visaFront";
 import { works } from "./oldWorks";
+import { piers } from "./pierFronts";
 
 /**
  * Old fronts one by one, after the city's own preservation files. Counts of
@@ -845,6 +846,7 @@ export const designs: Record<string, Design> = {
   ...warehouses,
   "b-300-toni-stone-xing": { floors: 13, build: visa },
   ...works,
+  ...piers,
   "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },

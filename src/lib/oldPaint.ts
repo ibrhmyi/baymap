@@ -103,7 +103,7 @@ export function barrel(f: Front, u: number, w: number, spring: number, rise: num
 /** Seven rows of five, top first, each row a number in base 32. */
 const glyphs: Record<string, string> = {
   A: "ehhvhhh", B: "uhhuhhu", C: "ehggghe", D: "uhhhhhu", E:"vgguggv", G: "ehgnhhe", H: "hhhvhhh", I: "e44444e", K: "hikokih", L: "ggggggv",
-  M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", W: "hhhllrh", Y: "hha4444",
+  M: "hrllhhh", N: "hhpljhh", O: "ehhhhhe", P: "uhhuggg", R: "uhhukih", S: "fgge11u", T: "v444444", U: "hhhhhhe", W: "hhhllrh", Y: "hha4444",
   "&": "cik8lid", ".": "00000cc", "-": "0004000", "0": "ehjlphe", "1": "4c4444e", "2": "eh1248v", "4": "26aiv22", "5": "vgu11he", "8": "ehhehhe", "9": "ehhf12c",
 };
 
