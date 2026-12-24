@@ -23,16 +23,20 @@ const offices = catalog.sites
     return { site, parts, marks, meshes: roofMesh(site, parts, marks) };
   });
 
-test("roof plant keeps off the logos and inside the walls", () => {
+test("roofs are drawn", () => {
   expect(offices.length).toBeGreaterThan(200);
-  const wrong: string[] = [];
-  for (const { site, parts, marks, meshes } of offices) {
+});
+
+test.each(offices.map((office) => [office.site.id, office] as const))(
+  "roof plant on %s keeps off the logos and inside the walls",
+  (_, { parts, marks, meshes }) => {
+    const wrong = new Set<string>();
     const top = Math.max(...parts.map((part) => part.top));
     meshes.forEach(({ solid }, k) => {
       const { polygon, top: own } = parts[k];
       for (let i = 0; i < solid.length; i += 8) {
-        const [x, y, z] = solid.slice(i, i + 3);
-        if (!solid.slice(i, i + 8).every(Number.isFinite)) wrong.push(`${site.id}: not a number`);
+        const x = solid[i], y = solid[i + 1], z = solid[i + 2];
+        for (let k = i; k < i + 8; k++) if (!Number.isFinite(solid[k])) wrong.add("not a number");
         // The parapet follows the wall; everything else stands well inside.
         if (z < own - 0.2 || !clear(polygon[0], x, y, 0.6) ||
             polygon.slice(1).some((hole) => !clear(hole, x, y, 0.6, true))) continue;
@@ -42,13 +46,13 @@ test("roof plant keeps off the logos and inside the walls", () => {
           const [px, py] = [x * 100 - mx, y * 100 - my];
           const side = dx * dx + dy * dy;
           const u = (px * dx + py * dy) / side, v = (py * dx - px * dy) / side;
-          if (u > 0 && u < 1 && v > 0 && v < 1) wrong.push(`${site.id}: on a logo`);
+          if (u > 0 && u < 1 && v > 0 && v < 1) wrong.add("on a logo");
         }
       }
     });
-  }
-  expect([...new Set(wrong)]).toEqual([]);
-}, 20_000);
+    expect([...wrong]).toEqual([]);
+  },
+);
 
 test("a roof is light enough to rebuild while the map moves", () => {
   const sizes = offices.map(({ meshes }) => meshes.reduce((n, { solid }) => n + solid.length / 8, 0));
