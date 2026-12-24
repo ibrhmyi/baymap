@@ -198,6 +198,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   [PLOW_WORKS]: ["loft", 0x9c5742],
   [SECOND]: ["loft", 0xa15d46],
   [MINNA]: ["loft", 0xe0d8c8],
+  "b-1-letterman-dr": ["stucco", 0xd9d3c5], // Letterman Digital Arts Center, 2005: white walls like its neighbours'
   [MONADNOCK]: ["palazzo", 0xd2c5aa],
   [PHELAN]: ["palazzo", 0xdedace],
 };
