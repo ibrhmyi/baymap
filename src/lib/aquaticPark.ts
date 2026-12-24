@@ -9,10 +9,16 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
  * four storeys of white concrete that step back, tubular rails round the
  * decks, round windows like portholes beside large plain ones, a small wing
  * of glass block at the east end of the third floor, and the stands on both
- * sides (OpenStreetMap). Guessed: each storey's height and length, the number
- * of windows and the rows of the stands.
+ * sides (OpenStreetMap). Two round towers beyond them once held loudspeakers;
+ * their places and heights are surveyed. Guessed: each storey's height and
+ * length, the number of windows, the rows of the stands and the slots and
+ * hoods of the towers.
  */
-export const aquaticPark: typeof LANDMARK_BUILDERS = [["Aquatic Park Bathhouse", bathhouse], ["Aquatic Park stands", stands]];
+export const aquaticPark: typeof LANDMARK_BUILDERS = [
+  ["Aquatic Park Bathhouse", bathhouse], ["Aquatic Park stands", stands],
+  ["Aquatic Park speaker tower, east", (g) => speakerTower(g, [-122.42257, 37.80673], 10.6, 1)],
+  ["Aquatic Park speaker tower, west", (g) => speakerTower(g, [-122.42527, 37.80662], 11.5, -1)],
+];
 
 const white: RGB = [0.56, 0.565, 0.55];
 const deck: RGB = [0.37, 0.36, 0.33];
@@ -142,4 +148,21 @@ function stands(g: GeoBuilder) {
       g.lineLngLat([...g.lngLatAt(f, ...p), high - i * rise + 0.95], [...g.lngLatAt(f, ...s), high - (i + 1) * rise + 0.95], shade(chrome, 0.4));
     }
   }
+}
+
+/** A round tower whose slotted top turned its loudspeakers to the lagoon. */
+function speakerTower(g: GeoBuilder, [lng, lat]: Point, high: number, side: 1 | -1) {
+  const f = g.frame(lng, lat, 9.2), r = 2.35, top = high - 3.2;
+  g.cylinder(f, 0, 0, r + 0.25, r + 0.25, -2.5, r + 0.25, r + 0.25, 0.6, 28, shade(white, 0.85), MAT_STONE);
+  g.cylinder(f, 0, 0, r, r, 0.4, r, r, top, 28, white, MAT_STONE);
+  // Rings with dark gaps between them, held by a core.
+  g.cylinder(f, 0, 0, r - 0.45, r - 0.45, top - 0.1, r - 0.45, r - 0.45, high - 0.4, 24, glass, MAT_STONE);
+  for (let i = 0; i < 4; i++) {
+    const z = top + 0.35 + i * 0.68;
+    g.cylinder(f, 0, 0, r + 0.08, r + 0.08, z, r + 0.08, r + 0.08, z + 0.26, 28, shade(white, 1.06), MAT_STONE);
+  }
+  g.cylinder(f, 0, 0, r + 0.3, r + 0.3, high - 0.3, r + 0.3, r + 0.3, high, 28, shade(white, 1.08), MAT_STONE, deck, MAT_STONE);
+  // A fin like a ship's bow stiffens the side away from the water.
+  g.box(f, side * (r + 0.35), 0, 1.3, 0.5, -2.5, top - 0.6, shade(white, 0.95), MAT_STONE);
+  g.box(f, 0, -r + 0.05, 0.95, 0.5, 0.3, 2.6, shade(glass, 0.8), MAT_STONE);
 }
