@@ -293,6 +293,7 @@ export const DRESSED = new Set([
   "b-660-3rd-st",
   "b-400-alabama-st",
   "b-22-battery-st",
+  "b-140-new-montgomery-st",
 ]);
 
 function hash(id: string) {
