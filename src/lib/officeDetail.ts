@@ -108,6 +108,9 @@ function minnaFront(box: Box, span: number, base: number, roof: number) {
   }
 }
 
+/** Models that bring their own walls, and up to what height: oneMontgomery.ts. */
+const MODELLED: Record<string, number> = { "b-1-montgomery-st": Infinity };
+
 // The close-up mesh lives in the same metre grid as the surrounding blocks.
 // Only the inspected address needs these solids. The footprint and
 // setbacks come from the same geometry as the main map.
@@ -135,7 +138,9 @@ export function addOfficeDetail(
   const colors = own && wallColors(own);
   /** Its lowest storeys, where they are faced with another stone. */
   const plinth = own?.base && wallColors({ ...own, wall: own.base[0] });
-  const brick = (own?.kind === "loft" || own?.kind === "palazzo") && colors!.stone[0] > colors!.stone[2] * 1.4;
+  const bricks = own?.kind === "loft" || own?.kind === "palazzo"
+    ? [colors, plinth].flatMap((paint) => paint && paint.stone[0] > paint.stone[2] * 1.4 ? [paint.stone] : []) : [];
+  const modelled = MODELLED[site.id] ?? 0;
   const commons = thirdStreet.get(site.id);
   const frame: RGB = commons ? copper : zinc;
   const trim: RGB = commons ? bronze : [0.74, 0.8, 0.86];
@@ -151,7 +156,7 @@ export function addOfficeDetail(
       color[0] * shade,
       color[1] * shade,
       color[2] * shade,
-      color === blendedBrick || color === clay || color === buffBrick || (brick && color === colors!.stone) ? -5 : color === lantern ? -7 : -2,
+      color === blendedBrick || color === clay || color === buffBrick || bricks.includes(color) ? -5 : color === lantern ? -7 : -2,
       lit ? grade : UNLIT,
     );
   }
@@ -618,10 +623,11 @@ export function addOfficeDetail(
         const wall = (paint: typeof colors, lo: number, hi: number) =>
           realFacade(own, paint!, box, span, lo, hi, altitude, storey, floors, part === tallest && hi === roof, run, part.open);
         const split = altitude + (own.base?.[1] ?? 0) * storey;
-        if (plinth && split > base && split < roof) {
-          wall(plinth, base, split);
+        const foot = Math.max(base, altitude + modelled);
+        if (plinth && split > foot && split < roof) {
+          wall(plinth, foot, split);
           wall(colors, split, roof);
-        } else wall(colors, base, roof);
+        } else if (foot < roof) wall(plinth && split >= roof ? plinth : colors, foot, roof);
         if (own.kind === "tilted" || own.kind === "shingle" || own.kind === "finned")
           layeredFacade(own, colors!, box, vertex, span, base, roof, altitude, storey, floors);
         continue;
@@ -692,6 +698,7 @@ export function addOfficeDetail(
     }
     if (
       entrance &&
+      !modelled &&
       !DRESSED.has(site.id) &&
       site.id !== MINNA &&
       site.id !== SECOND &&
