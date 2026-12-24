@@ -212,6 +212,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-410-townsend-st": ["loft", 0x8e5a45], // 1912: brick on timber over a concrete base
   "b-149-new-montgomery-st": ["loft", 0x94664f], // Henry Schulze, 1907: brick, the shade a guess
   "b-500-3rd-st": ["loft", 0xb0a690], // 1927: reinforced concrete, the colour a guess
+  "b-654-mission-st": ["glass", 0xb9bfc2, 0x59656c], // SPUR, Pfau Long, 2009: glass behind aluminum louvers
   "b-100-hooper-st": ["piers", 0x43484c, 0x59656c], // Pfau Long, 2018: dark panels and narrow windows in no order; the shades are guesses
   "b-100-the-embarcadero": ["loft", 0x8b4b3a], // Audiffred Building, 1889: brick over cast iron, under a mansard
   "b-295-bay-st": ["loft", 0x9a5743],
@@ -278,6 +279,7 @@ export const DRESSED = new Set([
   "b-703-market-st",
   "b-220-montgomery-st",
   "b-300-montgomery-st",
+  "b-654-mission-st",
 ]);
 
 function hash(id: string) {
