@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { civic } from "./civicFronts";
 import { downtown } from "./oldDowntown";
 import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
 import { southern } from "./oldSouth";
@@ -838,6 +839,7 @@ function brannan(kit: Kit) {
 
 /** Fronts drawn in the round (oldFronts.ts); fronts.ts paints them from afar. */
 export const designs: Record<string, Design> = {
+  ...civic,
   ...downtown,
   ...southern,
   ...warehouses,

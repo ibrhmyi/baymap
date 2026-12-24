@@ -205,6 +205,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   [PLOW_WORKS]: ["loft", 0x9c5742],
   [SECOND]: ["loft", 0xa15d46],
   [MINNA]: ["loft", 0xe0d8c8],
+  "b-100-larkin-st": ["granite", 0xc9c5ba], // Main Library, 1995: Sierra White granite
   "b-1155-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438], // Levi's Plaza, HOK, 1979-81: red brick
   "b-1160-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438],
   "b-1265-battery-st": ["loft", 0x8a4a38], // the Italian Swiss Colony warehouse stood on this block: brick
@@ -229,6 +230,7 @@ export const DRESSED = new Set([
   "b-650-townsend-st", "b-501-folsom-st", "b-128-king-st", "b-2300-harrison-st",
   "b-660-market-st", "b-582-market-st", "b-115-sansome-st", "b-564-market-st",
   "b-989-market-st",
+  "b-100-larkin-st",
   "b-123-townsend-st",
   "b-165-jessie-st",
   "b-444-de-haro-st",
