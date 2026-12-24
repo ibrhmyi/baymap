@@ -114,11 +114,19 @@ void main() {
   if (${is("commons")} && !stairs && !street) low.y = .17;
   if (street && tilted) high.y = .965;
   if (street && shingle) high.y = .8;
-  bool grooved = ${is("grooved")};
+  bool grooved = ${is("grooved")}, basalt = ${is("basalt")};
   float depth = tint.a*(street ? 1.3 : 1.);
   vec2 size = vec2(4.2/per,3.8*rise);
   vec2 p = vec2(wall.x*per,wall.y/rise);
   vec2 w = clamp(fwidth(wall)*vec2(per,1./rise),.0005,1.);
+
+  if (basalt && !street) {
+    // Uprights that widen or narrow over each storey, by turns: a sawtooth.
+    float tooth = (fract(p.y)-.5)*(1.-smoothstep(.3,.9,w.y));
+    float leaning = mod(floor(p.x+.5),2.)*2.-1.;
+    low.x += .16*tooth*leaning;
+    high.x += .16*tooth*leaning;
+  }
 
   // Follow the sight line in to the plane of the glass. What misses it hits
   // the side of the opening.
@@ -213,6 +221,11 @@ void main() {
   if (grooved) {
     // Granite uprights, a deep groove down the middle of each.
     stone *= 1.-.62*line(p.x,.085,w.x)-.1*line(p.x,.2,w.x);
+  }
+  if (basalt && !street) {
+    // Each has a face to either side of its nose, one of them in shade.
+    float near_ = 1.-smoothstep(.2,.6,w.x), side_ = fract(p.x+.5)-.5;
+    stone *= 1.+near_*(side_*normal.y > 0. ? .06 : -.2)*covered(p.y,0.,high.y,w.y);
   }
   if (${is("ribbon")}) stone *= 1.-.2*line(wall.x,.012,w.x/per)*near;
   vec3 wallLight = light;

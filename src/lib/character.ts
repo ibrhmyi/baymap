@@ -16,7 +16,7 @@ import { thirdStreet } from "./thirdStreet";
  */
 export type Kind =
   | "glass" | "loft" | "palazzo" | "frame" | "ribbon" | "stucco" | "piers" | "granite" | "hoods" | "bowed"
-  | "commons" | "serrated" | "crate" | "fins" | "tilted" | "shingle" | "finned" | "grooved";
+  | "commons" | "serrated" | "crate" | "fins" | "tilted" | "shingle" | "finned" | "grooved" | "basalt";
 
 /** Kinds that are a skin of glass hung on the floors, with no wall between. */
 export const curtains = new Set<Kind>(["glass", "commons", "tilted", "shingle", "finned"]);
@@ -62,6 +62,7 @@ export const rhythms: Record<Kind, Rhythm> = {
   shingle: { per: 2, pier: 0.05, sill: 0.03, head: 0.97, depth: 0.05 },
   finned: { per: 3, pier: 0.05, sill: 0.17, head: 0.985, depth: 0.05 },
   grooved: { per: 2, pier: 0.4, sill: 0.27, head: 0.97, depth: 0.55 },
+  basalt: { per: 1.5, pier: 0.36, sill: 0.02, head: 0.89, depth: 0.9 },
 };
 
 const walls: Record<Kind, number[]> = {
@@ -83,6 +84,7 @@ const walls: Record<Kind, number[]> = {
   shingle: [0x59626a],
   finned: [0xd5d9da],
   grooved: [0xb9b2a7],
+  basalt: [0xe6e1d5],
 };
 const tints: Record<Kind, number[]> = {
   glass: [0x7f9fb4, 0x7ba39f, 0x8a9cae, 0x6f8ea6],
@@ -99,6 +101,7 @@ const tints: Record<Kind, number[]> = {
   shingle: [0x5d7484],
   finned: [0x8fa9b5],
   grooved: [0x6f9c94],
+  basalt: [0x5f727d],
 };
 
 const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
@@ -152,6 +155,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-600-16th-st": ["frame", 0xc6b79c, 0x7b98a0], // SmithGroup and ZGF, 2003: pale vein-cut stone in a deep lattice; the shades are guesses
   "b-501-2nd-st": ["loft", 0xb5ab9a], // Schmidt Lithograph, 1925: reinforced concrete, the colour a guess; three floors came in 1985
   "b-55-2nd-st": ["grooved", 0xc3bbad, 0x6fa392], // Heller Manus, 2002: granite and green glass, with limestone and aluminum; the shades are guesses
+  "b-300-toni-stone-xing": ["basalt", 0xe6e1d5, 0x5f727d], // Henning Larsen, 2023: white precast folded like basalt columns
   "b-300-howard-st": ["glass", 0xa8b0b4, 0x7f9fae],
   "b-400-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
   "b-500-howard-st": ["glass", 0xaeb6ba, 0x7ca79f],
@@ -212,6 +216,7 @@ export const isDrawn = (id: string) =>
 
 /** Fronts known in detail and built in the round: see oldDesigns.ts. */
 export const DRESSED = new Set([
+  "b-300-toni-stone-xing",
   "b-2-henry-adams-st", "b-101-townsend-st", "b-1355-market-st", "b-85-2nd-st", "b-665-3rd-st",
   "b-731-market-st", "b-475-brannan-st", "b-149-new-montgomery-st", "b-410-townsend-st",
   "b-500-3rd-st", BATTERY_WORKS, "b-400-montgomery-st", PLOW_WORKS, "b-77-geary-st",

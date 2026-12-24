@@ -81,3 +81,20 @@ export function redwood(g: GeoBuilder, f: LocalFrame, [x, y]: Point, i: number, 
     }
   }
 }
+
+/** Low planting along a bed, some of it leaning out over the edge. */
+export function row(g: GeoBuilder, f: LocalFrame, a: number, b: number, y: number, z: number, seed: number, size: number) {
+  const noise = (k: number) => Math.abs(Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
+  const count = Math.max(1, Math.round(Math.abs(b - a) / 0.95)), sides = 6;
+  for (let i = 0; i < count; i++) {
+    const x = a + ((b - a) * (i + 0.5)) / count, r = size * (0.75 + 0.6 * noise(i)), h = size * (0.7 + 1.1 * noise(i + 50));
+    const leaf: RGB = [0.13 + 0.1 * noise(i + 9), 0.24 + 0.08 * noise(i + 17), 0.11 + 0.05 * noise(i + 23)];
+    const rings: [number, number][] = [[0.7, -0.1], [1, 0.35], [0.6, 0.85], [0, 1]];
+    const spot = (n: number, k: number): Vec3 => {
+      const [wide, high] = rings[n], t = ((k + n / 2) / sides) * 2 * Math.PI, bump = r * wide * (0.8 + 0.4 * noise(i * 7 + n * sides + (k % sides)));
+      return [x + Math.cos(t) * bump, y + Math.sin(t) * bump, z + h * high];
+    };
+    for (let n = 0; n < 3; n++) for (let k = 0; k < sides; k++)
+      g.panel(f, spot(n, k), spot(n, k + 1), spot(n + 1, k + 1), spot(n + 1, k), leaf, MAT_FOLIAGE);
+  }
+}

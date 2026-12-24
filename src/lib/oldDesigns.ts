@@ -4,6 +4,7 @@ import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
 import { southern } from "./oldSouth";
 import { brick, iron, metal, stone, tarred } from "./oldPaint";
 import { warehouses } from "./oldWarehouses";
+import { visa } from "./visaFront";
 
 /**
  * Old fronts one by one, after the city's own preservation files. Counts of
@@ -838,6 +839,7 @@ export const designs: Record<string, Design> = {
   ...downtown,
   ...southern,
   ...warehouses,
+  "b-300-toni-stone-xing": { floors: 13, build: visa },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },
   "b-1355-market-st": { floors: 11, build: mart },

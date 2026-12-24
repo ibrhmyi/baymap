@@ -13,9 +13,9 @@ import { sunFragment, sunVertex, type SunMesh, type Sunlight } from "./sun";
  * the wall from its left end as seen from the street (u), out from the
  * surveyed outline (v) and up from the ground (z).
  */
-export type Skin = "glass" | "brick" | "carved" | "stone" | "metal";
+export type Skin = "glass" | "brick" | "carved" | "stone" | "metal" | "cast";
 export type Paint = { hex: number; skin: Skin };
-const skins: Skin[] = ["glass", "brick", "carved", "stone", "metal"];
+const skins: Skin[] = ["glass", "brick", "carved", "stone", "metal", "cast"];
 const LEVEL = 7, UNDER = 8;
 
 /** Panes across and up; `group` puts a heavier bar at every so many panes. */
@@ -462,6 +462,8 @@ void main() {
   float sun = (wall ? max(0.,dot(normal.xy,vec2(-.786,.618))) : normal.z > 0. ? .5 : 0.)*(1.-shadow);
   vec3 light = vec3(.235,.275,.35)*(normal.z < -.5 ? .5 : normal.z > .5 ? 1.1 : .86)+vec3(.77,.66,.53)*sun;
   int skin = int(style.y+.5);
+  // Smooth folds in the shade still part: more sky reaches one side than the other.
+  if (skin == 5 && wall) light += vec3(.07,.08,.10)*dot(normal.xy,vec2(.71,-.71));
   vec3 rgb;
   if (skin == 0) rgb = glazing(light,shadow);
   else {

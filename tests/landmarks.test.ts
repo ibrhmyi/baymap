@@ -9,6 +9,7 @@ import { marathonPlaza } from "../src/lib/marathonPlaza";
 import { pyramidPlaza } from "../src/lib/pyramidPlaza";
 import { sunTerrace } from "../src/lib/sunTerrace";
 import { greenHouse } from "../src/lib/greenHouse";
+import { visaTerraces } from "../src/lib/visaTerraces";
 import { genentechHall } from "../src/lib/genentechHall";
 import { fremont181 } from "../src/lib/fremont181";
 import { piers } from "../src/lib/harbor";
@@ -109,7 +110,7 @@ test.each([
   { name: "city icons", models: [...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman] },
   { name: "181 Fremont up close", models: fremont181 },
   { name: "Mission Bay and SoMa arenas", models: [...ballpark, ...thriveCity, ...bascule, ...willieMaysPlaza, ...southBeachHarbor, ...bayfrontPark] },
-  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall] },
+  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces] },
   { name: "Golden Gate", models: goldenGate },
   { name: "Bay Bridge", models: [...bayBridge, ...rinconPark] },
   { name: "western neighborhoods", models: [...paintedLadies, ...westernLandmarks] },
