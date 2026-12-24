@@ -205,6 +205,9 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   [PLOW_WORKS]: ["loft", 0x9c5742],
   [SECOND]: ["loft", 0xa15d46],
   [MINNA]: ["loft", 0xe0d8c8],
+  "b-1155-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438], // Levi's Plaza, HOK, 1979-81: red brick
+  "b-1160-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438],
+  "b-1265-battery-st": ["loft", 0x8a4a38], // the Italian Swiss Colony warehouse stood on this block: brick
   "b-1-letterman-dr": ["stucco", 0xd9d3c5], // Letterman Digital Arts Center, 2005: white walls like its neighbours'
   [MONADNOCK]: ["palazzo", 0xd2c5aa],
   [PHELAN]: ["palazzo", 0xdedace],
