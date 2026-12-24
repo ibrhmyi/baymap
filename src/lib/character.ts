@@ -140,6 +140,8 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-1-post-st": ["piers", 0x81776f, 0x4a4e50], // Welton Becket, 1969: strokes of dark granite; how dark is a guess
   "b-100-montgomery-st": ["frame", 0xe6e3dc, 0x66747c], // 1955: white marble, windows framed in aluminum
   "b-101-montgomery-st": ["granite", 0xc9bfae], // 1984: precast concrete; the shade is a guess. Its scalloped front: montgomery101.ts
+  // Hamm's brewery, 1915: brick, with steel windows of 2012; the shade of the brick is a guess. Its canopy: hammsBuilding.ts
+  "b-1550-bryant-st": ["loft", 0x8f5240],
   "b-101-california-st": ["serrated", 0xa78c7d, 0x6d7a80], // Johnson/Burgee, 1982: bands of granite and glass, folded like a fan
   "b-595-market-st": ["ribbon", 0xb7a797], // SOM, 1979: a hexagon banded with ribbon windows; the colour is a guess
   "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
