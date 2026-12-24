@@ -298,7 +298,11 @@ export function neighborhood(
       if (height < minHeight) continue;
       for (const polygon of polygons) {
         const at = polygonCentroid(polygon);
-        if (HIDDEN.some(([h, lng, lat, from = 0]) => h === top && _z >= from && Math.hypot(at[0] - lng, at[1] - lat) < 1e-4)) continue;
+        if (HIDDEN.some(([h, lng, lat, from = 0]) => h === top && _z >= from && [lng, lat].every((v, k) => {
+          // A tile may hold only part of the block, so its middle says little.
+          const side = polygon[0].map((p) => p[k]);
+          return Math.min(...side) - 5e-5 < v && v < Math.max(...side) + 5e-5;
+        }))) continue;
         const [x, y] = local(at);
         if (Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
         const z = (ground?.(...at) ?? 0) + top;
