@@ -962,5 +962,13 @@
     "stage": "acquired",
     "valuation": "Acquired by Rocket (2025)",
     "why": "Rocket Companies completed its acquisition in July 2025"
+  },
+  "happen-bank": {
+    "formerly": "LendingClub",
+    "why": "LendingClub renamed itself Happen Bank in June 2026 (ir.lendingclub.com news, April 2026)"
+  },
+  "lightfield": {
+    "formerly": "Tome",
+    "why": "Magical Tome, Inc registered as Tome in 2023 and as Lightfield in 2025, both at 600 Townsend St Ste 125"
   }
 }

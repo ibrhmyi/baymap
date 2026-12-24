@@ -257,5 +257,16 @@
    "label": "Traded \u00b7 Exa took over the building from xAI",
    "url": "https://traded.co/deals/california/office/lease/exa-leases-40000-square-feet-at-pioneer-building-in-san-francisco-s-mission-district/"
   }
+ },
+ "navan@b-181-fremont-st": {
+  "floors": [
+   22,
+   23,
+   24
+  ],
+  "source": {
+   "label": "Navan contact page \u00b7 Floors 22\u201324 (seen in search results)",
+   "url": "https://navan.com/contact"
+  }
  }
 }

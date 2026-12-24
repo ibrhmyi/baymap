@@ -561,7 +561,7 @@
   "orgId": "calm",
   "buildingId": "b-77-geary-st",
   "address": "77 Geary St",
-  "reason": "held: only an SEC filing gives this address, with no active city registration there"
+  "reason": "no floor in any source"
  },
  {
   "orgId": "cambio-2",
@@ -717,6 +717,12 @@
   "orgId": "commodityai",
   "buildingId": "b-128-king-st",
   "address": "128 King St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "commure",
+  "buildingId": "b-376-brannan-st",
+  "address": "376 Brannan St",
   "reason": "no floor in any source"
  },
  {
@@ -1245,6 +1251,12 @@
   "orgId": "handle",
   "buildingId": "b-981-mission-st",
   "address": "981 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "harper",
+  "buildingId": "b-425-market-st",
+  "address": "425 Market St",
   "reason": "no floor in any source"
  },
  {
@@ -2016,6 +2028,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "parloa",
+  "buildingId": "b-44-montgomery-st",
+  "address": "44 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "parnassus-investments",
   "buildingId": "b-1-market-st",
   "address": "1 Market St",
@@ -2068,6 +2086,12 @@
   "buildingId": "b-240-stockton-st",
   "address": "240 Stockton St",
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "permira",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "perplexity",
@@ -2151,6 +2175,12 @@
   "orgId": "precursor",
   "buildingId": "b-580-pacific-ave",
   "address": "580 Pacific Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "prelude-ventures",
+  "buildingId": "b-1-ferry-building",
+  "address": "1 Ferry Building",
   "reason": "no floor in any source"
  },
  {
@@ -2260,6 +2290,12 @@
   "buildingId": "b-35-stillman-st",
   "address": "35 Stillman St",
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "reach-capital",
+  "buildingId": "b-474-bryant-st",
+  "address": "474 Bryant St",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "redaptive",
@@ -2382,6 +2418,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "robco",
+  "buildingId": "b-1004-treat-ave",
+  "address": "1004 Treat Ave",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "robocurve",
   "buildingId": "b-363-brannan-st",
   "address": "363 Brannan St",
@@ -2436,6 +2478,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "salesforce-ventures",
+  "buildingId": "b-415-mission-st",
+  "address": "415 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "samara-aerospace",
   "buildingId": "b-901-minnesota-st",
   "address": "901 Minnesota St",
@@ -2445,6 +2493,12 @@
   "orgId": "sap",
   "buildingId": "b-135-townsend-st",
   "address": "135 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sapphire-ventures",
+  "buildingId": "b-439-bryant-st",
+  "address": "439 Bryant St",
   "reason": "no floor in any source"
  },
  {
@@ -2869,9 +2923,15 @@
  },
  {
   "orgId": "uber",
-  "buildingId": "b-1515-3rd-st",
-  "address": "1515 3rd St",
-  "reason": "left: https://therealdeal.com/sanfrancisco/2023/10/29/openai-subleases-two-san-francisco-buildings-from-uber"
+  "buildingId": "b-1725-3rd-st",
+  "address": "1725 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "uber",
+  "buildingId": "b-1655-3rd-st",
+  "address": "1655 3rd St",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "ubicloud",

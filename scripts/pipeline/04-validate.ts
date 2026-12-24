@@ -57,6 +57,10 @@ const aliases: Record<string, string[]> = {
   sfsu: ["SFSU"],
   "y-combinator": ["YC"],
   a16z: ["a16z", "Andreessen Horowitz"],
+  "bain-capital": ["Bain Capital Ventures", "BCV"],
+  block: ["Square", "Cash App"],
+  bytedance: ["TikTok"],
+  ivp: ["Institutional Venture Partners"],
   "amazon-web-services": ["AWS"],
   "minerva-residence-hall": ["Minerva Residence Hall", "2550 Van Ness", "Minerva Van Ness Dorm"],
 };

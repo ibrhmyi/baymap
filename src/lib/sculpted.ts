@@ -26,6 +26,9 @@ export const OFFICE_TOWERS = new Map([
 export const SCULPTED_MONUMENT_BUILDING_IDS = new Set([
   ...OFFICE_TOWERS.keys(),
   "b-1-warriors-way", // Chase Center
+  // Uber's two office towers beside it, part of the same model (thriveCity.ts)
+  "b-1655-3rd-st",
+  "b-1725-3rd-st",
   "b-1-telegraph-hill-blvd", // Coit Tower
   "b-1-ferry-building", // Ferry Building (SHACK15 stays clickable via sculpted-hit)
   // The museums' own copper hall and living roof, not a white box over them

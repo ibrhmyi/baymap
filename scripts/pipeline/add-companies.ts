@@ -46,7 +46,13 @@ type Entry = {
    * one where the city has no commercial record of the building: the page then
    * is what shows a public office there.
    */
-  source?: { label: string; url: string; checkedAt?: string };
+  source?: {
+    label: string;
+    url: string;
+    checkedAt?: string;
+    /** The page was only seen quoted in search results, not opened. */
+    snippet?: boolean;
+  };
 };
 type Row = {
   uniqueid: string;
@@ -175,8 +181,8 @@ async function main() {
       buildingId: "b-" + f.address.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       address: f.address,
       role: e.role ?? "office",
-      confidence: source ? "verified" : "registered",
-      sourceLabel: source?.label ?? "DataSF · Registered Business Locations",
+      confidence: source ? (source.snippet ? "approximate" : "verified") : "registered",
+      sourceLabel: (source && source.label + (source.snippet ? " (seen in search results)" : "")) ?? "DataSF · Registered Business Locations",
       sourceUrl:
         source?.url ?? "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=" + encodeURIComponent(registration!),
       registryFull: full,
