@@ -1,10 +1,10 @@
 import type { Point } from "./catalog";
-import type { GeoBuilder, RGB } from "./landmarks3d";
+import type { GeoBuilder, LocalFrame, RGB, Vec3 } from "./landmarks3d";
+import { along, bar, noise, shade } from "./masonry";
 import {
   MAT_COPPER,
   MAT_EMISSIVE,
   MAT_FOLIAGE,
-  MAT_GLASS_MOD,
   MAT_STEEL,
   MAT_STONE,
   MAT_WATER,
@@ -68,7 +68,6 @@ export function buildDeYoung(g: GeoBuilder) {
   const f = g.frame(-122.46872, 37.7715, 41.6);
   const copper: RGB = [0.62, 0.36, 0.22];
   const roof: RGB = [0.36, 0.27, 0.21];
-  const glass: RGB = [0.5, 0.52, 0.52];
   const paving: RGB = [0.43, 0.4, 0.35];
   const lamp: RGB = [0.95, 0.68, 0.38];
   const gallery: RGB = [0.62, 0.45, 0.28];
@@ -84,10 +83,14 @@ export function buildDeYoung(g: GeoBuilder) {
       const b = ring[(i + 1) % ring.length];
       g.panel(f, [...a, z0], [...b, z0], [...b, z1], [...a, z1], color, mat);
     });
-  walls(outline.map(([x, y]): Point => [x < -70 ? x + 5 : x * 0.985, y * 0.97]), floor, eaves, glass, MAT_GLASS_MOD);
+  const [front, ...others] = outline.map(([x, y]): Point => [x < -70 ? x + 5 : x * 0.985, y * 0.97]);
+  glazing(g, f, [front, [gate[0], -39.24]], floor, eaves);
+  glazing(g, f, [[gate[1], -39.13], ...others, front], floor, eaves);
+  entrance(g, f, floor, eaves);
   walls(outline, eaves, top, copper, MAT_COPPER);
   for (const wing of wings) g.deck(f, wing, top, roof, MAT_COPPER);
   g.prism(f, [[-91, -30], [-74, -41.2], [-74.6, 20], [-83, 14]], top - 1.1, top, copper, MAT_COPPER, roof, MAT_COPPER);
+  terrace(g, f, top);
   for (const [x, y] of [[-86, -24], [-81, 8]] as Point[])
     g.cylinder(f, x, y, 0.3, 0.3, -4, 0.3, 0.3, top - 1.1, 8, copper, MAT_STEEL);
 
@@ -99,14 +102,16 @@ export function buildDeYoung(g: GeoBuilder) {
       if (length < 2) continue;
       const wall = (lo: number, hi: number, color: RGB, mat: number) =>
         g.panel(f, [...a, lo], [...b, lo], [...b, hi], [...a, hi], color, mat);
-      wall(floor, 4.4, gallery, MAT_EMISSIVE);
+      // The way in passes under the first of the entry court's walls.
+      const way = court === entry && i === 1;
+      if (!way) wall(floor, 4.4, gallery, MAT_EMISSIVE);
       wall(4.4, 5.4, copper, MAT_COPPER);
       wall(5.4, 11.6, gallery.map((c) => c * 0.72) as RGB, MAT_EMISSIVE);
       wall(11.6, top, copper, MAT_COPPER);
       const steps = Math.max(1, Math.round(length / 2.4));
       for (let k = 0; k < steps; k++) {
         const t = k / steps;
-        g.box(f, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.36, 0.36, floor, 11.6, [0.2, 0.16, 0.13], MAT_STEEL);
+        g.box(f, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.36, 0.36, way ? 5.4 : floor, 11.6, [0.2, 0.16, 0.13], MAT_STEEL);
       }
     }
     g.deck(f, court, floor + 0.3, court === entry ? [0.56, 0.52, 0.45] : [0.17, 0.27, 0.13], court === entry ? MAT_STONE : MAT_FOLIAGE);
@@ -128,11 +133,6 @@ export function buildDeYoung(g: GeoBuilder) {
       }
     }
   }
-  // The way in from the Music Concourse, through the front to the first court.
-  g.box(f, 24, -40.7, 13, 1.4, floor, 6.4, [0.1, 0.08, 0.07]);
-  g.box(f, 24, -41.3, 11.5, 1, 5.8, 6.1, lamp, MAT_EMISSIVE);
-  for (const x of [18.4, 29.6]) g.box(f, x, -41.3, 0.2, 1, floor, 5.8, lamp, MAT_EMISSIVE);
-
   // Long skylights over the galleries.
   for (const [y, start, end] of [[-32, -66, 62], [-28, -66, 10], [-1.5, -20, 12], [21, -66, 48], [27, -66, 48]])
     for (let x = start; x < end; x += 6.4)
@@ -180,4 +180,67 @@ export function buildDeYoung(g: GeoBuilder) {
   g.cylinder(f, 85, -40, 8, 9.5, 0, 8, 9.5, 0.5, 20, paving, MAT_STONE, [0.16, 0.3, 0.34], MAT_WATER);
   trees.forEach((at, i) => tree(g, f, at, i));
   palms.forEach((at, i) => palm(g, f, at, i));
+}
+
+/** Where the passage from the Music Concourse to the first court begins and ends. */
+const gate: Point = [17.2, 30.8];
+
+/** Tall panes between slim bronze fins; some of the rooms behind are lit. */
+function glazing(g: GeoBuilder, f: LocalFrame, line: Point[], z0: number, z1: number) {
+  for (let i = 0; i + 1 < line.length; i++) {
+    const { wall, span } = along(g, f, line[i], line[i + 1]);
+    if (span < 1) continue;
+    const bays = Math.max(1, Math.round(span / 2.7)), wide = span / bays;
+    for (let k = 0; k < bays; k++) {
+      const n = noise(k + i * 31, span), lit = noise(Math.floor(k / 3) + i * 7, span) < 0.42;
+      const [a, b] = [k * wide, (k + 1) * wide];
+      g.panel(wall, [a, 0, z0], [b, 0, z0], [b, 0, z1], [a, 0, z1],
+        lit ? shade([0.8, 0.58, 0.35], 0.4 + 0.35 * n) : shade([0.09, 0.105, 0.115], 0.8 + 0.5 * n), lit ? MAT_EMISSIVE : MAT_STONE);
+      const [m, out] = [a + wide / 2, -0.3];
+      g.panel(wall, [a - 0.07, 0, z0], [a, out, z0], [a, out, z1], [a - 0.07, 0, z1], [0.24, 0.19, 0.15], MAT_STEEL);
+      g.panel(wall, [a, out, z0], [a + 0.07, 0, z0], [a + 0.07, 0, z1], [a, out, z1], [0.17, 0.14, 0.11], MAT_STEEL);
+      if (n > 0.6) bar(g, wall, [m - wide / 2 + 0.2, m + wide / 2 - 0.2], [z1 - 1.36, z1 - 1.16], 0.16, [0.2, 0.16, 0.13], MAT_STEEL);
+    }
+    bar(g, wall, [0, span], [z0 - 0.2, z0 + 0.5], 0.18, [0.2, 0.165, 0.135], MAT_STEEL);
+  }
+}
+
+/**
+ * The way in: a passage cut through the ground floor to the first court. Andy
+ * Goldsworthy's Drawn Stone, a crack that runs from the road through the paving
+ * and splits the boulders it meets, is known; its path here is a guess.
+ */
+function entrance(g: GeoBuilder, f: LocalFrame, z0: number, z1: number) {
+  const [l, r] = gate, dark: RGB = [0.3, 0.19, 0.125], stone: RGB = [0.42, 0.36, 0.28];
+  glazing(g, f, [[l, -39.2], [l, -20.7]], z0, z1);
+  glazing(g, f, [[r, -23.4], [r, -39.1]], z0, z1);
+  g.panel(f, [l, -40.45, z1 + 0.02], [r, -40.35, z1 + 0.02], [r, -22.95, z1 + 0.02], [l, -20.65, z1 + 0.02], dark, MAT_COPPER);
+  // Two lines of light lead in under the copper.
+  for (const x of [l + 3.4, r - 3.4]) g.box(f, x, -31.4, 0.22, 15.5, z1 - 0.44, z1 - 0.24, [0.9, 0.68, 0.42], MAT_EMISSIVE);
+  g.box(f, 24, -47.5, 16.5, 12.6, -3, z0 - 0.45, shade(stone, 0.85), MAT_STONE, stone, MAT_STONE);
+  let last: Vec3 = [23, -53.6, z0 - 0.39];
+  for (let i = 1; i <= 30; i++) {
+    const y = -53.6 + i * 1.32, next: Vec3 = [23.6 + 2.2 * Math.sin(y * 0.21) + (noise(i, 9) - 0.5) * 1.1, y, (y > -41 ? z0 : z0 - 0.45) + 0.06];
+    if (y < -22 || y > -20) g.lineLngLat([...g.lngLatAt(f, last[0], last[1]), last[2] + (y > -21 ? 0.3 : 0)], [...g.lngLatAt(f, next[0], next[1]), next[2] + (y > -21 ? 0.3 : 0)], [0.1, 0.085, 0.07]);
+    last = next;
+  }
+  for (const [x, y, size] of [[21.6, -46, 1.5], [27.8, -50, 1.2], [19.4, -51.3, 1.1], [22.4, -17.6, 1.3], [29.6, -17.9, 1.2], [35.4, -15.5, 1.4]]) {
+    const z = y > -40 ? z0 + 0.3 : z0 - 0.45;
+    for (const s of [-1, 1]) g.dome(f, x + s * size * 0.52, y + s * 0.12, size * 0.5, size * 0.62, z - 0.1, size * 0.52, 3, 8, shade(stone, 1.05 + s * 0.05), MAT_STONE);
+  }
+}
+
+/** The cafe's terrace under the long copper roof, which is slit to let light through. */
+function terrace(g: GeoBuilder, f: LocalFrame, top: number) {
+  g.prism(f, [[-90.4, -29.6], [-74.6, -40], [-74.9, 19], [-83, 13.4]], -4, 0.35, [0.34, 0.32, 0.28], MAT_STONE, [0.38, 0.355, 0.31], MAT_STONE);
+  for (let y = -28; y < 12; y += 1.6) {
+    const left = -91 + ((y + 30) * 8) / 44 + 1.2;
+    g.lineLngLat([...g.lngLatAt(f, left, y), top + 0.08], [...g.lngLatAt(f, -75.6, y), top + 0.08], [0.12, 0.085, 0.065]);
+  }
+  for (let i = 0; i < 14; i++) {
+    const [x, y] = [-85.5 + (i % 2) * 5.4 + noise(i, 2) * 1.6, -27 + i * 2.7];
+    g.cylinder(f, x, y, 0.06, 0.06, 0.3, 0.06, 0.06, 1.05, 6, [0.2, 0.2, 0.2], MAT_STEEL);
+    g.cylinder(f, x, y, 0.55, 0.55, 1.05, 0.55, 0.55, 1.12, 12, [0.5, 0.48, 0.44], MAT_STEEL);
+    for (const s of [-1, 1]) g.box(f, x + s * 0.95, y, 0.45, 0.45, 0.3, 0.8, [0.17, 0.14, 0.12], MAT_STEEL);
+  }
 }
