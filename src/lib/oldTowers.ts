@@ -366,8 +366,127 @@ function mills(kit: Kit) {
   }
 }
 
+/**
+ * 300 Montgomery, the old Bank of America: George Kelham's American National
+ * Bank of 1922 on California Street, doubled in 1941 by L. J. Hendy and refaced
+ * whole in terracotta. The city's 2013 permit file has measured elevations of
+ * Montgomery and California Streets and photographs of all three corners:
+ * a granite foot with giant Ionic columns, thirteen and four of them on
+ * Montgomery either side of an open entrance and four across a porch on
+ * California; twenty and five windows a floor in sunk strips over fluted
+ * panels; two cornices and a plain attic. Pine Street was not drawn, so its
+ * bays follow the others; the rear walls and the shades are guesses. The map
+ * is five metres taller than the drawings, which are stretched to match.
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2012.1440H.pdf
+ */
+function americanBank(kit: Kit) {
+  const clay = stone(0xc9c4b7), pale = stone(0xd4cfc3), granite = stone(0xb8b4aa), flute = stone(0xb3ada0), dark = metal(0x2f2d2b), plain = stone(0xb0aa9c);
+  const s = kit.top / 52.9, floors = stack(kit, [0, 7, 13.75, 18].map((z) => z * s), 8, 44.9 * s, [kit.top]), h = levels(kit, floors), H = (z: number) => h(z * s), n = floors.length;
+  const W = 0.95, deep = 0.12, sunk = W - 0.3, rim = kit.deck + 0.25;
+
+  /** Places are shares of the front's length, left to right. */
+  const wall = (f: Front, lines: number[], width: number, porches: { from: number; to: number; columns: number[]; doors: boolean }[], beam: Point, gate?: Point) => {
+    const [left, right] = f.ends(W), x = (e: number) => e * f.span, w = width, us = lines.map((e) => x(e) - w / 2), r = 0.56;
+    // Granite, open behind the columns.
+    const openings = [...porches.map((p) => [x(p.from), x(p.to)]), ...(gate ? [[x(gate[0]), x(gate[1])]] : [])].sort((a, b) => a[0] - b[0]);
+    f.wall(-1.3, H(11.7), W, granite, openings.map(([a, b]) => ({ u: a, w: b - a, lo: 0.06, hi: H(11.7), back: deep })));
+    for (const { from, to, columns, doors } of porches) {
+      const at = columns.map(x), [a, b] = [x(from), x(to)], half = r + 0.12;
+      const glass = at.slice(1).map((u, i) => [at[i] + half, u - half] as Point);
+      const sill = doors ? 0.08 : 3.2, head = doors ? 10.5 : 11.55;
+      f.wall(0.06, H(11.7), deep + 0.14, granite, glass.map(([p, q]) => ({ u: p, w: q - p, lo: doors ? sill : H(sill), hi: H(head), back: deep, sash: { cols: doors ? 2 : 4, rows: 5, shop: true } })), a, b);
+      if (doors) for (const [p, q] of glass) for (const z of [2.6, 4.1, 7]) f.block(p, q, H(z), H(z) + 0.22, deep, deep + 0.22, dark);
+      f.block(a, b, 0, 0.22, deep, W + 0.5, granite);
+      for (const u of at) {
+        const v = W - 0.4;
+        f.block(u - 0.78, u + 0.78, 0.22, 0.5, deep, W + 0.42, pale);
+        column(f, u, 0.72, 0.5, H(0.98), v, pale, 0.58);
+        column(f, u, r, H(0.98), H(10.95), v, pale, r * 0.86, 8);
+        f.block(u - 0.62, u + 0.62, H(10.95), H(11.42), deep, v + 0.62, pale);
+        // The scrolls either side of an Ionic capital.
+        for (const side of [-1, 1]) boss(f, u + side * 0.62, H(11.16), 0.32, v + 0.6, 0.1, pale);
+        f.block(u - 0.72, u + 0.72, H(11.42), H(11.7), deep, v + 0.68, pale);
+      }
+    }
+    if (gate) {
+      const [a, b] = [x(gate[0]), x(gate[1])];
+      f.glaze({ u: a, w: b - a, lo: 0.06, hi: H(11.7), back: deep, sash: { cols: 5, rows: 4, shop: true } });
+      for (const z of [2.7, 6.4]) f.block(a, b, H(z), H(z) + 0.4, deep, deep + 0.3, dark);
+    }
+    // Joints in the end piers.
+    for (let i = 1; i < 11; i++) for (const [p, q] of [[left, openings[0][0] - 0.3], [openings[openings.length - 1][1] + 0.3, right]]) f.block(p, q, H(1.02 * i), H(1.02 * i + 0.94), W, W + 0.06, granite);
+    f.band(-1.3, 0.55, W, W + 0.16, granite);
+
+    // The beam the columns carry, and the second floor over it.
+    const [ba, bb] = [x(beam[0]), x(beam[1])];
+    f.wall(H(11.7), H(13.76), W, granite);
+    f.block(ba, bb, H(11.7), H(12.95), W, W + 0.3, pale);
+    f.block(ba - 0.1, bb + 0.1, H(12.35), H(12.45), W, W + 0.38, pale);
+    teeth(f, ba - 0.1, bb + 0.1, 0.62, 0.3, H(12.95), H(13.2), W, W + 0.6, pale);
+    f.block(ba - 0.45, bb + 0.45, H(13.2), H(13.5), W, W + 0.95, pale);
+    f.block(ba - 0.6, bb + 0.6, H(13.5), H(13.76), W, W + 1.15, pale);
+    f.wall(H(13.76), H(18), W, granite, us.map((u) => ({ u, w, lo: H(14.45), hi: H(16.5), back: 0.4, sash: { cols: 1, rows: 1 } })));
+    f.band(H(16.95), H(17.15), W, W + 0.14, pale);
+    f.carved(left, right, H(17.17), H(17.6), W + 0.04, 0xcbc6ba, 0.55);
+    f.band(H(17.62), H(18), W, W + 0.45, pale);
+
+    // Eight storeys: windows and fluted panels in strips, sunk between piers.
+    const strip = w + 0.7, shaft: Point = [h(floors[3]), h(floors[n - 2])];
+    f.wall(shaft[0], shaft[1], W, clay, us.map((u) => ({ u: u - 0.35, w: strip, lo: shaft[0], hi: shaft[1] - 0.5, back: sunk })));
+    for (const u of us) {
+      const panes = Array.from({ length: n - 5 }, (_, i) => [h(floors[i + 3] + 0.62 * s), h(floors[i + 3] + 2.62 * s)] as Point);
+      f.wall(shaft[0], shaft[1] - 0.5, sunk, clay, [{ u, w, lo: panes[0][0], hi: panes[panes.length - 1][1], back: 0.3 }], u - 0.35, u + w + 0.35);
+      ladder(f, u, w, panes, 0.3, { cols: 1, rows: 1 }, flute, sunk - 0.1);
+      for (const [i, [lo]] of panes.entries()) if (i) {
+        for (let k = 0; k < 4; k++) f.rect(u + (k + 0.3) * (w / 4), u + (k + 0.7) * (w / 4), panes[i - 1][1] + 0.18, lo - 0.18, sunk - 0.07, pale);
+        f.block(u - 0.04, u + w + 0.04, lo - 0.14, lo, 0.3, sunk + 0.06, pale);
+      }
+    }
+    f.band(shaft[1] - 0.42, shaft[1], W, W + 0.28, pale);
+    const attic = h(floors[n - 2]), top = h(floors[n - 1]), A = (z: number) => attic + ((z - 44.9) / 8) * (top - attic);
+    f.wall(attic, A(46.3), W, clay);
+    teeth(f, left - 0.2, right + 0.2, 0.7, 0.32, A(45.35), A(45.62), W, W + 0.5, pale);
+    f.band(A(45.62), A(45.95), W, W + 0.7, pale);
+    f.band(A(45.95), A(46.3), W, W + 0.95, pale);
+    const V = W - 0.25;
+    f.wall(A(46.3), rim, V, clay, us.map((u) => ({ u, w, lo: A(47.75), hi: A(49.95), back: 0.25, sash: { cols: 2, rows: 3 } })));
+    for (const u of us) {
+      for (const k of [u - 0.26, u + w]) f.block(k, k + 0.26, A(46.4), A(50.2), V, V + 0.12, pale);
+      f.block(u - 0.26, u + w + 0.26, A(50.2), A(50.45), V, V + 0.16, pale);
+    }
+    f.band(A(51), A(51.15), V, V + 0.14, pale);
+    f.band(A(52.05), A(52.3), V, V + 0.2, pale);
+    f.parapet(V, kit.top, rim, 0.5, clay, pale);
+  };
+
+  const long = kit.fronts.filter((f) => f.faces(261, 8)).sort((a, b) => b.span - a.span)[0];
+  const pine = kit.fronts.find((f) => f.faces(171, 8) && f.span > 30)!, california = kit.fronts.filter((f) => f.faces(351, 8) && Math.hypot(f.at(f.span, 0, 0)[0] - long.a[0], f.at(f.span, 0, 0)[1] - long.a[1]) < 3)[0];
+  kit.square([california, long, pine], W);
+  const run = (from: number, count: number, step: number) => Array.from({ length: count }, (_, i) => from + i * step), M = 1744;
+  wall(long, run(77.5 / M, 20, 82.7 / M), 1.65, [
+    { from: 92 / M, to: 1136 / M, columns: run(118 / M, 13, 82.75 / M), doors: false },
+    { from: 1335 / M, to: 1637 / M, columns: run(1359 / M, 4, 82.7 / M), doors: true },
+  ], [57 / M, 1669 / M], [1170 / M, 1301 / M]);
+  wall(california, run(85 / 568, 5, 99.5 / 568), 1.5, [{ from: 109 / 568, to: 459 / 568, columns: run(137 / 568, 4, 98 / 568), doors: true }], [73 / 568, 495 / 568]);
+  wall(pine, run(0.075, 9, 0.85 / 8), 1.65, [{ from: 0.13, to: 0.87, columns: run(0.075 + 0.85 / 16, 8, 0.85 / 8), doors: false }], [0.09, 0.91]);
+  // The shield over California Street.
+  const c = california.span / 2;
+  california.block(c - 0.5, c + 0.5, H(16.9), H(18.3), W, W + 0.62, pale);
+  boss(california, c, H(17.6), 0.62, W + 0.62, 0.14, pale);
+  for (const side of [-1, 1]) boss(california, c + side * 0.72, H(17.3), 0.32, W + 0.5, 0.12, pale);
+
+  for (const f of kit.fronts) {
+    if (f === long || f === pine || f === california) continue;
+    const bays = f.span > 6 ? Math.floor(f.span / 4.2) : 0, p = f.span / Math.max(1, bays);
+    for (let i = 0; i < n - 1; i++) f.wall(i ? h(floors[i]) : -1.3, i === n - 2 ? kit.deck + 0.1 : h(floors[i + 1]), 0.28, plain,
+      i < 2 ? [] : Array.from({ length: bays }, (_, k) => ({ u: (k + 0.5) * p - 0.8, w: 1.6, lo: h(floors[i] + 0.8 * s), hi: h(floors[i] + 2.7 * s), back: 0.06, sash: { cols: 2, rows: 2 } })));
+    f.parapet(0.28, kit.top, kit.deck + 0.1, 0.35, plain, tarred);
+  }
+}
+
 export const towers: Record<string, Design> = {
   "b-111-sutter-st": { floors: 23, build: dulin },
   "b-703-market-st": { floors: 21, build: central },
   "b-220-montgomery-st": { floors: 10, build: mills },
+  "b-300-montgomery-st": { floors: 12, build: americanBank },
 };
