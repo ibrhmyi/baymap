@@ -4,7 +4,7 @@ import type { CloseUp } from "./closeUps";
  * City landmarks around the company buildings, for the list in closeUps.ts.
  */
 export const cityIcons: CloseUp[] = [
-  [-122.4045, 37.7864, -122.4, 37.782, 60, 14.6, async () => (await import("./yerbaBuena")).yerbaBuena],
+  [-122.4045, 37.7864, -122.4, 37.782, 60, 14.6, async () => (await import("./yerbaBuena")).yerbaBuena, "Moscone outline"],
   [-122.4085, 37.7887, -122.4065, 37.7873, 40, 14.6, async () => (await import("./unionSquare")).unionSquare],
   [-122.4058, 37.7909, -122.4054, 37.7905, 12, 14.6, async () => (await import("./dragonGate")).dragonGate],
   [-122.4042, 37.7864, -122.4032, 37.7857, 22, 14.6, async () => (await import("./jewishMuseum")).jewishMuseum],
@@ -22,4 +22,5 @@ export const cityIcons: CloseUp[] = [
   [-122.4031, 37.7889, -122.4007, 37.7871, 44, 14.6, async () => (await import("./palaceHotel")).palaceHotel],
   [-122.4053, 37.7969, -122.4046, 37.7963, 38, 14.6, async () => (await import("./sentinelBuilding")).sentinelBuilding],
   [-122.4034, 37.7914, -122.3991, 37.7878, 11, 14.6, async () => (await import("./marketMonuments")).marketMonuments],
+  [-122.4060, 37.7932, -122.4053, 37.7925, 33, 14.6, async () => (await import("./oldSaintMarys")).oldSaintMarys],
 ];
