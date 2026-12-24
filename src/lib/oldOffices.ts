@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
 import type { Front, Kit } from "./oldFronts";
-import { levels, metal, stone, tarred } from "./oldPaint";
+import { archivolt, brick, levels, metal, stone, tarred, teeth } from "./oldPaint";
 
 /** Old company buildings whose street fronts are measured in the city's case files. */
 
@@ -92,6 +92,88 @@ function bemis(kit: Kit) {
   blind(kit, [green, sansome], plain);
 }
 
+/**
+ * 207 Powell: William Mooser, 1906, a steel frame and brick. The city's 2020
+ * case file has a measured elevation and three photographs: three windows a
+ * floor in tall arches from the third to the seventh, framed in carved
+ * moulding, with squared panels between storeys; a frieze of rings over the
+ * shops; an attic with scrolled brackets under a deep dentilled cornice; and
+ * a fire escape at the right. The heights agree with the map to half a metre;
+ * its front is a third wider than the drawing, which is stretched to fit. The
+ * cream is judged from the photographs and the party walls are plain.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2015-013876PTA.pdf
+ */
+function mooser(kit: Kit) {
+  const cream = stone(0xcfc8b6), pale = stone(0xdad4c4), worn = stone(0xb7b0a0), clay = brick(0x9a7a63), dark = metal(0x38332f), rust = metal(0xa89c84), carve = 0xc6bea9;
+  const s = kit.top / 30.94, storeys = [0, 5.12, 8.87, 12.44, 16.03, 19.63, 23.2, 26.8].map((v) => v * s), h = levels(kit, [...storeys, kit.top]);
+  const f = kit.fronts.find((g) => g.faces(82, 10))!, W = 0.45, back = 0.06, rim = Math.max(kit.deck + 0.15, 31.9 * s);
+  kit.square([f], W);
+  // Dots of the drawing, forty to the metre.
+  const x = (e: number) => ((e - 69) / 542) * f.span, z = (e: number) => h((s * (1467 - e)) / 40.6), [left, right] = f.ends(W);
+  const arches: Point[] = [[130, 254], [278, 403], [427, 551]], wide: Point[] = [[104, 253], [279, 402], [428, 578]];
+
+  // Shops between brick ends.
+  f.wall(-1.3, z(1298), W, worn, [[104, 165], [185, 358], [362, 484], [505, 578]].map(([a, b], i) => ({
+    u: x(a), w: x(b) - x(a), lo: 0.05, hi: z(1309), back, ...(i < 3 ? { sash: { cols: i ? 2 : 1, rows: 1, shop: true } } : { fill: dark }),
+  })));
+  for (const [a, b] of [[69, 102], [580, 611]]) f.block(a < 80 ? left : x(a), a < 80 ? x(b) : right, -1.3, z(1298), W, W + 0.08, clay);
+  for (const [a, b] of [[104, 165], [185, 358], [362, 484], [505, 578]]) f.block(x(a), x(b), z(1358), z(1350), back, back + 0.16, dark);
+  for (const [a, b] of [[104, 165], [376, 446]]) for (const e of [a, (a + b) / 2, b]) f.block(x(e) - 0.05, x(e) + 0.05, 0.05, z(1358), back, back + 0.14, dark);
+  f.wall(z(1298), z(1259), W, cream);
+  f.block(x(104), x(578), z(1298), z(1272), W, W + 0.08, pale);
+  f.carved(x(106), x(576), z(1296), z(1274), W + 0.1, carve, 0.62);
+
+  // The second floor, and the mouldings over it.
+  f.wall(z(1259), z(1107), W, cream, wide.map(([a, b]) => ({ u: x(a), w: x(b) - x(a), lo: z(1257), hi: z(1140), back, sash: { cols: 3, rows: 1 } })));
+  f.band(z(1138), z(1121), W, W + 0.12, pale);
+  f.band(z(1121), z(1109), W, W + 0.34, pale);
+  f.band(z(1109), z(1097), W, W + 0.2, pale);
+
+  // Five storeys in arches.
+  const foot = z(1096), head = z(391), rows = [[1095, 980], [947, 832], [800, 686], [655, 541], [510, 391]];
+  const sunk = W - 0.24;
+  f.wall(z(1107), z(360), W, cream, arches.map(([a, b]) => ({ u: x(a), w: x(b) - x(a), lo: foot, hi: head, arch: Math.min(z(391) - z(454), (x(b) - x(a)) / 2), back: sunk })));
+  for (const [a, b] of arches) {
+    const u = x(a), w = x(b) - x(a), rise = Math.min(z(391) - z(454), w / 2), r = (w * w / 4 + rise * rise) / (2 * rise);
+    rows.forEach(([lo, hi], i) => {
+      const crown = i === 4;
+      f.glaze({ u, w, lo: z(lo), hi: z(hi), back, sash: { cols: 2, rows: 1 }, ...(crown ? { arch: rise } : {}) });
+      f.block(u + w / 2 - 0.06, u + w / 2 + 0.06, z(lo), z(hi) - (crown ? 0.04 : 0), back, sunk, dark);
+      f.block(u, u + w, z(crown ? 458 : lo - 20), z(crown ? 452 : lo - 26), back, back + 0.1, dark);
+      if (!i) return;
+      f.block(u, u + w, z(rows[i - 1][1]), z(lo), back, sunk - 0.04, cream);
+      f.block(u, u + w, z(lo) - 0.1, z(lo), back, sunk + 0.06, pale);
+      const squares = 9, step = w / squares;
+      for (let k = 0; k < squares; k++) f.rect(u + (k + 0.12) * step, u + (k + 0.88) * step, z(rows[i - 1][1] - 6), z(lo + 7), sunk - 0.02, pale);
+    });
+    // Rope moulding up the sides and round the head.
+    for (const e of [u - 0.28, u + w]) f.carved(e, e + 0.28, foot, z(454), W + 0.05, carve, 0.28);
+    for (const e of [u - 0.28, u + w]) f.block(e, e + 0.28, foot, z(454), W, W + 0.04, pale);
+    if (!kit.bare) archivolt(f, u + w / 2, z(391) - r, r, r + 0.28, W, 0.08, pale, Math.asin(Math.min(1, w / 2 / r)), 14);
+  }
+
+  // The attic.
+  f.band(z(360), z(348), W, W + 0.26, pale);
+  const lights: Point[] = [[144, 242], [292, 390], [441, 539]];
+  f.wall(z(348), rim, W, cream, lights.map(([a, b]) => ({ u: x(a), w: x(b) - x(a), lo: z(347), hi: z(250), back, sash: { cols: 2, rows: 1 } })));
+  for (const [a, b] of lights) {
+    for (const e of [a - 11, b]) f.carved(x(e), x(e + 11), z(347), z(239), W + 0.08, carve, 0.33);
+    f.block(x(a - 11), x(b + 11), z(250), z(239), W, W + 0.08, pale);
+    const m = x((a + b) / 2);
+    f.block(m - 0.26, m + 0.26, z(238), z(205), W, W + 0.3, pale);
+    f.block(m - 0.34, m + 0.34, z(205), z(168), W, W + 0.62, pale);
+  }
+  f.band(z(205), z(193), W, W + 0.1, pale);
+  teeth(f, left, right, 0.34, 0.17, z(166), z(156), W, W + 0.3, pale);
+  f.band(z(156), z(150), W, W + 0.42, pale);
+  teeth(f, left, right, 0.95, 0.3, z(150), z(143), W, W + 1.05, pale);
+  f.band(z(143), Math.max(z(137), rim), W, W + 1.25, pale);
+  f.parapet(W, kit.top, rim, 0.4, cream, pale);
+  f.fireEscape(x(489), x(606) - x(489), [1262, 1109, 964, 818, 672, 527, 356].map(z), W + 0.36, rust);
+  blind(kit, [f], worn);
+}
+
 export const offices: Record<string, Design> = {
   "b-1088-sansome-st": { floors: 4, build: bemis },
+  "b-207-powell-st": { floors: 8, build: mooser },
 };
