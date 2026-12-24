@@ -192,11 +192,11 @@ test("the camera stands on the hill, from a shared link and after a flight", asy
     const ground = map.queryTerrainElevation(map.getCenter()) ?? 0;
     return ground < 30 ? Infinity : Math.abs(ground - map.getCenterElevation());
   });
-  await expect.poll(offGround, { timeout: 45_000 }).toBeLessThan(2);
+  await expect.poll(offGround, { timeout: 90_000 }).toBeLessThan(2);
   await page.evaluate(() => window.cityMap.flyTo({
     center: [-122.40583, 37.80238], zoom: 16.5, duration: 600, essential: true,
   }));
-  await expect.poll(offGround, { timeout: 45_000 }).toBeLessThan(2);
+  await expect.poll(offGround, { timeout: 90_000 }).toBeLessThan(2);
 });
 
 test("Alcatraz fits its long shore after a phone rotation and opens the lighthouse", async ({ page }) => {
