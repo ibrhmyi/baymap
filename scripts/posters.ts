@@ -46,6 +46,7 @@ const covers: Record<string, Poster["crop"]> = {
   transamerica: [0.5, 0.43, 0.72],
   "transit-center": [0.5, 0.42, 0.76],
 };
+const cover: Poster["crop"] = [0.5, 0.43, 0.72];
 const posters: Poster[] = [
   // Each viewport is also the background size in spatial.css.
   { name: "skyline", file: "src/styles/skyline.webp", path: "/", viewport: { width: 1440, height: 900 }, width: 1080 },
@@ -58,7 +59,7 @@ const posters: Poster[] = [
       path: `/?landmark=${name}`,
       viewport: { width: 720, height: 480 },
       width: 720,
-      crop: covers[name],
+      crop: covers[name] ?? cover,
     };
   }),
 ];
