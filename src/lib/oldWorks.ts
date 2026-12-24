@@ -1,6 +1,6 @@
 import type { Design } from "./oldDesigns";
 import type { Front, Hole, Kit } from "./oldFronts";
-import { archivolt, brick, iron, letters, metal, stone, tarred } from "./oldPaint";
+import { archivolt, brick, iron, letters, levels, metal, stone, tarred } from "./oldPaint";
 
 /** More fronts drawn after the elevations and photographs in planning files. */
 
@@ -327,6 +327,77 @@ function hardware(kit: Kit) {
 }
 
 /**
+ * 135 Townsend, SAP's: a warehouse of 1911 in the South End district. After
+ * the measured elevations in its office allocation file (2014.1315OFA, sheet
+ * A3.11): five storeys of concrete under scored stucco, five bays of paired
+ * steel sash, a plain box cornice, two iron escapes with ladders to the roof,
+ * and the black steel shopfronts the file proposed. The rear is drawn with
+ * its one escape. The pale paint is the drawing's; the party walls are plain.
+ */
+function storage(kit: Kit) {
+  const pale = stone(0xd6d4ce), grey = stone(0xaaaaa7), trim = stone(0xc4c2bc), black = metal(0x2b2e30), frame = metal(0x3a4144), pipe = metal(0xb5b3ad);
+  const W = 0.5, rim = kit.deck + 0.1, k = rim / 72.5, h = levels(kit, [0, 16, 28.67, 41.33, 54, kit.top / k].map((z) => z * k)), z = (feet: number) => h(feet * k);
+  for (const f of kit.fronts) {
+    if (!f.faces(315) && !f.faces(135)) {
+      f.wall(-1.3, rim, 0.35, trim);
+      f.parapet(0.35, kit.top, rim, 0.3, trim, tarred);
+      continue;
+    }
+    const front = f.faces(315), s = f.span / 555, [left, right] = f.ends(W);
+    const windows = [35, 139, 245, 350, 455].flatMap((x) => [x, x + 36]);
+    const last = kit.bare ? kit.top + 0.02 : 66.6 * k;
+    for (const [i, floor] of [16, 28.67, 41.33, 54].entries()) {
+      const lo = z(floor + 2.7), hi = z(floor + 10);
+      f.wall(z(floor), i < 3 ? z([28.67, 41.33, 54][i]) : last, W, pale, windows.map((x) => ({ u: x * s, w: 29 * s, lo, hi, back: 0.22, sash: { cols: 4, rows: 5 } })));
+      for (let j = 0; j < 5; j++) f.block(windows[2 * j] * s - 0.1, (windows[2 * j + 1] + 29) * s + 0.1, lo - 0.14, lo, W, W + 0.12, trim);
+      // The stucco is scored in broad courses.
+      if (!kit.bare) for (const at of [floor + 0.6, floor + 11.4]) f.rect(left, right, z(at) - 0.025, z(at) + 0.025, W + 0.015, trim);
+    }
+    f.wall(last, rim, W, pale);
+    const escape = (x: number) => {
+      const u = x * s, w = 84 * s;
+      f.fireEscape(u, w, [16.6, 28.9, 41.6, 54.2].map(z), W, iron);
+      const ladder = u + w * (x < 200 ? 0.78 : 0.14);
+      for (const e of [ladder, ladder + 0.44]) f.block(e, e + 0.05, z(54.2), rim + 1.2, W + 1, W + 1.05, iron);
+      for (let t = z(54.2) + 0.3; t < rim + 1.1; t += 0.32) f.block(ladder, ladder + 0.48, t, t + 0.035, W + 1.01, W + 1.04, iron);
+      for (const e of [ladder, ladder + 0.44]) f.block(e, e + 0.05, rim + 1.15, rim + 1.2, W - 0.5, W + 1.05, iron);
+    };
+    if (front) {
+      const doors: [number, number, boolean][] = [[22, 82, true], [121, 96, false], [231, 94, false], [339, 95, false], [452, 82, true]];
+      f.wall(-1.3, z(14.3), W, grey, doors.map(([x, w]) => ({ u: x * s, w: w * s, lo: 0, hi: z(13.2), back: 0.16 })));
+      f.wall(z(14.3), z(16), W, grey);
+      for (const [x, w, entry] of doors) {
+        const a = x * s, b = a + w * s, split = z(9.6);
+        f.glaze({ u: a, w: b - a, lo: z(10.4), hi: z(13.2), back: 0.16, sash: { cols: 4, rows: 1, shop: true } });
+        f.block(a, b, split, z(10.4), 0.16, 0.3, black);
+        f.glaze({ u: a, w: b - a, lo: entry ? 0.1 : 0.55, hi: split, back: 0.16, sash: { cols: entry ? 4 : 3, rows: 1, shop: true } });
+        if (!entry) f.block(a, b, 0, 0.55, 0.16, 0.28, black);
+        for (const e of entry ? [0, 0.36, 0.66, 1] : [0, 0.34, 0.66, 1]) f.block(a + e * (b - a - 0.08), a + e * (b - a - 0.08) + 0.08, 0, z(13.2), 0.16, 0.3, black);
+      }
+      f.band(z(14.3), z(14.9), W, W + 0.14, trim);
+      f.band(z(17.6), z(18.1), W, W + 0.16, trim);
+      f.band(z(18.1), z(18.6), W, W + 0.3, pale);
+      // The box cornice.
+      const base = kit.bare ? kit.top + 0.02 : 67.2 * k, tall = rim - base;
+      f.band(base, base + tall * 0.18, W, W + 0.28, trim);
+      f.band(base + tall * 0.18, base + tall * 0.34, W, W + 0.52, pale);
+      f.band(base + tall * 0.34, base + tall * 0.94, W, W + 0.82, pale);
+      f.band(base + tall * 0.94, rim, W, W + 0.95, trim);
+      f.parapet(W + 0.3, kit.top, rim, 0.7, pale, trim);
+      escape(25);
+      escape(447);
+      f.block(5 * s, 5 * s + 0.13, 0.4, last, W, W + 0.15, pipe);
+    } else {
+      const doors: [number, number][] = [[22, 82], [129, 82], [237, 82], [345, 82], [452, 82]];
+      f.wall(-1.3, z(16), W, pale, doors.map(([x, w], i) => ({ u: x * s, w: w * s, lo: i === 4 ? z(3) : 0.2, hi: z(13.4), back: 0.18, sash: { cols: i === 4 ? 6 : 3, rows: i === 4 ? 4 : 3, shop: i < 4 } })));
+      for (const [x, w] of doors.slice(1, 4)) f.block(x * s, (x + w) * s, z(9.3), z(10.2), 0.18, W - 0.05, frame);
+      f.parapet(W, kit.top, rim, 0.4, pale, tarred);
+      escape(445);
+    }
+  }
+}
+
+/**
  * 525 20th, Gusto's: the machine shop of the Union Iron Works at Pier 70, two
  * brick sheds of 1885 and 1886 that a concrete hall joined in 1914. After the
  * photographs, plan and part elevation in the Port's file (2013.1168E). On
@@ -523,5 +594,6 @@ function shipyard(kit: Kit) {
 
 export const works: Record<string, Design> = {
   "b-601-townsend-st": { floors: 3, build: hardware },
+  "b-135-townsend-st": { floors: 5, build: storage },
   "b-525-20th-st": { floors: 3, build: shipyard },
 };

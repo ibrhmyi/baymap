@@ -197,6 +197,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-500-3rd-st": ["loft", 0xb0a690], // 1927: reinforced concrete, the colour a guess
   "b-295-bay-st": ["loft", 0x9a5743],
   "b-601-townsend-st": ["loft", 0xa3583f], // Baker & Hamilton, 1905: orange-red brick
+  "b-135-townsend-st": ["loft", 0xd3d1cb], // 1911: scored stucco, repainted pale
   "b-525-20th-st": ["loft", 0x8f4e3b], // Union Iron Works machine shop, 1885: brick
   [TOWNSEND]: ["loft", 0xbb5d41],
   [BATTERY_WORKS]: ["loft", 0xd2cab9],
@@ -229,6 +230,7 @@ export const DRESSED = new Set([
   "b-444-de-haro-st",
   "b-340-bryant-st",
   "b-601-townsend-st",
+  "b-135-townsend-st",
   "b-525-20th-st",
 ]);
 
