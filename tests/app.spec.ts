@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { gzipSync } from "node:zlib";
 import type { Map as CityMap } from "maplibre-gl";
 import { orgs, tenancies } from "../public/data/sf/orgs.json";
+import { LANDMARK_PINS } from "../src/lib/landmarkPins";
 
 declare global {
   interface Window {
@@ -162,18 +163,21 @@ test("landmark search, sharing and navigation keep a single history entry", asyn
 
 test("the landmark gallery jumps between scenes without leaving the viewer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?landmark=exploratorium");
+  // Opened on the last landmark, so the right arrow has to wrap round.
+  const last = LANDMARK_PINS.at(-1)!;
+  const shared = new RegExp(`landmark=${last.id.replace("lm-", "")}$`);
+  await page.goto(`/?landmark=${last.id.replace("lm-", "")}`);
   const browse = page.getByRole("button", { name: "Browse landmarks" });
   const gallery = page.getByRole("dialog");
   await browse.click();
-  await expect(gallery.getByRole("button", { name: /Exploratorium/ })).toBeFocused();
+  await expect(gallery.getByRole("button", { name: last.name })).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(gallery.getByRole("button", { name: /Golden Gate Bridge/ })).toBeFocused();
-  await expect(page).toHaveURL(/landmark=exploratorium$/);
+  await expect(page).toHaveURL(shared);
   await page.keyboard.press("Escape");
   await expect(gallery).toBeHidden();
   await expect(browse).toBeFocused();
-  await expect(page).toHaveURL(/landmark=exploratorium$/);
+  await expect(page).toHaveURL(shared);
   await browse.click();
   await gallery.getByRole("button", { name: /Painted Ladies/ }).click();
   await expect(page).toHaveURL(/landmark=painted-ladies$/);
@@ -596,7 +600,7 @@ test("the directory works without WebGL", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Anthropic" })).toBeVisible();
   await page.getByRole("tab", { name: "Landmarks" }).click();
   const previews = directory(page).locator(".landmark-preview img");
-  await expect(previews).toHaveCount(20);
+  await expect(previews).toHaveCount(LANDMARK_PINS.length);
   await previews.first().click();
   await expect(page.locator(".scene-still")).toHaveJSProperty("naturalWidth", 720);
   await expect(page.getByRole("button", { name: "Rotate landmark view" })).toBeDisabled();
