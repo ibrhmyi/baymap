@@ -528,6 +528,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "brightmark",
+  "buildingId": "b-1725-montgomery-st",
+  "address": "1725 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "brilliant",
   "buildingId": "b-19-butte-pl",
   "address": "19 Butte Pl",
@@ -1290,6 +1296,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "gryphon-investors",
+  "buildingId": "b-1-maritime-plz",
+  "address": "1 Maritime Plz",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "gusto",
   "buildingId": "b-525-20th-st",
   "address": "525 20th St",
@@ -1419,6 +1431,12 @@
   "orgId": "icon-ventures",
   "buildingId": "b-117-south-park",
   "address": "117 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ign",
+  "buildingId": "b-625-2nd-st",
+  "address": "625 2nd St",
   "reason": "no floor in any source"
  },
  {
@@ -2178,6 +2196,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "pattern-energy",
+  "buildingId": "b-1088-sansome-st",
+  "address": "1088 Sansome St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "pebblebed",
   "buildingId": "b-1417-15th-st",
   "address": "1417 15th St",
@@ -2784,6 +2808,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "snowline",
+  "buildingId": "b-2325-3rd-st",
+  "address": "2325 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "sofar-ocean",
   "buildingId": "b-pier-26-annex",
   "address": "Pier 26 Annex",
@@ -2859,6 +2889,12 @@
   "orgId": "spot-ai",
   "buildingId": "b-17-bluxome-st",
   "address": "17 Bluxome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sprig",
+  "buildingId": "b-71-stevenson-st",
+  "address": "71 Stevenson St",
   "reason": "no floor in any source"
  },
  {
