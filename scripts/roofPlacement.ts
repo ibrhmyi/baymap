@@ -17,6 +17,11 @@ const DECKS: Record<string, typeof missionDeck | undefined> = {
   "b-555-california-st": carnelianDeck,
 };
 
+// Metres east and south that signs move to clear a gable or tower on the roof.
+const SHIFTS: Record<string, [number, number] | undefined> = {
+  "b-pier-1": [9.6, -7.2],
+};
+
 export function rooftopLayout(sites: Site[]) {
   const roofs = sites
     .filter(
@@ -75,10 +80,11 @@ export function rooftopLayout(sites: Site[]) {
           : site.footprint.coordinates[0],
     );
     const cm = (n: number) => Math.round((n * 100) / unit);
+    const [east, south] = SHIFTS[site.id] ?? [0, 0];
     const marks = quads.map(([a, b, , d], i): Mark => [
       slots.get(tenants[i].id)!,
-      cm(a[0]),
-      cm(a[1]),
+      cm(a[0]) + east * 100,
+      cm(a[1]) + south * 100,
       cm(a[2]),
       cm(b[0] - a[0]),
       cm(b[1] - a[1]),
