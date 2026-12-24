@@ -7,7 +7,8 @@ import { brannanFacade, brannanRoof } from "./brannanDetail";
 import earcut, { flatten } from "earcut";
 import type { Point, Site } from "./catalog";
 import { facadeGrid } from "./colors";
-import { curves, joins } from "./curves";
+import { carveParts } from "./carve";
+import { curves, joins, remains } from "./curves";
 import { clear } from "./roofs";
 import { polygonCentroid } from "./terrain";
 import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
@@ -119,12 +120,12 @@ export function addOfficeDetail(
 ) {
   if (SCULPTED_MONUMENT_BUILDING_IDS.has(site.id)) return;
   const { height, floors, storey } = facadeGrid(site);
-  const parts =
+  const parts = carveParts(site.id,
     site.massing ??
     (site.footprint.type === "Polygon"
       ? [site.footprint.coordinates]
       : site.footprint.coordinates
-    ).map((polygon) => ({ polygon, base: 0, top: height }));
+    ).map((polygon) => ({ polygon, base: 0, top: height })));
   const foundry = foundrySquare.get(site.id);
   const townsend = site.id === TOWNSEND;
   const brannan = site.id === BATTERY_WORKS || site.id === PLOW_WORKS;
@@ -446,7 +447,7 @@ export function addOfficeDetail(
   const pavement = site.id === SECOND ? ground?.(-122.39724, 37.78614) : undefined;
   const tallest = parts.reduce((a, b) => (a.top >= b.top ? a : b));
   for (const part of parts) {
-    const altitude = ground?.(...polygonCentroid(part.polygon)) ?? 0;
+    const altitude = ground?.(...polygonCentroid(part.whole ?? part.polygon)) ?? 0;
     const base = altitude + part.base;
     grade = altitude;
     const roof = altitude + Math.max(part.top, part.base + 3);
@@ -455,7 +456,8 @@ export function addOfficeDetail(
     let widest = 0,
       angle = 0;
     let entrance: ReturnType<typeof axis> | undefined;
-    const runs = own && joins(own.kind) ? curves(outer) : undefined;
+    const runs = part.whole ? remains(part.whole[0].map(local), outer)
+      : own && joins(own.kind) ? curves(outer) : undefined;
     for (let i = 1; i < outer.length; i++) {
       const [x, y] = outer[i - 1];
       const dx = outer[i][0] - x,
@@ -463,6 +465,7 @@ export function addOfficeDetail(
       const span = Math.hypot(dx, dy);
       const run = runs?.[i - 1];
       if (span < 0.4 && !(run && run.total > 2.4 && span)) continue;
+      if (part.whole && !run) continue;
       const heading = Math.atan2(dy, dx);
       if (span > widest) {
         widest = span;
@@ -613,7 +616,7 @@ export function addOfficeDetail(
       }
       if (own) {
         const wall = (paint: typeof colors, lo: number, hi: number) =>
-          realFacade(own, paint!, box, span, lo, hi, altitude, storey, floors, part === tallest && hi === roof, run);
+          realFacade(own, paint!, box, span, lo, hi, altitude, storey, floors, part === tallest && hi === roof, run, part.open);
         const split = altitude + (own.base?.[1] ?? 0) * storey;
         if (plinth && split > base && split < roof) {
           wall(plinth, base, split);
@@ -710,7 +713,7 @@ export function addOfficeDetail(
       for (const side of [-1, 1])
         entrance(at + side * (width / 2 - 0.3), 1.35, 0.07, 2.9, base + 3.56, base + 3.63, zinc);
     }
-    if (site.id === SECOND && part !== tallest) continue;
+    if (part.open || (site.id === SECOND && part !== tallest)) continue;
     // Align paver joints with the building rather than the map axes.
     const cos = Math.cos(angle),
       sin = Math.sin(angle);

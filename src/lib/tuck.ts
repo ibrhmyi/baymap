@@ -1,5 +1,6 @@
 import type { Feature } from "geojson";
 import type { GeoJSONSource, Map as CityMap } from "maplibre-gl";
+import { carveBody } from "./carve";
 
 /** A fifth of a metre, in degrees of latitude. */
 const IN = 1.8e-6;
@@ -54,5 +55,5 @@ export async function tuckBodies(map: CityMap) {
   const source = map.getSource<GeoJSONSource>("buildings");
   const data = await source?.getData();
   if (data?.type !== "FeatureCollection" || map.getSource("buildings") !== source) return;
-  source!.setData({ ...data, features: data.features.map(back) });
+  source!.setData({ ...data, features: data.features.flatMap(carveBody).map(back) });
 }

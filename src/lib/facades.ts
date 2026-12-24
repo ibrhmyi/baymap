@@ -465,6 +465,8 @@ export function facades(
     const split = facadeBands(site);
     if (split.length < 2) {
       pushWalls(-Infinity, Infinity);
+      // Park Tower's walls take twice the room once carved: see carve.ts.
+      if (site.id === "b-250-howard-st") pushWalls(0, 0.06);
       bands.push({
         start,
         end: wallVerts.length / 7,

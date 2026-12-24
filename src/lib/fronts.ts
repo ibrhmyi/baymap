@@ -1,4 +1,5 @@
 import type { Site } from "./catalog";
+import { carveWalls, notches } from "./carve";
 import { character, curtains, isDrawn, rhythms, type Kind } from "./character";
 import { joinCurves, joins, type Walls } from "./curves";
 import { sunVertex, sunFragment, type SunMesh, type Sunlight } from "./sun";
@@ -454,6 +455,7 @@ export function fronts(
     const bytes = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255];
     const row = [...bytes(wall), kinds.indexOf(kind), ...bytes(glass), Math.round(depth * 255), ...bytes(base[0]), base[1]];
     if (joins(kind) && !isDrawn(site.id)) joinCurves(mesh, start, end);
+    if (notches[site.id]) carveWalls(mesh, start, end, notches[site.id]);
     for (let i = start; i < end; i++) {
       rhythm.set([per, pier, sill, head], 4 * i);
       paint.set(row, 12 * i);

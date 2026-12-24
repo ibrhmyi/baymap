@@ -33,6 +33,8 @@ export function realFacade(
   crown: boolean,
   /** The curved wall this edge is part of, if it is. */
   run?: Stretch,
+  /** Whether the wall goes on above this piece of it. */
+  open = false,
 ) {
   const { per, pier, sill, head, depth } = rhythms[kind];
   const from = run?.from ?? 0, total = run?.total ?? span;
@@ -69,7 +71,7 @@ export function realFacade(
       solid(span / 2, span, 0.07, z - 0.05, Math.min(roof, z + sill * storey), panel);
       solid(span / 2, span, 0.13, z - 0.1, z - 0.02, stone);
     }
-    solid(span / 2, span, 0.3, roof - 0.12, roof + 0.95, stone);
+    if (!open) solid(span / 2, span, 0.3, roof - 0.12, roof + 0.95, stone);
     return;
   }
 

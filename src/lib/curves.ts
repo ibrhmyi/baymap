@@ -20,6 +20,21 @@ const CORNER = 7;
 const apart = new Set<Kind>(["serrated", "hoods", "bowed", "commons", "tilted", "shingle", "finned"]);
 export const joins = (kind: Kind) => !apart.has(kind);
 
+/** The same for an outline with corners cut out of it; nothing for the edges inside a cut. */
+export function remains(whole: number[][], cut: number[][]): (Stretch | undefined)[] {
+  const stretches = curves(whole);
+  return cut.slice(1).map((end, i) => {
+    for (const [k, stretch] of stretches.entries()) {
+      const [[x, y], [far, up]] = [whole[k], whole[k + 1]], length = Math.hypot(far - x, up - y);
+      const along = ([u, v]: number[]) => ((u - x) * (far - x) + (v - y) * (up - y)) / length;
+      const off = ([u, v]: number[]) => Math.abs((v - y) * (far - x) - (u - x) * (up - y)) / length;
+      const [a, b] = [along(cut[i]), along(end)];
+      if (b > a && a > -0.05 && b < length + 0.05 && off(cut[i]) < 0.05 && off(end) < 0.05)
+        return { ...stretch, from: stretch.from + Math.max(0, a) };
+    }
+  });
+}
+
 /**
  * A curved wall is surveyed as a run of short edges. Runs that turn gently
  * are put back together here, so that windows can be set out along the whole
