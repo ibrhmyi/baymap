@@ -1,0 +1,198 @@
+import type { Point } from "./catalog";
+import type { Design } from "./oldDesigns";
+import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
+import { archivolt, balcony, boss, brick, levels, metal, stone, tarred, teeth } from "./oldPaint";
+
+/** Downtown's older office towers, after written descriptions and city files. */
+
+/** Storeys as drawn, then `many` even ones up to `last`, then the rest. */
+export function stack(kit: Kit, first: number[], many: number, last: number, rest: number[]) {
+  const from = first[first.length - 1], n = kit.bare ? kit.floors - (first.length - 1) - rest.length : many;
+  return [...first, ...Array.from({ length: n }, (_, i) => from + ((i + 1) * (last - from)) / n), ...rest];
+}
+
+/** Glass storey by storey up a tall opening, with panels between. */
+function ladder(f: Front, u: number, w: number, panes: Point[], back: number, sash: Sash, panel: Paint, out: number) {
+  panes.forEach(([lo, hi], i) => {
+    f.glaze({ u, w, lo, hi, back, sash });
+    if (i) f.block(u, u + w, panes[i - 1][1], lo, back, out, panel);
+  });
+}
+
+/**
+ * 111 Sutter, the Hunter-Dulin Building: Schultze & Weaver, 1927. After its
+ * National Register form, read as search excerpts: matching sand-coloured terracotta
+ * over a granite foot, lead-coated copper panels, grey brick at the back; a
+ * ground floor of round arches a storey high, on Sutter three either side of a
+ * barrel-vaulted entrance two storeys tall with four-foot openings beside it;
+ * a cornice on animal heads over a deep floral frieze; from the third floor to
+ * the seventeenth nine paired bays on Sutter and five on Montgomery, between
+ * corner piers three times as wide with one window each, framed and with a
+ * balcony on the third and seventeenth; above that five bays and three, the
+ * corners set back nine feet; arched windows on the twentieth; a gabled and
+ * dormered mansard of brown glazed tile under a pierced copper cresting.
+ * The map's block runs square to the top, so the set-back corners lie in its
+ * face instead and the roof leans by a metre only. The arches on Montgomery,
+ * the number of dormers and the rear windows are guesses.
+ * https://npgallery.nps.gov/pdfhost/docs/NRHP/Text/97000348.pdf
+ */
+function dulin(kit: Kit) {
+  const sand = stone(0xcfc0a3), pale = stone(0xd9ccb2), foot = stone(0x8d8880), lead = metal(0x737a78), copper = metal(0x6b8f7e), tile = brick(0x84553a), grey = brick(0x9b958b), dark = metal(0x35332f), carve = 0xcbbb9d;
+  const W = 0.75, back = 0.2, eave = kit.top - 11.6;
+  const floors = stack(kit, [0, 6.7, 11.4], 18, eave, [eave + 4.2, eave + 8, kit.top]), h = levels(kit, floors), n = floors.length;
+  const crown = n - 4, shelf = crown - 3; // the first roof storey, and the eighteenth floor
+  const [south, jog] = kit.fronts.filter((f) => f.faces(81, 6)).sort((a, b) => b.span - a.span), sutter = kit.fronts.find((f) => f.faces(351, 6) && f.span > 20)!;
+  // The outline steps a foot along Montgomery Street; the front does not.
+  const east = south.part(0, south.span + jog.span), north = sutter.part(-0.3, sutter.span);
+  for (const f of [east, north]) for (const side of ["left", "right"] as const) Object.defineProperty(f, side, { value: 1 });
+  east.stop = [W, Infinity];
+  north.stop = [Infinity, W];
+
+  const wall = (f: Front, bays: number) => {
+    const street = f === north, corner = 4.5, pier = 1.55, wide = (f.span - 2 * corner - (bays - 1) * pier) / bays, pitch = wide + pier;
+    const us = Array.from({ length: bays }, (_, i) => corner + i * pitch), c = f.span / 2, [left, right] = f.ends(W);
+
+    // The ground floor and the entrance.
+    const gate = 2.6, slim = 1.22, arches: Point[] = [];
+    if (street) {
+      const inner = c - gate - 0.9 - slim - 0.9, w = (inner - 1.6) / 3;
+      for (let i = 0; i < 3; i++) arches.push([1.6 + i * w, w - 0.9], [f.span - 1.6 - (i + 1) * w + 0.9, w - 0.9]);
+    } else {
+      const w = (f.span - 2.6) / 5;
+      for (let i = 0; i < 5; i++) arches.push([1.3 + 0.45 + i * w, w - 0.9]);
+    }
+    const slits: Point[] = street ? [[c - gate - 0.9 - slim, slim], [c + gate + 0.9, slim]] : [];
+    f.wall(-1.3, h(6.7), W, sand, [
+      ...arches.map(([u, w]) => ({ u, w, lo: 0.7, hi: h(5.6), arch: Math.min(w / 2, 2.4), back })),
+      ...slits.map(([u, w]) => ({ u, w, lo: 0.7, hi: h(4.6), back, sash: { cols: 1, rows: 3 } })),
+      ...(street ? [{ u: c - gate, w: 2 * gate, lo: 0.05, hi: h(6.7), back }] : []),
+    ]);
+    for (const [u, w] of arches) {
+      const r = w / 2;
+      f.glaze({ u, w, lo: 0.7, hi: h(5.6), arch: Math.min(r, 2.4), back, sash: { cols: 4, rows: 3, shop: true } });
+      f.block(u, u + w, h(3.1), h(3.45), back, back + 0.24, dark);
+      for (const k of [1 / 3, 2 / 3]) f.block(u + w * k - 0.06, u + w * k + 0.06, 0.7, h(3.1), back, back + 0.2, dark);
+      if (!kit.bare) archivolt(f, u + r, 5.6 - r, r, r + 0.42, W, 0.14, pale);
+      boss(f, u + r, h(6.15), 0.36, W, 0.2, pale);
+    }
+    f.band(-1.3, 0.7, W, W + 0.16, foot);
+    if (street) {
+      f.wall(h(6.7), h(10.1), W, sand, [
+        { u: c - gate, w: 2 * gate, lo: h(6.7), hi: h(9.6), arch: Math.min(gate, h(9.6) - h(6.7)), back },
+        ...us.filter((u) => Math.abs(u + wide / 2 - c) > pitch * 0.9).map((u) => ({ u: u + 0.1, w: wide - 0.2, lo: h(7.6), hi: h(9.8), back, sash: { cols: 4, rows: 2, group: 2 } })),
+        ...[1.6, f.span - 3].map((u) => ({ u, w: 1.4, lo: h(7.6), hi: h(9.8), back, sash: { cols: 2, rows: 2 } })),
+      ]);
+      f.glaze({ u: c - gate, w: 2 * gate, lo: 0.05, hi: h(9.6), arch: Math.min(gate, h(9.6) - h(6.7)), back, sash: { cols: 6, rows: 5, shop: true } });
+      f.block(c - gate, c + gate, h(3.2), h(3.7), back, back + 0.3, dark);
+      if (!kit.bare) for (const [r, o] of [[gate, 0.12], [gate + 0.36, 0.24]]) archivolt(f, c, 9.6 - gate, r, r + 0.32, W, o, pale, Math.PI / 2, 14);
+      for (const s of [-1, 1]) f.block(c + s * (gate + 0.36) - 0.32, c + s * (gate + 0.36) + 0.32, 0, h(7), W, W + 0.2, pale);
+    } else f.wall(h(6.7), h(10.1), W, sand, [
+      ...us.map((u) => ({ u: u + 0.1, w: wide - 0.2, lo: h(7.6), hi: h(9.8), back, sash: { cols: 4, rows: 2, group: 2 } })),
+      ...[1.6, f.span - 3].map((u) => ({ u, w: 1.4, lo: h(7.6), hi: h(9.8), back, sash: { cols: 2, rows: 2 } })),
+    ]);
+    f.wall(h(10.1), h(11.4), W, sand);
+    const parts: Point[] = street ? [[left, c - gate - 0.8], [c + gate + 0.8, right]] : [[left, right]];
+    for (const [a, b] of parts) f.block(a, b, h(6.75), h(7.05), W, W + 0.22, pale);
+    f.carved(left, right, h(10.15), h(10.95), W + 0.06, carve, 0.85);
+    teeth(f, left - 0.2, right + 0.2, 1.4, 0.42, h(10.55), h(11), W, W + 0.6, pale);
+    f.band(h(11), h(11.3), W, W + 0.85, pale);
+
+    // The shaft: bays sunk between piers, floors three to seventeen.
+    const sink = (u: number, w: number, from: number, to: number, end = 0) => {
+      const panes = Array.from({ length: to - from }, (_, i) => [h(floors[from + i] + 0.95), h(floors[from + i] + 3.05)] as Point);
+      if (end) panes[panes.length - 1][1] = Math.min(h(floors[to]) - 0.15, h(floors[to - 1] + 3.05) + end);
+      ladder(f, u, w, panes, back, { cols: 4, rows: 2, group: 2 }, lead, back + 0.12);
+      f.block(u + w / 2 - 0.14, u + w / 2 + 0.14, panes[0][0], panes[panes.length - 1][1] - (end ? 0.5 : 0), back, back + 0.34, pale);
+      return { u, w, lo: panes[0][0], hi: panes[panes.length - 1][1], back };
+    };
+    f.wall(h(floors[2]), h(floors[shelf]), W, sand, us.map((u) => sink(u, wide, 2, shelf)), 4.2, f.span - 4.2);
+    for (let i = 2; i < shelf; i++) {
+      const z = floors[i], fancy = i === 2 || i === shelf - 1;
+      const one: Hole = { u: 1.45, w: 1.5, lo: h(z + 0.95), hi: h(z + 3.05), back: 0.35, sash: { cols: 2, rows: 2 } }, two = { ...one, u: f.span - 2.95 };
+      f.wall(h(z), h(floors[i + 1]), W, sand, [one], undefined, 4.2);
+      f.wall(h(z), h(floors[i + 1]), W, sand, [two], f.span - 4.2, undefined);
+      if (fancy) for (const { u, w, lo, hi } of [one, two]) {
+        for (const x of [u - 0.32, u + w]) f.block(x, x + 0.32, lo, hi, W, W + 0.18, pale);
+        f.block(u - 0.5, u + w + 0.5, hi, hi + 0.35, W, W + 0.4, pale);
+        balcony(f, u - 0.6, w + 1.2, lo, W, 0.8, dark);
+        f.block(u - 0.4, u + w + 0.4, lo - 0.5, lo - 0.1, W, W + 0.5, pale);
+      }
+    }
+    // Small arches between the sixteenth and seventeenth, on the piers alone.
+    const lift = h(floors[shelf - 1]);
+    for (const u of [0.4, f.span - 4, ...us.slice(1).map((u) => u - pier)]) {
+      const w = u < 1 || u > f.span - 5 ? 3.6 : pier;
+      f.block(u, u + w, lift - 0.1, lift + 0.22, W, W + 0.32, pale);
+      teeth(f, u, u + w, 0.52, 0.24, lift - 0.5, lift - 0.1, W, W + 0.24, pale);
+    }
+    const ledge = h(floors[shelf]);
+    f.band(ledge - 0.3, ledge, W, W + 0.3, pale);
+    f.band(ledge, ledge + 0.22, 0.3, W + 0.42, pale);
+
+    // Above it the bays draw together; the corners fall back.
+    const few = bays - (bays > 6 ? 4 : 2), a = us[(bays - few) / 2] - pier, b = f.span - a, foot0 = h(eave), low = 0.3;
+    const upper = us.slice((bays - few) / 2, (bays + few) / 2);
+    f.wall(ledge, foot0, W, sand, upper.map((u) => sink(u, wide, shelf, crown, 0)), a, b);
+    for (const u of upper) {
+      const top = h(floors[crown - 1] + 3.05);
+      if (!kit.bare) archivolt(f, u + wide / 2, top - 0.35, wide / 2 - 0.1, wide / 2 + 0.32, W, 0.16, pale);
+      f.rect(u + 0.08, u + wide - 0.08, h(floors[crown - 1] + 0.1), h(floors[crown - 1] + 0.8), back + 0.15, pale);
+    }
+    f.side(a, 0.3, W, ledge, foot0 + 0.5, sand, -1);
+    f.side(b, 0.3, W, ledge, foot0 + 0.5, sand, 1);
+    const [l, r] = f.ends(low);
+    for (let i = shelf; i < crown; i++) for (const [from, to] of [[l, a], [b, r]]) {
+      const m = (Math.max(0, from) + Math.min(f.span, to)) / 2;
+      f.wall(h(floors[i]), h(floors[i + 1]), low, sand, [-1.75, 0.55].map((d) => ({ u: m + d, w: 1.2, lo: h(floors[i] + 0.95), hi: h(floors[i] + 3.05), back: 0.08, sash: { cols: 2, rows: 2 } })), from, to);
+    }
+    for (const [from, to] of [[left, a], [b, right]]) f.block(from, to, ledge + 0.22, ledge + 1.15, W + 0.05, W + 0.3, pale);
+
+    // The mansard, steep brown tile, and its gables.
+    const rim = kit.deck + 0.1, end = kit.top - 0.7;
+    const slope = (from: number, to: number, v0: number, v1: number, x0 = from, x1 = to) => f.quad([[from, v0, foot0], [to, v0, foot0], [to, v1, end], [from, v1, end]].map((p, i) => [i === 2 ? x1 : i === 3 ? x0 : p[0], p[1], p[2]]), tile, kit.heading(f.n), [[from, 0], [to, 0], [x1, end - foot0], [x0, end - foot0]]);
+    const [l2, r2] = f.ends(low + 0.25), [l3, r3] = f.ends(0.12);
+    f.band(foot0 - 0.35, foot0 + 0.1, 0.1, low + 0.35, pale);
+    f.block(a - 0.1, b + 0.1, foot0 - 0.35, foot0 + 0.2, low, W + 0.4, pale);
+    slope(l2 - 0.05, a, low + 0.25, 0.12, l3 - 0.05, a);
+    slope(b, r2 + 0.05, low + 0.25, 0.12, b, r3 + 0.05);
+    slope(a, b, W + 0.2, 0.14);
+    for (const [u, s] of [[a, -1], [b, 1]] as [number, 1 | -1][])
+      f.quad([[u, 0, foot0], [u, W + 0.2, foot0], [u, 0.14, end], [u, 0, end]], tile, kit.heading([f.dir[0] * s, f.dir[1] * s]), [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    const dormer = (m: number, w: number, z: number, tall: number, out: number, paint: Paint) => {
+      const head = z + tall, tip = head + w * 0.72;
+      f.face([[m - w / 2, z], [m + w / 2, z], [m + w / 2, head], [m, tip], [m - w / 2, head]], out, paint);
+      for (const s of [-1, 1] as const) {
+        f.side(m + (s * w) / 2, 0.05, out, z, head, paint, s);
+        f.quad([[m + (s * w) / 2, 0.05, head], [m + (s * w) / 2, out + 0.1, head], [m, out + 0.1, tip + 0.1], [m, 0.05, tip + 0.1]], tile, 7, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+        f.bar(m, tip, m + s * (w / 2 + 0.12), head - 0.1, 0.22, out, out + 0.14, pale);
+      }
+      const g = w * 0.56;
+      if (kit.bare) f.rect(m - g / 2, m + g / 2, z + 0.7, z + tall, out + 0.02, dark);
+      else f.glaze({ u: m - g / 2, w: g, lo: z + 0.7, hi: z + tall + g * 0.3, arch: g * 0.3, back: out + 0.02, sash: { cols: 2, rows: 3 } });
+      f.block(m - g / 2 - 0.12, m + g / 2 + 0.12, z + 0.55, z + 0.7, out, out + 0.16, pale);
+    };
+    upper.forEach((u, i) => dormer(u + wide / 2, i % 2 ? 2.4 : 3.3, foot0 + 0.2, i % 2 ? 2.4 : 3.4, W + 0.3, sand));
+    for (const m of [(l + a) / 2 + 0.3, (b + r) / 2 - 0.3]) dormer(m, 2.1, foot0 + 0.1, 2.2, low + 0.4, sand);
+    const second = foot0 + (end - foot0) * 0.56;
+    for (let i = 0; i + 1 < upper.length; i++) dormer(upper[i] + wide + pier / 2, 1.5, second, 1.4, 0.72, metal(0x6d4a36));
+    f.band(end, end + 0.25, 0, 0.42, copper);
+    f.band(rim - 0.3, rim, 0.05, 0.42, copper);
+    const posts = Math.round(f.span / 0.95);
+    for (let i = 0; i <= posts; i++) f.block((i * (f.span - 0.24)) / posts, (i * (f.span - 0.24)) / posts + 0.24, end + 0.25, rim - 0.3, 0.12, 0.36, copper);
+    f.parapet(0.36, kit.top, rim, 0.3, copper, copper);
+  };
+  wall(north, 9);
+  wall(east, 5);
+
+  for (const f of kit.fronts) {
+    if (f === south || f === jog || f === sutter || f.span < 1) continue;
+    const bays = Math.max(1, Math.round(f.span / 4.4)), p = f.span / bays;
+    for (let i = 0; i < n - 1; i++) f.wall(i ? h(floors[i]) : -1.3, i === n - 2 ? kit.deck + 0.05 : h(floors[i + 1]), 0.25, grey,
+      i < 2 || i === n - 2 ? [] : Array.from({ length: bays }, (_, k) => ({ u: (k + 0.5) * p - 0.85, w: 1.7, lo: h(floors[i] + 0.95), hi: h(floors[i] + 2.95), back: 0.06, sash: { cols: 2, rows: 2 } })));
+    f.parapet(0.25, kit.top, kit.deck + 0.05, 0.3, grey, tarred);
+  }
+}
+
+export const towers: Record<string, Design> = {
+  "b-111-sutter-st": { floors: 23, build: dulin },
+};
