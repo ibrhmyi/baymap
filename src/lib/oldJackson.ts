@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
 import type { Hole, Kit, Paint } from "./oldFronts";
-import { archivolt, brick, levels, metal, stone, tarred, teeth } from "./oldPaint";
+import { archivolt, boss, brick, letters, levels, metal, stone, tarred, teeth } from "./oldPaint";
 import { stack } from "./oldTowers";
 
 /** Offices of the Jackson Square landmark district, after the city's case reports. */
@@ -178,7 +178,104 @@ function gold(kit: Kit) {
   }
 }
 
+/**
+ * 735 Montgomery, on the corner of Jackson Street: concrete of 1924, long since
+ * refaced in stucco over a brick-veneer foot. The city's 2019 case report has
+ * measured elevations of both streets and photographs: three storeys between
+ * flat pilasters, a glazed bay two storeys high near each end over a low
+ * arched entrance, shallow balconies between, a frieze of rosettes and a deep
+ * cornice, then a fourth storey with a skirt of roof tiles, set back behind a
+ * parapet. The map's block runs straight up, so here that storey stands only
+ * half a metre in. The tiles' colour, the entrances' new glass and the two
+ * party walls are guesses; the report also approved stucco in place of the
+ * brick, which is drawn as photographed.
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2019-017569COA.pdf
+ */
+function montgomery(kit: Kit) {
+  const grey = stone(0x9c978e), pale = stone(0xb3aea4), dark = metal(0x34332f), red = brick(0x8a4b39), tile = metal(0x8f5a43), rail = metal(0x47443e), plain = stone(0xa9a49a);
+  const s = kit.top / 18.64, floors = (kit.bare && kit.floors === 5 ? [0, 4.55, 9.02, 14.2, 16.7, 18.64] : [0, 4.55, 9.02, 14.2, 18.64]).map((z) => z * s), h = levels(kit, floors), H = (z: number) => h(z * s);
+  const W = 0.8, V = 0.62, back = 0.06, low = 0.16;
+  const streets = kit.fronts.filter((f) => f.faces(81, 12) || f.faces(351, 12));
+  kit.square(streets, W);
+  for (const f of kit.fronts) {
+    if (!streets.includes(f)) {
+      f.wall(-1.3, kit.deck + 0.1, 0.3, plain);
+      f.parapet(0.3, kit.top, kit.deck + 0.1, 0.3, plain, tarred);
+      continue;
+    }
+    // Shares of the elevations, left to right: glazed bays, then balconies.
+    const jackson = f.faces(351, 12), long = jackson ? 1041 : 705, x = (e: number) => (e / long) * f.span;
+    const tall: Point[] = jackson ? [[36, 194], [847, 1010]] : [[33, 141], [562, 672]], open: Point[] = jackson ? [[224, 402], [433, 611], [638, 815]] : [[177, 530]];
+    const cells = [...tall, ...open].sort((a, b) => a[0] - b[0]), piers = [0, ...cells.flat(), long];
+    const arch = 0.42;
+    f.wall(-1.3, H(4), V, red, [
+      ...tall.map(([a, b]) => ({ u: x(a), w: x(b) - x(a), lo: 0.02, hi: H(3.05), arch, back, sash: { cols: 3, rows: 1, shop: true } })),
+      ...open.map(([a, b]) => ({ u: x(a) + 0.02, w: x(b) - x(a) - 0.04, lo: 0.35, hi: H(jackson ? 3.7 : 3.25), back, sash: { cols: jackson ? 3 : 5, rows: 2, shop: true } })),
+    ]);
+    for (const [a, b] of tall) {
+      f.rect(x(a) - 0.02, x(b) + 0.02, H(3.07), H(4), V + 0.02, grey);
+      f.block(x(a), x(b), H(2.35), H(2.45), back, back + 0.12, dark);
+      const w = x(b) - x(a), r = (w * w / 4 + arch * arch) / (2 * arch);
+      if (!kit.bare) archivolt(f, (x(a) + x(b)) / 2, 3.05 * s - r, r, r + 0.18, V, 0.12, pale, Math.asin(w / 2 / r), 10);
+    }
+    for (const [a, b] of open) f.rect(x(a) - 0.02, x(b) + 0.02, H(jackson ? 3.72 : 3.27), H(4), V + 0.02, grey);
+    if (!jackson) letters(f, "735", x(87) - 0.55, H(3.35), 0.5, V + 0.06, dark);
+
+    f.wall(H(4), H(12.5), V, grey, [
+      ...tall.map(([a, b]) => ({ u: x(a) + 0.12, w: x(b) - x(a) - 0.24, lo: H(4.05), hi: H(11.95), back })),
+      ...open.map(([a, b]) => ({ u: x(a) + 0.02, w: x(b) - x(a) - 0.04, lo: H(5.2), hi: H(11.5), back })),
+    ]);
+    for (const [a, b] of tall) {
+      const u = x(a) + 0.12, w = x(b) - x(a) - 0.24, rows = [4.05, 5.32, 7.5, 9.18, 11.95];
+      for (let i = 0; i < 4; i++) f.glaze({ u, w, lo: H(rows[i]), hi: H(rows[i + 1]), back, sash: { cols: jackson ? 3 : 2, rows: 1 } });
+      if (kit.bare) for (const z of rows.slice(1, 4)) f.block(u, u + w, H(z) - 0.06, H(z) + 0.06, back, back + 0.1, dark);
+    }
+    for (const [a, b] of open) {
+      const u = x(a), w = x(b) - x(a), cols = jackson ? 3 : 5;
+      f.glaze({ u, w, lo: H(5.2), hi: H(6.95), back, sash: { cols, rows: 1 } });
+      f.glaze({ u, w, lo: H(9.7), hi: H(11.5), back, sash: { cols, rows: 1 } });
+      f.block(u, u + w, H(6.95), H(9.7), back, V - 0.12, grey);
+      f.block(u, u + w, H(7.4), H(7.55), V - 0.12, V - 0.02, pale);
+      for (const [lo, hi, z] of [[4.25, 4.6, 5.2], [8.62, 9.18, 9.7]]) {
+        const parts = jackson ? 1 : 3;
+        for (let i = 0; i < parts; i++) f.block(u + 0.15 + (i * w) / parts, u - 0.15 + ((i + 1) * w) / parts, H(lo), H(hi), z < 6 ? V : V - 0.12, z < 6 ? V + 0.06 : V - 0.03, pale);
+        // The balcony rail, on the wall's own face.
+        const at = h(z * s);
+        f.block(u, u + w, at - 0.08, at, V - 0.14, V + 0.08, pale);
+        f.block(u, u + w, at + 0.36, at + 0.44, V - 0.02, V + 0.06, rail);
+        const bars = Math.round(w / 0.24);
+        for (let i = 0; i <= bars; i++) f.rect(u + (i * (w - 0.05)) / bars, u + (i * (w - 0.05)) / bars + 0.05, at, at + 0.36, V + 0.03, rail);
+      }
+    }
+    // Pilasters from above the brick to the cornice.
+    const [near, far] = f.ends(W), ledge = H(12.5);
+    for (let i = 0; i < piers.length; i += 2) f.block(i ? x(piers[i]) : near, i < piers.length - 2 ? x(piers[i + 1]) : far, H(2.5), ledge, V - 0.02, W, pale);
+    f.band(ledge, H(13.05), V, W + 0.04, grey);
+    const marks = jackson ? 11 : 8;
+    for (let i = 0; i < marks; i++) boss(f, 0.5 + (i * (f.span - 1)) / (marks - 1), H(12.78), 0.14, W + 0.04, 0.05, dark);
+    f.band(H(13.05), H(13.18), V, W + 0.22, dark);
+    f.band(H(13.18), H(13.3), V, W + 0.4, dark);
+    f.band(H(13.3), H(13.42), V, W + 0.56, dark);
+    f.band(H(13.42), H(14.3), 0, V, pale);
+
+    // The storey behind the parapet, and its skirt of tiles.
+    const eave = H(16.75), rim = kit.deck, lights: Point[] = jackson ? [[173, 198], [236, 391], [441, 594], [649, 800], [901, 962]] : [[90, 146], [187, 394], [401, 489], [496, 519], [556, 579]];
+    f.wall(H(14.3), eave, low, plain, lights.map(([a, b]) => ({ u: x(a), w: x(b) - x(a), lo: H(14.42), hi: H(16.55), back: 0.04, sash: { cols: Math.max(1, Math.round((b - a) / 50)), rows: 1 } })));
+    const [a0, b0] = f.ends(V), [a1, b1] = f.ends(low);
+    f.quad([[a0, V, eave], [b0, V, eave], [b1, low, rim], [a1, low, rim]], tile, 7, [[a0, 0], [b0, 0], [b1, 2.2], [a1, 2.2]]);
+    f.flat(0, 0, 0, V, eave, dark, false, true);
+    f.rect(a0, b0, eave - 0.12, eave, V, tile);
+    // Rows of tiles catch the light one above the other.
+    for (let i = 1; i < 6; i++) {
+      const v = V + ((low - V) * i) / 6 + 0.05, z = eave + ((rim - eave) * i) / 6, [a, b] = f.ends(v);
+      f.rect(a, b, z - 0.05, z + 0.03, v, metal(0x7a4a37));
+    }
+    f.parapet(low, kit.top, rim + 0.05, 0.3, plain, tarred);
+  }
+}
+
 export const jackson: Record<string, Design> = {
   "b-755-sansome-st": { floors: 6, build: sansome },
   "b-727-sansome-st": { floors: 3, build: gold },
+  "b-735-montgomery-st": { floors: 4, build: montgomery },
 };
