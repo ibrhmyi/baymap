@@ -72,6 +72,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "ai-engineer",
+  "buildingId": "b-427-brannan-st",
+  "address": "427 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "aikido-technologies",
   "buildingId": "b-3101-20th-st",
   "address": "3101 20th St",
@@ -220,6 +226,12 @@
   "buildingId": "b-575-market-st",
   "address": "575 Market St",
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "aonic",
+  "buildingId": "b-755-sansome-st",
+  "address": "755 Sansome St",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "apogee-therapeutics",
@@ -507,6 +519,12 @@
   "orgId": "bond",
   "buildingId": "b-100-the-embarcadero",
   "address": "100 The Embarcadero",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "boompop",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
   "reason": "no floor in any source"
  },
  {
@@ -1746,6 +1764,12 @@
   "reason": "held: ServiceNow is sourced as the only tenant of this building"
  },
  {
+  "orgId": "liquidonate",
+  "buildingId": "b-149-new-montgomery-st",
+  "address": "149 New Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "lob",
   "buildingId": "b-185-berry-st",
   "address": "185 Berry St",
@@ -1870,12 +1894,6 @@
   "buildingId": "b-345-california-st",
   "address": "345 California St",
   "reason": "no floor in any source"
- },
- {
-  "orgId": "mem0",
-  "buildingId": "b-564-market-st",
-  "address": "564 Market St",
-  "reason": "held: no active city registration at this address any more"
  },
  {
   "orgId": "memories-ai",
@@ -2073,6 +2091,12 @@
   "orgId": "nudge",
   "buildingId": "b-1800-owens-st",
   "address": "1800 Owens St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "numerai",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
   "reason": "no floor in any source"
  },
  {
@@ -2712,6 +2736,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "runpod",
+  "buildingId": "b-329-bryant-st",
+  "address": "329 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "safehub",
   "buildingId": "b-2122-bryant-st",
   "address": "2122 Bryant St",
@@ -2970,6 +3000,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "source-foundry",
+  "buildingId": "b-674-harrison-st",
+  "address": "674 Harrison St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "spanio",
   "buildingId": "b-679-bryant-st",
   "address": "679 Bryant St",
@@ -3139,6 +3175,12 @@
  },
  {
   "orgId": "tcgx",
+  "buildingId": "b-1-letterman-dr",
+  "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "telescope-partners",
   "buildingId": "b-1-letterman-dr",
   "address": "1 Letterman Dr",
   "reason": "no floor in any source"
