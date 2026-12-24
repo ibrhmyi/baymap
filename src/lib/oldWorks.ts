@@ -1,6 +1,6 @@
 import type { Design } from "./oldDesigns";
 import type { Front, Hole, Kit } from "./oldFronts";
-import { archivolt, brick, iron, letters, levels, metal, stone, tarred } from "./oldPaint";
+import { archivolt, brick, column, iron, letters, levels, metal, stone, tarred, teeth } from "./oldPaint";
 
 /** More fronts drawn after the elevations and photographs in planning files. */
 
@@ -592,8 +592,133 @@ function shipyard(kit: Kit) {
   }
 }
 
+/**
+ * 433 California, the Insurance Exchange: Willis Polk, 1913. From written
+ * descriptions only (the San Francisco Call of 1912 among them): eleven
+ * storeys of cream terracotta on a steel frame, a ground floor of marble and
+ * stone, a Corinthian order three storeys tall under a cornice of its own, a
+ * plain shaft and a classical cornice, all made to match the Merchants
+ * Exchange next door. The bays, the exact colour and the plain rear walls are
+ * guesses. The map has a twelfth floor, which an opened office gets too.
+ */
+function exchange(kit: Kit) {
+  const cream = stone(0xcdc3ad), trim = stone(0xdad1bd), marble = stone(0xb5afa3), plain = brick(0xb09f86), carve = 0xd2c8b3, bronze = metal(0x3b352c);
+  const W = 0.3, rim = kit.deck + 0.1, many = kit.bare ? 7 : 6, floors = [0, 6.2, 10.2, 14.2, 18.6, ...Array.from({ length: many }, (_, i) => 18.6 + ((i + 1) * 24) / many), kit.top];
+  const h = levels(kit, floors), attic = floors[floors.length - 2];
+
+  const wall = (f: Front, bays: number, columns: boolean, door = -1) => {
+    const [left, right] = f.ends(W), edge = 0.85, pitch = (f.span - 2 * edge) / bays;
+    const mids = Array.from({ length: bays }, (_, i) => edge + (i + 0.5) * pitch), lines = Array.from({ length: bays + 1 }, (_, i) => edge + i * pitch);
+    const wide = Math.min(3, pitch - 1.7), one = Math.min(1.35, (pitch - 1.7) / 2);
+
+    f.wall(-1.3, h(6.2), W, marble, mids.map((c, i) => ({ u: c - wide / 2 - 0.15, w: wide + 0.3, lo: i === door ? 0.1 : 0.9, hi: h(4.9), back: 0.06, sash: { cols: 3, rows: 2, shop: true } })));
+    for (const c of mids) {
+      f.block(c - wide / 2 - 0.15, c + wide / 2 + 0.15, h(3.5), h(3.72), 0.06, 0.2, bronze);
+      f.block(c - 0.24, c + 0.24, h(4.8), h(5.55), W, W + 0.24, trim);
+    }
+    // Joints in the stone, between the openings.
+    for (let j = 0; j < 7; j++) for (let i = 0; i <= bays; i++) {
+      const a = i ? mids[i - 1] + wide / 2 + 0.2 : left, b = i < bays ? mids[i] - wide / 2 - 0.2 : right;
+      f.block(a, b, h(0.95 + j * 0.62), h(0.95 + j * 0.62) + 0.52, W, W + 0.08, marble);
+    }
+    f.band(-1.3, 0.8, W, W + 0.18, marble);
+    f.band(h(5.5), h(5.75), W, W + 0.2, trim);
+    f.band(h(5.75), h(6.2), W, W + 0.5, trim);
+    if (door >= 0) {
+      const c = mids[door], w = wide / 2 + 0.25;
+      for (const side of [-1, 1]) {
+        const u = c + side * (w + 0.25);
+        f.block(u - 0.27, u + 0.27, 0, 0.8, W, W + 0.7, marble);
+        column(f, u, 0.22, 0.8, h(4.5), W + 0.4, trim);
+        f.block(u - 0.3, u + 0.3, h(4.5), h(4.8), W, W + 0.72, trim);
+      }
+      f.block(c - w - 0.6, c + w + 0.6, h(4.8), h(5.3), W, W + 0.76, trim);
+      f.gable([[c - w - 0.75, h(5.3)], [c, h(6.15)], [c + w + 0.75, h(5.3)]], h(5.3), W + 0.8, 0.8, trim, trim);
+    }
+
+    // The order: three storeys of glass behind columns or pilasters.
+    f.wall(h(6.2), h(16.7), W, cream, mids.map((c) => ({ u: c - wide / 2, w: wide, lo: h(7), hi: h(16.3), back: 0.04 })));
+    for (const c of mids) {
+      const [a, b] = [c - wide / 2, c + wide / 2];
+      for (const [lo, hi] of [[7, 9.75], [10.75, 13.75], [14.75, 16.3]]) f.glaze({ u: a, w: wide, lo: h(lo), hi: h(hi), back: 0.04, sash: { cols: 3, rows: 2 } });
+      for (const lo of [9.75, 13.75]) {
+        f.block(a, b, h(lo), h(lo + 1), 0.04, 0.16, bronze);
+        f.block(a + 0.25, b - 0.25, h(lo + 0.22), h(lo + 0.78), 0.16, 0.21, trim);
+      }
+      if (!kit.bare) for (const u of [a + wide / 3, b - wide / 3]) f.block(u - 0.05, u + 0.05, h(7), h(16.3), 0.04, 0.17, bronze);
+    }
+    lines.forEach((u, i) => {
+      const end = i === 0 || i === bays, [a, b] = [i === 0 ? left : u - 0.5, i === bays ? right : u + 0.5];
+      f.block(a - (i ? 0.1 : 0), b + (i < bays ? 0.1 : 0), h(6.2), h(7), W, W + 0.86, trim);
+      if (columns && !end) {
+        column(f, u, 0.5, h(7), h(7.35), W + 0.28, trim, 0.44);
+        column(f, u, 0.43, h(7.35), h(15.3), W + 0.28, trim, 0.37, 8);
+        column(f, u, 0.38, h(15.3), h(16.45), W + 0.28, { hex: carve, skin: "carved" }, 0.68, 8);
+      } else {
+        const out = W + (columns ? 0.42 : 0.3);
+        f.block(a, b, h(7), h(15.3), W, out, cream);
+        for (const e of [0.22, 0.42, 0.62]) if (!kit.bare) f.block(a + e * (b - a), a + (e + 0.12) * (b - a), h(7.5), h(15), out, out + 0.05, trim);
+        f.block(a - (i ? 0.08 : 0), b + (i < bays ? 0.08 : 0), h(15.3), h(16.45), W, out + 0.12, trim);
+        f.carved(a, b, h(15.35), h(16.4), out + 0.15, carve, 0.9);
+      }
+      f.block(a - (i ? 0.18 : 0), b + (i < bays ? 0.18 : 0), h(16.45), h(16.7), W, W + 0.92, trim);
+    });
+    f.wall(h(16.7), h(18.6), W, cream);
+    f.band(h(16.7), h(17.2), W, W + 0.72, trim);
+    f.band(h(17.2), h(17.7), W, W + 0.64, cream);
+    teeth(f, left - 0.4, right + 0.4, 0.62, 0.3, h(17.7), h(17.95), W, W + 0.92, trim);
+    f.band(h(17.95), h(18.25), W, W + 1.15, trim);
+    f.band(h(18.25), h(18.5), W, W + 1.35, trim);
+
+    // The shaft: plain, two windows to a bay.
+    const pair = (lo: number, hi: number): Hole[] => mids.flatMap((c) => [c - one - 0.22, c + 0.22].map((u) => ({ u, w: one, lo: h(lo), hi: h(hi), back: 0.06, sash: { cols: 1, rows: 2 } })));
+    for (let i = 4; i < 4 + many; i++) {
+      const z = floors[i], next = floors[i + 1];
+      f.wall(h(z), h(next), W, cream, pair(z + 1, z + 3.05));
+      for (const c of mids) f.block(c - one - 0.4, c + one + 0.4, h(z + 0.82), h(z + 1), W, W + 0.16, trim);
+    }
+    f.band(h(attic - 0.35), h(attic - 0.05), W, W + 0.3, trim);
+    f.band(h(attic - 0.05), h(attic + 0.2), W, W + 0.5, trim);
+    f.wall(h(attic), rim, W, cream, pair(attic + 0.75, attic + 2.55));
+    lines.forEach((u, i) => {
+      const [a, b] = [i === 0 ? left : u - 0.55, i === bays ? right : u + 0.55];
+      f.block(a, b, h(attic + 0.2), h(attic + 2.8), W, W + 0.16, trim);
+      f.carved(a + 0.1, b - 0.1, h(attic + 0.6), h(attic + 2.4), W + 0.2, carve, 0.9);
+    });
+    const base = h(attic + 2.8), tall = rim - base, k = (e: number) => base + e * tall;
+    f.band(k(0), k(0.13), W, W + 0.24, trim);
+    teeth(f, left - 0.2, right + 0.2, 0.5, 0.26, k(0.13), k(0.26), W, W + 0.42, trim);
+    f.band(k(0.26), k(0.34), W, W + 0.55, trim);
+    teeth(f, left - 0.4, right + 0.4, 1.05, 0.42, k(0.34), k(0.5), W, W + 1.25, trim);
+    f.band(k(0.5), k(0.64), W, W + 1.4, trim);
+    f.band(k(0.64), k(0.78), W, W + 1.6, trim);
+    f.band(k(0.78), k(0.86), W, W + 1.7, trim);
+    f.parapet(W + 0.1, kit.top, rim, 0.6, trim, tarred);
+  };
+
+  const north = kit.fronts.find((f) => f.faces(351, 8) && f.span > 20)!, west = kit.fronts.filter((f) => f.faces(261, 8) && f.span > 5);
+  wall(north, 7, true, 3);
+  // Leidesdorff Street: two end bays stand forward of the long wall.
+  for (const f of west) {
+    const long = f.span > 20, part = f.part(0, f.span), next = kit.fronts[(kit.fronts.indexOf(f) + 1) % kit.fronts.length], first = next.span < 3;
+    part.stop = long ? [0, 0] : first ? [Infinity, W] : [W, Infinity];
+    wall(part, long ? 6 : 1, false);
+  }
+  for (const f of kit.fronts) {
+    if (f === north || west.includes(f)) continue;
+    const jog = f.span < 3 && (f.faces(173, 8) || f.faces(350, 8)) && west.some((w) => Math.hypot(w.a[0] - f.a[0], w.a[1] - f.a[1]) < 32);
+    const bays = Math.floor(f.span / 3.4), p = f.span / Math.max(1, bays);
+    for (let i = 0; i < floors.length - 1; i++) {
+      const lo = h(floors[i]), hi = i === floors.length - 2 ? rim : h(floors[i + 1]);
+      f.wall(i ? lo : -1.3, hi, W, jog ? cream : plain, bays && !jog ? Array.from({ length: bays }, (_, j) => ({ u: (j + 0.5) * p - 0.65, w: 1.3, lo: lo + 1, hi: Math.min(lo + 3, hi - 0.5), back: 0.06, sash: { cols: 1, rows: 2 } })) : []);
+    }
+    f.parapet(W, kit.top, rim, 0.6, plain, tarred);
+  }
+}
+
 export const works: Record<string, Design> = {
   "b-601-townsend-st": { floors: 3, build: hardware },
   "b-135-townsend-st": { floors: 5, build: storage },
   "b-525-20th-st": { floors: 3, build: shipyard },
+  "b-433-california-st": { floors: 11, build: exchange },
 };
