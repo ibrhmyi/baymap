@@ -219,6 +219,9 @@ function geary(kit: Kit) {
   const W = 0.95, B = 0.25, foot = 35.1, rim = kit.deck + 0.4;
   const grant = kit.fronts.find((f) => f.faces(261, 8) && f.span > 30)!, geary = kit.fronts.find((f) => f.faces(351, 8) && f.span > 20)!;
   kit.square([grant, geary], W);
+  // A small step in the outline at the back, less than a front of its own.
+  const back = kit.fronts.find((f) => f.faces(81, 8) && f.span > 20);
+  if (back) kit.solid(back, [-6.9, -4.6], [-3.9, -1.2], -1.3, rim - 0.05, later, tarred);
   for (const f of kit.fronts) {
     if (f !== grant && f !== geary) {
       f.wall(-1.3, rim, B, later);
