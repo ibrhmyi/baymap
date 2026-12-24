@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import { drape, rolling } from "./drape";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB } from "./landmarks3d";
-import { along, bar, noise, shade, stairs } from "./masonry";
+import { along, bar, grow, noise, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE, MAT_WATER } from "./materials";
 import { tree } from "./planting";
 
@@ -17,12 +17,14 @@ import { tree } from "./planting";
  * The east bridge is closed, hung from its roof on rods; Keith Haring's "Three
  * Dancing Figures" (enamelled aluminium, 3.5 m) stands at Third and Howard.
  * Ponds, paths, terrace, stage and trees are where OpenStreetMap has them.
- * Guessed: the bays of the glass, the figures' colours and poses, the planting.
+ * Moscone South stands on the outline of the listed building, so that both
+ * are one. Guessed: the low halls' fronts, the bays of the glass, the figures' colours and poses, the planting.
  */
 export const yerbaBuena: typeof LANDMARK_BUILDERS = [
   ["Yerba Buena Gardens", gardens],
   ["Moscone North", north],
   ["Moscone South", south],
+  ["Moscone South", lowHalls],
   ["Three Dancing Figures", haring],
 ];
 
@@ -235,6 +237,49 @@ function south(g: GeoBuilder) {
       g.panel(f, [...a, 5.2], [...b, 5.2], [...b, 6.3], [...a, 6.3], [0.34, 0.39, 0.42], MAT_STEEL);
     });
   }
+}
+
+/**
+ * The rest of Moscone South, over the measured outline and its 11.6 m: the
+ * lobby along Howard Street, and the hall with the rounded glass end that
+ * OpenStreetMap calls the ballroom. Their fronts are guesses that follow the
+ * tall part: white metal, clear glass at the street, fritted glass above.
+ */
+function lowHalls(g: GeoBuilder) {
+  // The ground under this model's middle is 3.5 m above that of the tall part.
+  const f = frame(g), street = -5.7, first = street + 7.9, second = first + 1.4, deck = street + 11.6, dark: RGB = [0.12, 0.13, 0.14], pale: RGB = [0.5, 0.51, 0.51], z = [street - 0.6, first - 0.2];
+  // The lobby carries the lines of the tall part on to Third Street.
+  volume(g, f, [32.9, -161.7, 96.4, -127.6], z, 4.2, 0.7);
+  g.box(f, 65, -145.1, 65, 38.4, first, first + 1.05, white, MAT_STEEL);
+  g.box(f, 64.7, -145.1, 61.8, 33.4, first + 1.2, deck - 0.2, dark, MAT_STONE);
+  for (const [a, b] of [[[33.4, -162], [96, -162]], [[96, -162], [96, -128.2]], [[96, -128.2], [33.4, -128.2]]] as [Point, Point][])
+    glazing(g, f, a, b, [second, deck - 0.4], 3.4, 0.12, true);
+  g.box(f, 65.4, -143.6, 66, 37, deck - 0.2, deck + 0.7, white, MAT_STEEL, pale, MAT_STONE);
+  // The hall: outline from the north corner of its rounded end.
+  const round: Point[] = [[93.4, -197.6], [96.6, -199.3], [99.8, -204.1], [101.8, -208.8], [103, -215.3], [102.7, -222.3], [100.4, -229.2], [95.8, -236.1], [93.4, -238.3]];
+  const hall: Point[] = [[27.8, -274.6], [92.6, -274.6], [92.6, -238.3], ...round.slice(1, -1).reverse(), [92.6, -197.6], [92.6, -163.2], [47.8, -163.2], [47.8, -174], [27.8, -174]];
+  g.prism(f, hall, street - 5, deck - 0.2, shade(white, 0.62), MAT_STONE, pale, MAT_STONE);
+  const rim = grow(hall, 0.9);
+  g.prism(f, rim, deck - 0.2, deck + 0.7, white, MAT_STEEL, pale, MAT_STONE);
+  const drum = grow(hall, 0.35);
+  drum.forEach((a, i) => {
+    const b = drum[(i + 1) % drum.length], curve = i >= 2 && i < 2 + round.length - 1;
+    if (curve) {
+      glazing(g, f, a, b, z, 3.2, 0.8);
+      glazing(g, f, a, b, [second, deck - 0.4], 3.2, 0.3, true);
+    } else if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 15) {
+      const { wall, span } = along(g, f, a, b);
+      for (let x = 1.6; x < span; x += 3.2) bar(g, wall, [x - 0.09, x + 0.09], [street - 0.6, deck - 0.3], 0.42, white, MAT_STEEL);
+      bar(g, wall, [0, span], [first, first + 0.8], 0.2, white, MAT_STEEL);
+    }
+  });
+  // Skylights and plant, set back from the edge.
+  for (let i = 0; i < 5; i++) {
+    const y = -258 + i * 17;
+    g.frustum(f, 60, y, 46, 4.6, deck + 0.7, 44, 2.6, deck + 2, white, MAT_STEEL, 0, [0.4, 0.46, 0.5]);
+    if (i < 4) for (let k = 0; k < 3; k++) g.box(f, 42 + k * 15 + 4 * noise(i, k), y + 8.4, 6, 4, deck + 0.7, deck + 2.6 + noise(k, i), [0.46, 0.47, 0.48], MAT_STEEL);
+  }
+  for (let i = 0; i < 4; i++) g.box(f, 41 + i * 15, -158, 9.5, 2, deck + 0.7, deck + 1.4, granite, MAT_STONE, [0.17, 0.25, 0.13], MAT_FOLIAGE);
 }
 
 /** Three flat figures round one point, each with an arm and a leg up. */

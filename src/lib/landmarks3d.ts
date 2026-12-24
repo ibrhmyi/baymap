@@ -2125,6 +2125,13 @@ function museumOutline(g: GeoBuilder) {
   g.box(f, 48, -24, 36, 46, 0, 96, white, MAT_BEAUX_WIN);
 }
 
+function mosconeOutline(g: GeoBuilder) {
+  const f = g.frame(-122.4023, 37.7848, 45);
+  const white: RGB = [.6, .6, .62];
+  g.box(f, -8, -139, 84, 50, 0, 24, white);
+  g.box(f, 60, -219, 66, 111, -6, 6, white);
+}
+
 function compileShader(
   gl: WebGL2RenderingContext,
   type: number,
@@ -2286,6 +2293,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
   const { builder, ranges } = buildLandmarkGeometry(MC, [
     ...LANDMARK_BUILDERS,
     ["Museum outline", museumOutline],
+    ["Moscone outline", mosconeOutline],
     ["Civic outline", civicOutline],
     ["Arena outline", arenaOutline],
     ["Ballpark outline", ballparkOutline],

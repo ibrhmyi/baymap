@@ -33,6 +33,7 @@ export const SCULPTED_MONUMENT_BUILDING_IDS = new Set([
   "b-55-music-concourse-dr", // California Academy of Sciences
   "b-151-3rd-st", // SFMOMA
   "b-200-larkin-st", // Asian Art Museum
+  "b-747-howard-st", // Moscone Center
 ]);
 
 /** The model that stands for a building, where it has one of its own. */
@@ -45,4 +46,5 @@ export const MODEL_NAMES = new Map([
   ["b-55-music-concourse-dr", "Cal Academy"],
   ["b-151-3rd-st", "SFMOMA"],
   ["b-200-larkin-st", "Asian Art Museum"],
+  ["b-747-howard-st", "Moscone South"],
 ]);
