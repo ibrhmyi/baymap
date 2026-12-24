@@ -119,7 +119,7 @@ const plainGrey = (h: string): ExpressionSpecification => [
 /** Measured blocks not to draw, by height and place: the Dewey Monument's
  *  stand-in (unionSquare.ts), Sinbad's, pulled down for the ferry gates, the
  *  straight shaft that stands for Grace Cathedral's spire, Pier 39's carousel,
- *  and landmarks of cityIcons.ts, these only from the zoom that shows their models. */
+ *  One Bush's pavilion, and landmarks of cityIcons.ts, these only from the zoom that shows their models. */
 export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468], [75, -122.41367, 37.79183], [9.6, -122.41066, 37.81071],
   ...[18.9, 60, 77.7].map((h) => [h, -122.42539, 37.78423, 15]),
   [15, -122.4602, 37.7726, 15], [8.3, -122.46032, 37.77237, 15],
@@ -129,6 +129,7 @@ export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468]
   ...[18.3, 20, 28].map((h) => [h, -122.42986, 37.78507, 15]),
   [11, -122.50047, 37.78454, 15], [11, -122.50072, 37.78476, 15], [17, -122.50101, 37.78458, 15], [17, -122.50092, 37.78442, 15], [17, -122.50071, 37.78431, 15], [21, -122.50110, 37.78430, 15], [15, -122.50072, 37.78456, 15],
   [17, -122.43474, 37.76202, 15],
+  [6.1, -122.40031, 37.7906],
   [10.4, -122.4239, 37.80641, 15], [10.6, -122.42257, 37.80673, 15], [11.5, -122.42527, 37.80662, 15],
 ];
 

@@ -349,6 +349,19 @@ export const close = `// glsl
     float lead = max(seam(5.*pos.x+11.*y,.066),seam(5.*pos.x-11.*y,.066));
     room *= 1.-step(.6,y)*(.19+.35*lead);
     lit = mix(room,albedo*.83,max(transom,sash));
+  } else if (mat == 50) {
+    // Mosaic: the tones of single tiles up close, of patches further off.
+    vec2 tile = vec2(wallU,pos.z)*39.37;
+    float far = max(fwidth(tile.x),fwidth(tile.y)), tone = 0.;
+    for (int i = 0; i < 5; i++) {
+      float size = float(1 << (2*i));
+      float seen = 1.-smoothstep(.35,1.1,far/size);
+      tone += (hash21(floor(tile/size)+float(i)*17.)-.5)*seen*(i == 0 ? .8 : .34/float(i*i));
+    }
+    float grout = max(seam(tile.x,.1),seam(tile.y,.1))*(1.-smoothstep(.15,.5,far));
+    vec3 hue = mix(vec3(.86,1.,1.1),vec3(1.12,1.02,.86),hash21(floor(tile/4.)+3.)*(1.-smoothstep(.35,1.1,far/4.))+.25);
+    lit = albedo*hue*max(.25,1.+tone)*(.42+.62*diffKey+.26*diffFill)*(1.-.35*grout);
+    lit += vec3(.16,.19,.23)*pow(fresnel,2.)*.5;
   } else if (mat == 9) {
     // Painted timber, alternating shingle courses and cedar shakes.
     float course = floor(pos.z*5.);
