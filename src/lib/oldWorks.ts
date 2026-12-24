@@ -326,6 +326,202 @@ function hardware(kit: Kit) {
   }
 }
 
+/**
+ * 525 20th, Gusto's: the machine shop of the Union Iron Works at Pier 70, two
+ * brick sheds of 1885 and 1886 that a concrete hall joined in 1914. After the
+ * photographs, plan and part elevation in the Port's file (2013.1168E). On
+ * 20th Street the west shed has two rows of small arched windows, mostly in
+ * threes, the east one a single great arch to a bay; between them stands the
+ * pale hall with its round portal, sash in threes and shields under the
+ * parapet. Pilasters and cream rain pipes mark the bays, courses of brick step
+ * out under the eaves, and each end is a broad gable with arched windows.
+ *
+ * The map gives the whole building one flat height, so the walls are drawn a
+ * third too tall and only the two ends of the pitched, corrugated roof are
+ * there, half its length: the middle stays flat and clear for the logos. The
+ * east gable and the south wall are guesses after the west and north ones.
+ */
+function shipyard(kit: Kit) {
+  const red = brick(0x8f4e3b), deep = brick(0x7a4032), white = stone(0xdedbd0), lime = stone(0xcfcbbf), cream = metal(0xcbbd97), dark = metal(0x2f3437), sheet = metal(0x9c988d), board = metal(0xa98d6b), clear = metal(0x4d5a60), shed = metal(0x6f726f);
+  const W = 0.6, IN = 0.22, rim = kit.deck + 0.1, k = 0.4, S = kit.storey, n = kit.floors, foot = 0.3055, hat = 11.6;
+  const [north, west, , east] = [356, 266, 176, 86].map((way) => kit.fronts.find((f) => f.faces(way, 12))!);
+
+  const arched = (u: number, w: number, lo: number, hi: number, rows: number, cols = 2): Hole => ({ u, w, lo, hi, arch: w / 2, back: IN, sash: { cols, rows } });
+  const threes = (f: Front, a: number, bay: number, count = 3) => {
+    const w = 1.02, gap = (bay - 1.5 - count * w) / (count + 1), us = Array.from({ length: count }, (_, i) => a + 0.75 + gap + i * (w + gap));
+    if (kit.bare) return Array.from({ length: n }, (_, i) => us.map((u) => arched(u, w, (i + 0.18) * S, (i + 0.84) * S, 4)));
+    return [us.map((u) => arched(u, w, 1.5 * k, 12 * k, 5)), us.map((u) => arched(u, w, 19 * k, 27.4 * k, 5))];
+  };
+  /** Heads and sills of a row of arched windows. */
+  const dress = (f: Front, holes: Hole[]) => {
+    for (const { u, w, lo, hi } of holes) {
+      archivolt(f, u + w / 2, hi - w / 2, w / 2, w / 2 + (w > 2 ? 0.4 : 0.22), W, 0.07, deep, Math.PI / 2, w > 2 ? 8 : 4);
+      f.block(u - 0.08, u + w + 0.08, lo - 0.14, lo, W, W + 0.1, deep);
+      if (w > 2 && !kit.bare) for (const e of [0.26, 0.74]) f.block(u + e * w - 0.05, u + e * w + 0.05, lo, hi - w * 0.12, IN, IN + 0.1, dark);
+    }
+  };
+  const eaves = (f: Front, from: number, to: number) => {
+    // Brick stepping out under the gutter, over a row of small vents.
+    for (const [lo, hi, out] of [[hat, hat + 0.2, 0.1], [hat + 0.85, hat + 1.05, 0.12], [hat + 1.25, hat + 1.5, 0.24], [hat + 1.5, hat + 1.8, 0.4], [hat + 1.8, rim - 0.2, 0.56]])
+      f.block(from, to, lo, hi, W, W + out, lo > hat + 1.6 ? red : deep);
+    f.block(from, to, rim - 0.2, rim, W, W + 0.7, shed);
+  };
+  const shaft = (f: Front, u: number, wide = 0.75) => {
+    f.block(u - wide / 2, u + wide / 2, -1.3, hat + 0.2, W, W + 0.2, red);
+    f.block(u - wide / 2 - 0.12, u + wide / 2 + 0.12, hat + 0.2, hat + 0.5, W, W + 0.32, deep);
+    f.block(u - wide / 2 - 0.22, u + wide / 2 + 0.22, hat + 0.5, hat + 0.85, W, W + 0.42, red);
+  };
+  const pipe = (f: Front, u: number) => {
+    f.block(u - 0.06, u + 0.06, 0.2, 5.2, W + 0.2, W + 0.34, cream);
+    f.block(u - 0.13, u + 0.13, 5.2, 5.6, W + 0.2, W + 0.42, cream);
+  };
+  const run = (f: Front, from: number, to: number, bays: number, kind: "threes" | "great", odd: number[] = []) => {
+    const bay = (to - from) / bays, rows: Hole[][] = kind === "threes" ? Array.from({ length: kit.bare ? n : 2 }, () => []) : [[]];
+    for (let i = 0; i < bays; i++) {
+      const a = from + i * bay;
+      if (kind === "great") rows[0].push(arched(a + bay / 2 - 1.8, 3.6, 4 * k, 23.6 * k, 7, 6));
+      else threes(f, a, bay, odd.includes(i) ? 4 : 3).forEach((row, j) => rows[j].push(...row));
+    }
+    const [left, right] = f.ends(W), a = from < 0.1 ? left : from, b = to > f.span - 0.1 ? right : to;
+    rows.forEach((row, i) => {
+      const edge = (j: number) => (j === 0 ? -1.3 : j === rows.length ? (kit.bare ? kit.top : hat) : kit.bare ? j * S : 15.5 * k);
+      f.wall(edge(i), edge(i + 1), W, red, row, a, b);
+      dress(f, row);
+    });
+    f.wall(kit.bare ? kit.top : hat, rim, W, red, [], a, b);
+    if (!kit.bare) {
+      eaves(f, a, b);
+      if (kind === "threes") f.block(a, b, 17.6 * k, 18.1 * k, W, W + 0.08, deep);
+    }
+    for (let i = 0; i <= bays; i++) {
+      const u = Math.max(a + 0.4, Math.min(b - 0.4, from + i * bay));
+      if (!kit.bare) {
+        shaft(f, u);
+        if (i && i < bays) pipe(f, u);
+        for (const e of [0.3, 0.5, 0.7]) if (i < bays) f.rect(u + e * bay - 0.14, u + e * bay + 0.14, hat + 0.32, hat + 0.6, W + 0.03, dark);
+      }
+    }
+    f.parapet(W, kit.top, rim, 0.4, red, shed);
+  };
+
+  /** The gable: brick below, boarded in the middle, four arched windows. */
+  const gable = (f: Front, high: number) => {
+    const c = f.span / 2, rise = (u: number) => rim + 0.1 + (high - rim - 0.1) * (1 - Math.abs(u - c) / c), [a, b] = f.ends(W);
+    const low = rim + 0.75, windows: [number, number, number][] = [[c - 5.6, 2.1, 2.7], [c - 2.6, 2.2, 3.75], [c + 0.4, 2.2, 3.75], [c + 3.5, 2.1, 2.7]];
+    const holes = windows.map(([u, w, tall]) => ({ u, w, lo: low, hi: low + tall, arch: w / 2, back: W - 0.2, ...(kit.bare ? { fill: clear } : { sash: { cols: 4, rows: 6 } }) }));
+    f.gable([[a, rim + 0.1], [c, high], [b, rim + 0.1]], rim, W - 0.02, 0.4, red, shed);
+    // The boarding stands just clear of the brick, cut round the glass.
+    const from = c - 8.2, to = c + 7.6, steps = 24, edges = [...new Set([from, to, c, ...windows.flatMap(([u, w]) => Array.from({ length: 9 }, (_, i) => u + w / 2 - (Math.cos((Math.PI * i) / 8) * w) / 2)), ...Array.from({ length: steps }, (_, i) => from + (i * (to - from)) / steps)])].sort((p, q) => p - q);
+    for (let i = 1; i < edges.length; i++) {
+      const [p, q] = [edges[i - 1], edges[i]], hole = windows.find(([u, w]) => (p + q) / 2 > u && (p + q) / 2 < u + w);
+      if (q - p < 0.001) continue;
+      const roof = (u: number) => rise(u) - 0.02;
+      if (!hole) { f.face([[p, rim + 0.05], [q, rim + 0.05], [q, roof(q)], [p, roof(p)]], W + 0.06, board); continue; }
+      const [u, w, tall] = hole, head = (x: number) => low + tall - w / 2 + Math.sqrt(Math.max(0, (w / 2) ** 2 - (x - u - w / 2) ** 2));
+      f.face([[p, rim + 0.05], [q, rim + 0.05], [q, low], [p, low]], W + 0.06, board);
+      f.face([[p, head(p)], [q, head(q)], [q, roof(q)], [p, roof(p)]], W + 0.06, board);
+    }
+    for (const hole of holes) {
+      f.glaze({ ...hole, back: W + 0.02 });
+      archivolt(f, hole.u + hole.w / 2, hole.hi - hole.w / 2, hole.w / 2, hole.w / 2 + 0.16, W + 0.06, 0.06, dark, Math.PI / 2, 8);
+      for (const e of [hole.u - 0.12, hole.u + hole.w]) f.block(e, e + 0.12, hole.lo, hole.hi - hole.w / 2, W + 0.06, W + 0.12, dark);
+      f.block(hole.u - 0.12, hole.u + hole.w + 0.12, hole.lo - 0.14, hole.lo, W + 0.06, W + 0.16, board);
+    }
+  };
+  const end = (f: Front, high: number) => {
+    const span = f.span, u = (x: number) => (x / 42.3) * span, [a, b] = f.ends(W);
+    const pairs = [1.6, 3.35, 6.1, 7.85, 10.6, 12.35], greats: [number, number][] = [[15.2, 3.9], [21, 3.9], [26.8, 3.9], [32.4, 2.6], [36.2, 2.6]];
+    if (kit.bare) {
+      for (let i = 0; i < n; i++) f.wall(i ? i * S : -1.3, i === n - 1 ? rim : (i + 1) * S, W, red, [...pairs, 16.6, 22.4, 28.2, 33, 36.8, 40].map((x) => arched(u(x), 1.1, (i + 0.18) * S, (i + 0.82) * S, 4)));
+    } else {
+      const low = pairs.map((x) => arched(u(x), 1.05, 0.9, 10 * k, 4)), upper = [...pairs, 39.8].map((x) => arched(u(x), 1.05, 18 * k, 27.4 * k, 5));
+      const tall = greats.map(([x, w]): Hole => ({ ...arched(u(x), w, 0.2, w > 3 ? 21.5 * k : 20.5 * k, 7, w > 3 ? 6 : 4) })), c = u(14.4), d = u(39.2);
+      f.wall(-1.3, 14 * k, W, red, low, a, c);
+      f.wall(14 * k, hat, W, red, upper.slice(0, 6), a, c);
+      f.wall(-1.3, hat, W, red, tall, c, d);
+      f.wall(-1.3, hat, W, red, upper.slice(6), d, b);
+      f.wall(hat, rim, W, red);
+      dress(f, [...low, ...upper, ...tall]);
+      eaves(f, a, b);
+      for (const x of [a + 0.4, c, d, b - 0.4]) shaft(f, x, 0.6);
+    }
+    gable(f, high);
+  };
+
+  // 20th Street, from the east shed on the left to the west one.
+  const scale = north.span / (483.2 * foot), hall: [number, number] = [196.2 * foot * scale, 279.2 * foot * scale];
+  run(north, 0, hall[0], 11, "great");
+  run(north, hall[1], north.span, 12, "threes", [3, 7]);
+  {
+    const f = north, u = (feet: number) => hall[0] + feet * foot * scale, V = W + 0.32, top = rim + 1.9;
+    const lights = [7, 13.7, 20.5, 57.3, 64, 70.8].map((x) => ({ u: u(x), w: 5.2 * foot * scale }));
+    const portal: Hole = { u: u(32), w: 19.4 * foot * scale, lo: 0.05, hi: 29.6 * k, arch: (19.4 * foot * scale) / 2, back: 0.5, sash: { cols: 8, rows: 8, shop: true } };
+    const strip = (lo: number, hi: number, a: number, b: number, holes: Hole[]) => f.wall(lo, hi, V, white, holes, a, b);
+    const [a, p, q, b] = [u(0), u(30.5), u(52.9), u(83)];
+    for (const [from, to, side] of [[a, p, lights.slice(0, 3)], [q, b, lights.slice(3)]] as const) {
+      if (kit.bare) for (let i = 0; i < n; i++) strip(i ? i * S : -1.3, i === n - 1 ? rim : (i + 1) * S, from, to, side.map((l) => ({ ...l, lo: (i + 0.16) * S, hi: (i + 0.84) * S, back: 0.5 })));
+      else {
+        strip(-1.3, 10.6 * k, from, to, side.map((l, i) => ({ ...l, lo: i === 1 ? 1.1 : 0.1, hi: 9.9 * k, back: 0.5, sash: { cols: 3, rows: 5 } })));
+        strip(10.6 * k, 18 * k, from, to, [{ u: side[0].u, w: side[2].u + side[2].w - side[0].u, lo: 11.2 * k, hi: 16.6 * k, back: V - 0.16, fill: lime }]);
+        strip(18 * k, rim, from, to, side.map((l) => ({ ...l, lo: 19 * k, hi: 30 * k, back: 0.5, sash: { cols: 4, rows: 6 } })));
+        for (const l of side) f.block(l.u - 0.05, l.u + l.w + 0.05, 19 * k - 0.16, 19 * k, V, V + 0.12, lime);
+      }
+    }
+    strip(-1.3, rim, p, q, [portal]);
+    archivolt(f, portal.u + portal.w / 2, portal.hi - portal.arch!, portal.w / 2, portal.w / 2 + 0.36, V, 0.18, lime, Math.PI / 2, 14);
+    for (const e of [portal.u - 0.36, portal.u + portal.w]) f.block(e, e + 0.36, 0, portal.hi - portal.arch!, V, V + 0.18, lime);
+    if (!kit.bare) for (const e of [0.25, 0.5, 0.75]) f.block(portal.u + e * portal.w - 0.07, portal.u + e * portal.w + 0.07, 0.05, portal.hi - (e === 0.5 ? 0.1 : 0.55), 0.5, 0.64, dark);
+    if (!kit.bare) for (const h of [7, 14, 20.5]) f.block(portal.u, portal.u + portal.w, h * k, h * k + 0.12, 0.5, 0.62, dark);
+    for (const [u0, face] of [[a, -1], [b, 1]] as const) f.side(u0, 0, V, -1.3, top, white, face);
+    // Broad piers, the entablature and the shields on it.
+    for (const [x, w] of [[1.2, 4.6], [26.6, 3.6], [53.2, 3.6], [77.2, 4.6]]) f.block(u(x), u(x + w), -1.3, 30.6 * k, V, V + 0.16, white);
+    f.wall(rim, top, V, white, [], a, b);
+    f.block(a - 0.1, b + 0.1, 30.6 * k, 31.4 * k, V, V + 0.26, lime);
+    f.block(a - 0.2, b + 0.2, rim + 0.35, rim + 0.7, V, V + 0.4, white);
+    f.block(a - 0.35, b + 0.35, rim + 0.7, rim + 1.1, V, V + 0.7, white);
+    f.block(a - 0.45, b + 0.45, rim + 1.1, rim + 1.25, V, V + 0.8, lime);
+    f.block(a, b, rim, top, V - 0.5, V - 0.02, white);
+    f.block(a - 0.05, b + 0.05, top, top + 0.14, V - 0.55, V + 0.06, lime);
+    for (const x of [4.1, 28.4, 54.9, 79.4]) {
+      const c = u(x), h = 31.6 * k, r = 0.62;
+      f.face([[c, h - 1], [c + r * 0.72, h - 0.2], [c + r, h + 0.7], [c + r * 0.7, h + 1.25], [c - r * 0.7, h + 1.25], [c - r, h + 0.7], [c - r * 0.72, h - 0.2]], V + 0.34, white);
+      f.face([[c, h - 0.6], [c + r * 0.45, h], [c + r * 0.6, h + 0.65], [c, h + 0.95], [c - r * 0.6, h + 0.65], [c - r * 0.45, h]], V + 0.42, lime);
+    }
+  }
+  const south = kit.fronts.find((f) => f.faces(176, 12))!;
+  run(south, 0, south.span, 27, "great");
+
+  // The roofs over the two sheds, ridge, raised skylight and all.
+  const high = rim + 6, c = west.span / 2, long = 37;
+  end(west, high);
+  end(east, high);
+  if (kit.bare) return;
+  for (const f of [west, east]) {
+    const glassy = metal(0x8fa0a5), wall = metal(0x5d6366), lift = 1.25, half = 2.9;
+    const slope = (u: number) => rim + 0.16 + (high - rim - 0.1) * (1 - Math.abs(u - c) / c);
+    for (const [a, b] of [[-0.55, c], [f.span + 0.55, c]]) {
+      const turn = 7, z0 = rim + 0.02;
+      f.quad([[a, 0.62, z0], [a, -long, z0], [b, -long, high + 0.14], [b, 0.62, high + 0.14]], sheet, turn, [[0, 0], [long, 0], [long, c], [0, c]]);
+      // A strip of skylights halfway up.
+      const [p, q] = [a + (b - a) * 0.4, a + (b - a) * 0.56], over = 0.1;
+      for (let i = 0; i < 4; i++) f.quad([[p, -4 - i * 8, slope(p) + over], [p, -10.5 - i * 8, slope(p) + over], [q, -10.5 - i * 8, slope(q) + over], [q, -4 - i * 8, slope(q) + over]], glassy, turn, [[0, 0], [6, 0], [6, 3], [0, 3]]);
+    }
+    kit.solid(f, [c - half, c + half], [-long + 3, -5], slope(c - half) - 0.3, high + lift, wall, sheet);
+    for (const e of [c - half - 0.25, c + half]) f.flat(e, e + 0.25, -long + 2.8, -4.8, high + lift, sheet);
+    // Inside the yard the shed ends in steel and glass.
+    const back = -long;
+    f.quad([[0, back, kit.top], [f.span, back, kit.top], [f.span, back, rim], [0, back, rim]], wall, kit.heading([-f.n[0], -f.n[1]]), [[0, 0], [40, 0], [40, 1], [0, 1]]);
+    f.face([[0, rim], [f.span, rim], [c, high + 0.14]], back, wall);
+    for (let i = 1; i < 14; i++) {
+      const u = (i * f.span) / 14, w = f.span / 14 - 0.3;
+      const tall = Math.min(slope(u), slope(u - w)) - kit.deck - 0.5;
+      if (tall > 0.5) f.quad([[u, back - 0.04, kit.deck + 0.25], [u - w, back - 0.04, kit.deck + 0.25], [u - w, back - 0.04, slope(u - w) - 0.3], [u, back - 0.04, slope(u) - 0.3]], glassy, kit.heading([-f.n[0], -f.n[1]]), [[0, 0], [2, 0], [2, 2], [0, 2]]);
+    }
+    for (const v of [-8, -18.5, -29]) kit.solid(f, [c - 0.5, c + 0.5], [v - 0.5, v + 0.5], high + lift, high + lift + 0.9, shed, shed, 0.15);
+  }
+}
+
 export const works: Record<string, Design> = {
   "b-601-townsend-st": { floors: 3, build: hardware },
+  "b-525-20th-st": { floors: 3, build: shipyard },
 };
