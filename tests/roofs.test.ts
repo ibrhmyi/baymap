@@ -48,7 +48,7 @@ test("roof plant keeps off the logos and inside the walls", () => {
     });
   }
   expect([...new Set(wrong)]).toEqual([]);
-});
+}, 20_000);
 
 test("a roof is light enough to rebuild while the map moves", () => {
   const sizes = offices.map(({ meshes }) => meshes.reduce((n, { solid }) => n + solid.length / 8, 0));

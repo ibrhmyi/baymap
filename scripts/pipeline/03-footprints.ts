@@ -49,9 +49,22 @@ function roundCoords(obj: unknown): Building["footprint"] {
   );
 }
 
+/** Twice the ring's area, in square degrees (1e-10 is about half a square metre). */
+function ringArea(ring: number[][]) {
+  const [x0, y0] = ring[0];
+  let sum = 0;
+  for (let i = 1; i < ring.length; i++)
+    sum += (ring[i - 1][0] - x0) * (ring[i][1] - y0) - (ring[i - 1][1] - y0) * (ring[i][0] - x0);
+  return Math.abs(sum);
+}
+
 function offset(g: Building["footprint"], meters: number) {
-  const polygon = buffer(g, meters, { units: "meters", steps: 2 });
-  return roundCoords(polygon?.geometry);
+  const grown = buffer(g, meters, { units: "meters", steps: 2 })?.geometry;
+  // Growing a footprint can all but close a courtyard; the speck left over is dropped.
+  const open = (ring: number[][], i: number) => i === 0 || ringArea(ring) > 1e-10;
+  if (grown?.type === "Polygon") grown.coordinates = grown.coordinates.filter(open);
+  if (grown?.type === "MultiPolygon") grown.coordinates = grown.coordinates.map((part) => part.filter(open));
+  return roundCoords(grown);
 }
 
 /**

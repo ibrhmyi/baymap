@@ -132,7 +132,9 @@ export function addOfficeDetail(
   // Everything without drawings of its own is built from what is known of it.
   const own = isDrawn(site.id) ? undefined : character(site);
   const colors = own && wallColors(own);
-  const brick = own?.kind === "loft" && colors!.stone[0] > colors!.stone[2] * 1.4;
+  /** Its lowest storeys, where they are faced with another stone. */
+  const plinth = own?.base && wallColors({ ...own, wall: own.base[0] });
+  const brick = (own?.kind === "loft" || own?.kind === "palazzo") && colors!.stone[0] > colors!.stone[2] * 1.4;
   const commons = thirdStreet.get(site.id);
   const frame: RGB = commons ? copper : zinc;
   const trim: RGB = commons ? bronze : [0.74, 0.8, 0.86];
@@ -610,7 +612,13 @@ export function addOfficeDetail(
         continue;
       }
       if (own) {
-        realFacade(own, colors!, box, span, base, roof, altitude, storey, floors, part === tallest, run);
+        const wall = (paint: typeof colors, lo: number, hi: number) =>
+          realFacade(own, paint!, box, span, lo, hi, altitude, storey, floors, part === tallest && hi === roof, run);
+        const split = altitude + (own.base?.[1] ?? 0) * storey;
+        if (plinth && split > base && split < roof) {
+          wall(plinth, base, split);
+          wall(colors, split, roof);
+        } else wall(colors, base, roof);
         if (own.kind === "tilted" || own.kind === "shingle" || own.kind === "finned")
           layeredFacade(own, colors!, box, vertex, span, base, roof, altitude, storey, floors);
         continue;

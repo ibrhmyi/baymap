@@ -12,8 +12,9 @@ export const financialDistrict: typeof LANDMARK_BUILDERS = [
   ["101 California lobby", california101],
   ["One Sansome conservatory", sansomeBank],
   ["Two Embarcadero Center podium", twoEmbarcadero],
-  ["Three Embarcadero Center", threeEmbarcadero],
+  ["Three Embarcadero Center podium", threeEmbarcadero],
   ["Called to Rise", calledToRise],
+  ["456 Montgomery banks", montgomeryBanks],
 ];
 
 const lamp: RGB = [0.72, 0.57, 0.4];
@@ -28,10 +29,10 @@ function along(g: GeoBuilder, f: LocalFrame, a: Point, b: Point) {
 
 /** The seen faces of a block before the wall: no back, or it would flicker. */
 function slab(
-  g: GeoBuilder, wall: LocalFrame, l: number, r: number, y0: number, y1: number, lo: number, hi: number, color: RGB, material = MAT_STONE, ends: boolean | "left" = true, soffit = false,
+  g: GeoBuilder, wall: LocalFrame, l: number, r: number, y0: number, y1: number, lo: number, hi: number, color: RGB, material = MAT_STONE, ends: boolean | "left" | "right" = true, soffit = false,
 ) {
   g.panel(wall, [l, y1, lo], [r, y1, lo], [r, y1, hi], [l, y1, hi], color, material);
-  for (const u of ends === "left" ? [l] : ends ? [l, r] : []) g.panel(wall, [u, y0, lo], [u, y1, lo], [u, y1, hi], [u, y0, hi], color, material);
+  for (const u of ends === "left" ? [l] : ends === "right" ? [r] : ends ? [l, r] : []) g.panel(wall, [u, y0, lo], [u, y1, lo], [u, y1, hi], [u, y0, hi], color, material);
   for (const z of soffit ? [lo, hi] : [hi]) g.panel(wall, [l, y0, z], [r, y0, z], [r, y1, z], [l, y1, z], color, material);
 }
 
@@ -420,75 +421,18 @@ function twoEmbarcadero(g: GeoBuilder) {
 }
 
 /**
- * Three Embarcadero Center, John Portman, 1976: the one tower of the four that
- * neither the offices nor the city's grey blocks hold. Its outline, its slabs
- * of 29, 31 and 29 storeys, the height of 130 m, the two three-level blocks of
- * shops, the promenade a level above the street and the bridges at either end
- * are OpenStreetMap's; ribs of precast concrete with tall narrow windows,
- * tiled terraces and planting are documented. The spacing of the ribs, the
- * levels' heights, the stairs and where the planting stands are guesses.
+ * The podium of Three Embarcadero Center, John Portman, 1976. The tower, like
+ * its sisters', is an office of the map; this is what stands at its foot. The
+ * two three-level blocks of shops, the promenade a level above the street and
+ * the bridges at either end are OpenStreetMap's; tiled terraces and planting
+ * are documented. The levels' heights, the stairs and where the planting
+ * stands are guesses.
  * https://www.openstreetmap.org/way/32612538
  * https://www.docomomo-us.org/register/embarcadero-center-and-the-lobby-of-the-hyatt-regency
  */
 function threeEmbarcadero(g: GeoBuilder) {
   // Metres from the middle of Two Embarcadero Center, along the streets.
   const f = g.frame(-122.398451, 37.794896, 9);
-  const height = 130, storey = (height - promenade) / 30;
-  const low = height - 2 * storey;
-
-  // Each length of the tower's wall, clockwise, from its foot to its top.
-  const walls: [Point, Point, number, number][] = [
-    [[60.4, 18], [60.4, 27.4], 0, low], [[60.4, 27.4], [130.5, 27.4], 0, low], [[130.5, 27.4], [130.5, 23.8], 0, low],
-    [[130.5, 23.8], [138.7, 23.8], 0, low], [[138.7, 23.8], [138.7, 18], 0, low], [[138.7, 18], [138.7, 6.5], 0, height],
-    [[138.7, 6.5], [132.2, 6.5], 0, height], [[132.2, 6.5], [132.2, -0.9], 0, low], [[132.2, -0.9], [127.6, -0.9], 0, low],
-    [[127.6, -0.9], [127.6, -7.5], 0, low], [[127.6, -7.5], [59.8, -7.5], 0, low], [[59.8, -7.5], [59.8, 6.5], 0, low],
-    [[59.8, 6.5], [62.8, 6.5], 0, low], [[62.8, 6.5], [62.8, 18], 0, height], [[62.8, 18], [60.4, 18], 0, low],
-    [[62.8, 18], [138.7, 18], low + 1.3, height], [[132.2, 6.5], [62.8, 6.5], low + 1.3, height],
-  ];
-  walls.forEach(([a, b, foot, top], w) => {
-    const { wall, span } = along(g, f, a, b);
-    // What stands out from the wall fills each outer corner and stops short of
-    // the wall beside it at an inner one.
-    const corner = (p: Point, q: Point, s: Point) => (q[0] - p[0]) * (s[1] - q[1]) - (q[1] - p[1]) * (s[0] - q[0]);
-    const start = foot ? 0.4 : corner(walls[(w + 14) % 15][0], a, b) < 0 ? -1 : 1;
-    const outer = !foot && corner(a, b, walls[(w + 1) % 15][1]) < 0;
-    const ends = foot ? true : start < 0 && "left";
-    if (span < 4) return slab(g, wall, 0, span, 0, 0.02, foot, top + 1.2, concrete, MAT_STONE, false);
-    const bays = Math.max(2, Math.round(span / 2.35)), pitch = span / bays;
-    const upper = foot || promenade;
-    for (let z = upper; z < top - 1; z += storey) {
-      const sill = z + 0.24 * storey;
-      slab(g, wall, 0.2 * start, span, 0, 0.2, z - 0.06 * storey, sill, deep, MAT_STONE, false);
-      // Suites light up together, as they do next door.
-      for (let i = 0; i < bays; i++) {
-        const floor = Math.round(z / storey);
-        const on = noise(floor * 7 + Math.floor(i / 4), w) > 0.76 && noise(i, floor + w) > 0.4;
-        const tone = on ? shade(noise(floor, w + 3) > 0.72 ? [0.66, 0.7, 0.76] : [0.76, 0.65, 0.5], 0.55 + 0.4 * noise(i, floor)) : shade([0.52, 0.5, 0.46], 0.8 + 0.4 * noise(i, floor + w));
-        g.panel(wall, [i * pitch, 0.02, sill], [(i + 1) * pitch, 0.02, sill], [(i + 1) * pitch, 0.02, z + 0.94 * storey], [i * pitch, 0.02, z + 0.94 * storey], tone, on ? MAT_EMISSIVE : MAT_STEEL);
-      }
-    }
-    for (let i = 0; i <= bays; i++) {
-      if (i ? i === bays && !outer : start >= 0) continue;
-      const u = i * pitch, half = i % bays ? 0.46 : 0.6;
-      slab(g, wall, i ? u - half : -0.62, i < bays ? u + half : span, 0, 0.62, upper, top - 0.1, concrete, MAT_STONE, i < bays || !outer || "left");
-    }
-    slab(g, wall, 0.85 * start, outer ? span : span - 0.4, 0, 0.85, top - 0.4, top + 1.2, pale, MAT_STONE, ends, true);
-    if (foot) return;
-    // The lobby: tall glass between plain columns.
-    const halls = Math.max(1, Math.round(span / 6));
-    litGlass(g, wall, [0, span], -0.6, [0, promenade], halls * 3, 2, shade(lamp, 0.85));
-    slab(g, wall, 0.4 * start, outer ? span : span - 0.25, 0, 0.4, promenade - 0.7, promenade, concrete, MAT_STONE, ends, true);
-    for (let i = 1; i <= halls; i++) {
-      const u = (i * span) / halls;
-      slab(g, wall, u - (i < halls ? 0.55 : 0.85), i < halls ? u + 0.55 : outer ? span + 0.18 : span - 0.45, -0.6, 0.18, -1, promenade - 0.45, concrete);
-    }
-  });
-  g.flatPoly(f, [[60.4, 18], [138.7, 18], [138.7, 23.8], [130.5, 23.8], [130.5, 27.4], [60.4, 27.4]], low + 0.4, roof);
-  g.flatPoly(f, [[59.8, -7.5], [127.6, -7.5], [127.6, -0.9], [132.2, -0.9], [132.2, 6.5], [59.8, 6.5]], low + 0.4, roof);
-  g.flatPoly(f, [[62.8, 6.5], [138.7, 6.5], [138.7, 18], [62.8, 18]], height + 0.4, roof);
-  g.box(f, 101, 12.2, 40, 7, height, height + 3.6, deep, MAT_STONE, roof);
-  for (let i = 0; i < 5; i++) g.cylinder(f, 85 + i * 8, 12.2, 1.6, 1.6, height + 3.6, 1.6, 1.6, height + 4.5, 14, metal, MAT_STEEL);
-
   const { planter, rail, shops } = podium(g, f);
   shops(60.3, 88.4, -46, -26.3, 3);
   shops(111.2, 137.4, -45.5, -16.4, 40);
@@ -599,4 +543,60 @@ function calledToRise(g: GeoBuilder) {
     g.box(wall, u, 0.68, 0.2, 0.46, 3.62, 3.8, dark, MAT_STEEL);
     g.cylinder(wall, u, 0.82, 0.2, 0.2, 3.8, 0.27, 0.27, 4.4, 12, [0.86, 0.72, 0.5], MAT_EMISSIVE);
   }
+}
+
+/**
+ * 456 Montgomery Street stands over the fronts of two banks kept from 1907 and
+ * 1908. Borel & Co. by Albert Pissis, now the way in, is a Corinthian front of
+ * granite two storeys high and 27.5 feet wide. The Italian American Bank by
+ * Howard & Galloway holds the corner of Sacramento Street, with a front to each
+ * street and granite columns of the Tuscan order. Their heights, how many
+ * columns each has, how far the second runs up Sacramento Street and what
+ * stands between the columns are guesses.
+ * https://en.wikipedia.org/wiki/456_Montgomery_Plaza
+ * https://noehill.com/sf/landmarks/sf109.asp
+ * https://noehill.com/sf/landmarks/sf110.asp
+ */
+function montgomeryBanks(g: GeoBuilder) {
+  const f = g.frame(-122.40262, 37.793554);
+  const granite: RGB = [0.72, 0.7, 0.65], pale: RGB = [0.8, 0.78, 0.73], deep: RGB = [0.52, 0.5, 0.46];
+  const metal: RGB = [0.12, 0.12, 0.11];
+  /** One front along [l, r], with `n` columns between piers. `turn`: it goes on round the corner at r (1) or comes from one at l (-1). */
+  const front = (wall: LocalFrame, [l, r]: Point, n: number, high: number, rich: boolean, turn = 0) => {
+    const pier = rich ? 1 : 1.5, order = high - 3.1, foot = rich ? 0.35 : 1.1, clear = r - l - 2 * pier;
+    // The way in is through the middle of the narrow front, which is wider.
+    const line = (i: number) => l + pier + clear * (rich ? [0, 0.275, 0.725, 1][i] : i / (n + 1));
+    const layer = (out: number, lo: number, hi: number, color: RGB, a = l, b = r, over = 0) =>
+      slab(g, wall, a - (turn < 0 ? 0 : over), b + (turn > 0 && b >= r ? out : over), 0, out, lo, hi, color, MAT_STONE, turn < 0 && a === l ? "right" : true, over > 0);
+    // Each moulding overhangs the one below it, at the ends too.
+    layer(2.1, -1.5, foot, deep);
+    slab(g, wall, l, r, 0, 0.8, foot, order + 0.4, shade(granite, 0.86), MAT_STONE, false);
+    layer(1.8, foot, order + 0.2, granite, l, l + pier);
+    layer(1.8, foot, order + 0.2, granite, r - pier, r);
+    for (let i = 0; i <= n; i++) {
+      const u = line(i);
+      // A tall opening below and a lower one over it, a head to each.
+      const [a, b] = [u + (i ? 0.86 : 0.35), line(i + 1) - (i < n ? 0.86 : 0.35)];
+      for (const [lo, hi, rows] of [[foot + (rich ? 0.05 : 0.3), foot + (order - foot) * 0.62, 3], [foot + (order - foot) * 0.7, order - 0.5, 1]]) {
+        litGlass(g, wall, [a, b], 1.02, [lo, hi], 2, rows, shade(lamp, 0.8));
+        slab(g, wall, (a + b) / 2 - 0.05, (a + b) / 2 + 0.05, 1.02, 1.2, lo, hi, metal, MAT_STEEL, false);
+        slab(g, wall, a - 0.1, b + 0.1, 0.8, 1.38, hi, hi + 0.24, pale, MAT_STONE, true, true);
+      }
+      if (!i) continue;
+      const neck = order - (rich ? 1.1 : 0.5);
+      slab(g, wall, u - 0.57, u + 0.57, 0.8, 1.94, foot, foot + 0.3, pale);
+      g.cylinder(wall, u, 1.32, 0.48, 0.48, foot + 0.3, 0.4, 0.4, neck, 16, granite, MAT_STONE);
+      g.cylinder(wall, u, 1.32, 0.4, 0.4, neck, 0.6, 0.6, order - 0.22, rich ? 8 : 16, pale, MAT_STONE);
+      slab(g, wall, u - 0.6, u + 0.6, 0.8, 1.85, order - 0.22, order + 0.2, pale);
+    }
+    layer(2.02, order, order + 1.7, granite, l, r, 0.2);
+    for (let u = l + 0.35; rich && u < r - 0.2; u += 0.55) slab(g, wall, u - 0.13, u + 0.13, 2.02, 2.3, order + 1.18, order + 1.88, pale);
+    layer(2.5, order + 1.5, order + 2.1, pale, l, r, 0.4);
+    layer(1.66, order + 2.1, high, granite);
+  };
+  const [south, corner, east]: Point[] = [[-13.47, -8.8], [-18.05, 19.75], [6.9, 23.85]];
+  const street = along(g, f, south, corner), side = along(g, f, corner, east);
+  front(street.wall, [0, 8.4], 2, 11.6, true);
+  front(street.wall, [9.6, street.span], 4, 12.6, false, 1);
+  front(side.wall, [0, 17.6], 4, 12.6, false, -1);
 }

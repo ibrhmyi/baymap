@@ -17,6 +17,7 @@ import { districts } from "./02-geocode";
 import { compile } from "./04-validate";
 import { placeTenancies } from "./floors";
 import offmap from "../../data/sf/offmap.json";
+import facts from "../../data/sf/building-facts.json";
 import massing from "../../data/sf/massing.json";
 import { SCULPTED_MONUMENT_BUILDING_IDS } from "../../src/lib/sculpted";
 import { z } from "zod";
@@ -98,6 +99,7 @@ function publish(name: string, payload: unknown, budget: number) {
   writeFileSync(out + name, body);
 }
 publish("basemap.json", basemap(), 4000);
+const builtById = z.record(z.string(), Building.shape.built).parse(facts);
 const massingById = z
   .record(z.string(), Building.shape.massing)
   .parse(massing.buildings);
@@ -303,6 +305,7 @@ const city = {
         footprintInset: cutters.has(b.id)
           ? (clipAll(b.footprintInset as Shape, b.id, SEAM_KM + 0.0008) ?? b.footprintInset)
           : b.footprintInset,
+        built: builtById[b.id],
         massing: partsFor(b, footprint),
         ...buildingJobs(b.id),
         center: pointOnFeature(footprint).geometry.coordinates,

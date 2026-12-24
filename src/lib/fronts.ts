@@ -19,6 +19,7 @@ layout(location=4) in float lift;
 layout(location=5) in vec4 rhythm; // windows per bay, pier, sill, head
 layout(location=6) in vec4 stone;  // rgb, kind
 layout(location=7) in vec4 pane;   // rgb, depth in metres
+layout(location=8) in vec4 plinth; // rgb, storeys
 ${sunVertex}
 uniform mat4 projection;
 uniform vec3 eye;
@@ -27,7 +28,8 @@ out vec3 toEye;
 out vec2 wall;
 flat out vec4 frame;  // total floors, total bays, angle, how lit under the pointer
 flat out vec4 look;
-flat out vec3 body;
+flat out vec3 skin;
+flat out vec4 foot;
 flat out vec4 tint;
 flat out float quiet;
 flat out int kind;
@@ -43,7 +45,8 @@ void main() {
   for (int i = 0; i < 2; i++)
     if (float(gl_VertexID) >= glow[i].x && float(gl_VertexID) < glow[i].y) frame.w = glow[i].z;
   look = rhythm;
-  body = stone.rgb*stone.rgb;
+  skin = stone.rgb*stone.rgb;
+  foot = vec4(plinth.rgb*plinth.rgb, plinth.a*255.);
   kind = int(stone.a*255.+.5);
   tint = vec4(pane.rgb*pane.rgb, pane.a);
   quiet = 1.-step(.6,ink.a);
@@ -56,7 +59,8 @@ in vec3 toEye;
 in vec2 wall;
 flat in vec4 frame;
 flat in vec4 look;
-flat in vec3 body;
+flat in vec3 skin;
+flat in vec4 foot;
 flat in vec4 tint;
 flat in float quiet;
 flat in int kind;
@@ -87,6 +91,7 @@ float line(float x, float width, float w) {
 
 void main() {
   float floors = frame.x;
+  vec3 body = wall.y < foot.w ? foot.rgb : skin;
   vec3 view = normalize(toEye);
   vec2 along = vec2(cos(frame.z),sin(frame.z));
   vec3 normal = vec3(-along.y,along.x,0.);
@@ -184,7 +189,7 @@ void main() {
   stone *= 1.-.16*smoothstep(.45,.9,streak);
   float near = 1.-smoothstep(.02,.09,w.y);
   bool old = ${is("loft", "palazzo")};
-  if (${is("loft")} && body.r > body.b*1.9) {
+  if (old && body.r > body.b*1.9) {
     vec2 brick = metres/vec2(.42,.17);
     brick.x += .5*mod(floor(brick.y),2.);
     vec2 bw = max(fwidth(metres)/vec2(.42,.17),.001);
@@ -195,7 +200,7 @@ void main() {
   }
   if (${is("palazzo", "granite", "frame", "piers", "bowed", "serrated", "crate", "grooved")}) {
     // Joints between the blocks or panels, deeper on a rusticated base.
-    float base = ${is("palazzo")} ? 1.-step(2.,wall.y) : 0.;
+    float base = ${is("palazzo")} ? 1.-step(max(2.,foot.w),wall.y) : 0.;
     float course = line(wall.y*(base > 0. ? 5. : 1.),base > 0. ? .12 : .02,w.y*(base > 0. ? 5. : 1.));
     float joint = line(p.x,.025,w.x);
     stone *= 1.-(.18+.3*base)*course*(1.-smoothstep(.1,.5,w.y*5.))-.14*joint*near;
@@ -213,14 +218,14 @@ void main() {
   vec3 wallLight = light;
   if (old) {
     // String courses over the base and under the top floors, then the cornice.
-    float band = max(1.-smoothstep(.05,.07+w.y,abs(wall.y-min(2.,floors-1.)-.02)),
+    float belt = foot.w > 0. ? foot.w : min(2.,floors-1.);
+    float band = max(1.-smoothstep(.05,.07+w.y,abs(wall.y-belt-.02)),
                      ${is("palazzo")} ? 1.-smoothstep(.05,.07+w.y,abs(wall.y-floors+2.02)) : 0.);
     float top = floors-wall.y;
     float cornice = 1.-smoothstep(.17,.17+w.y,top);
     stone = mix(stone,min(body*1.25+.06,vec3(.9)),max(band,cornice)*.8);
     // Its shadow, and the ledges'.
     wallLight *= 1.-.52*smoothstep(.17,.2,top)*(1.-smoothstep(.2,.5,top));
-    float ledge = fract(wall.y-min(2.,floors-1.)+.98);
     if (wall.y < 2. && wall.y > 1.) wallLight *= 1.-.3*smoothstep(.72,.93,fract(wall.y));
   }
   // Dentils and corners take a sharper edge.
@@ -429,16 +434,16 @@ export function fronts(
   if (!program) return;
   const count = mesh.meta.length / 2;
   const rhythm = new Float32Array(4 * count);
-  const paint = new Uint8Array(8 * count);
+  const paint = new Uint8Array(12 * count);
   for (const { site, start, end } of ranges) {
-    const { kind, wall, glass } = character(site);
+    const { kind, wall, glass, base = [0, 0] } = character(site);
     const { per, pier, sill, head, depth } = rhythms[kind];
     const bytes = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255];
-    const row = [...bytes(wall), kinds.indexOf(kind), ...bytes(glass), Math.round(depth * 255)];
+    const row = [...bytes(wall), kinds.indexOf(kind), ...bytes(glass), Math.round(depth * 255), ...bytes(base[0]), base[1]];
     if (joins(kind) && !isDrawn(site.id)) joinCurves(mesh, start, end);
     for (let i = start; i < end; i++) {
       rhythm.set([per, pier, sill, head], 4 * i);
-      paint.set(row, 8 * i);
+      paint.set(row, 12 * i);
     }
   }
   for (const [buffer, data] of [[geometry, mesh.grid], [meta, mesh.meta]] as const) {
@@ -466,8 +471,7 @@ export function fronts(
   gl.bindBuffer(gl.ARRAY_BUFFER, paintBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, paint, gl.STATIC_DRAW);
   attribute(5, rhythmBuffer, 4, gl.FLOAT);
-  attribute(6, paintBuffer, 4, gl.UNSIGNED_BYTE, 8);
-  attribute(7, paintBuffer, 4, gl.UNSIGNED_BYTE, 8, 4);
+  for (const k of [0, 1, 2]) attribute(6 + k, paintBuffer, 4, gl.UNSIGNED_BYTE, 12, 4 * k);
   gl.bindVertexArray(null);
   const at = Object.fromEntries(
     ["projection", "eye", "glow[0]", "fade"].map((name) => [name, gl.getUniformLocation(program, name)]),

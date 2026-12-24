@@ -4,7 +4,8 @@
  * concrete and glass from it. A building is recorded only when a parcel's own
  * point falls inside its footprint; the largest such improvement wins.
  *
- *   npx tsx scripts/pipeline/facts.ts   → data/sf/building-facts.json
+ *   npx tsx scripts/pipeline/facts.ts         → data/sf/building-facts.json
+ *   npx tsx scripts/pipeline/facts.ts --new   the same, asking only about buildings not yet in it
  *
  * Each entry is [year built, construction type]. Types are the assessor's:
  * A fireproofed steel, B reinforced concrete, C brick or block, D wood,
@@ -28,8 +29,10 @@ async function main() {
   const { features } = JSON.parse(
     readFileSync("public/data/sf/buildings.geojson", "utf8"),
   ) as { features: Feature<Polygon | MultiPolygon, { id: string }>[] };
-  const facts: Record<string, [number, string]> = {};
-  const queue = [...features];
+  const facts: Record<string, [number, string]> = process.argv.includes("--new")
+    ? JSON.parse(readFileSync("data/sf/building-facts.json", "utf8"))
+    : {};
+  const queue = features.filter((f) => !facts[f.properties.id]);
   await Promise.all(
     Array.from({ length: 5 }, async () => {
       for (let f = queue.pop(); f; f = queue.pop()) {

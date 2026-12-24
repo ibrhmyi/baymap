@@ -158,6 +158,8 @@ export const Building = z.object({
   source: Source,
   heightSource: Source,
   landUseSource: Source.optional(),
+  /** Year built and construction type on the assessor's roll (scripts/pipeline/facts.ts). */
+  built: z.tuple([z.number().int(), z.string()]).optional(),
   /** OSM building parts (podiums, setbacks), heights scaled to the LiDAR roof. */
   massing: z
     .array(

@@ -319,6 +319,8 @@ function wikiJson(url: string): Promise<WikiResult | undefined> {
   return run.catch(() => undefined);
 }
 async function fetchWikidataLogo(name: string, domain?: string): Promise<Buffer | undefined> {
+  // LOGO_NO_WIKI leaves Wikimedia alone, for runs with many new companies or while it limits us.
+  if (process.env.LOGO_NO_WIKI) return undefined;
   if (!domain) return undefined;
   const root = domain.replace(/^www\./, "");
   const found = await wikiJson(

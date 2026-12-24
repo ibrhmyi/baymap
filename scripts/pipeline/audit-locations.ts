@@ -199,7 +199,7 @@ const title = (s: string) =>
     .replace(/\b0*(\d+)(st|nd|rd|th)\b/gi, (_, n, t) => n + t.toLowerCase());
 
 type Eas = { address: string; longitude: string; latitude: string; parcel_number?: string; eas_baseid: string };
-type Fp = { sf16_bldgid: string; hgt_median_m: string; shape: { type: string; coordinates: unknown } };
+type Fp = { sf16_bldgid: string; mblr?: string; hgt_median_m: string; shape: { type: string; coordinates: number[][][][] } };
 type LandUse = { resunits: string; total_comm: string };
 
 // Embarcadero Center has no EAS address and the city geocodes its registrations about a mile
@@ -211,6 +211,23 @@ const EMBARCADERO_CENTER: Record<string, string> = {
   "4": "150 Drumm St",
 };
 const resolved = new Map<string, Footprint | string>();
+/** Ground area of a shape's first part, in square metres. */
+function area(fp: Fp) {
+  const ring = fp.shape.coordinates[0][0];
+  const [x0, y0] = ring[0];
+  let sum = 0;
+  for (let i = 1; i < ring.length; i++)
+    sum += (ring[i - 1][0] - x0) * (ring[i][1] - y0) - (ring[i - 1][1] - y0) * (ring[i][0] - x0);
+  return (Math.abs(sum) / 2) * 88000 * 111195;
+}
+
+/** The city's shapes hold a few holes and parts with no area, which the build cannot use. */
+function withoutSlivers(shape: Fp["shape"]): Fp["shape"] {
+  const solid = (ring: number[][]) => new Set(ring.map((c) => c.map((v) => v.toFixed(6)).join())).size > 2;
+  const parts = shape.coordinates.map((part) => part.filter(solid)).filter((part) => part.length);
+  return { ...shape, coordinates: parts };
+}
+
 export async function resolve(address: string, mixedOk = false): Promise<Footprint | string> {
   const tower = address.match(/^(\d) Embarcadero (Ctr|Center)$/i);
   if (tower && EMBARCADERO_CENTER[tower[1]]) return resolve(EMBARCADERO_CENTER[tower[1]], mixedOk);
@@ -283,9 +300,9 @@ export async function resolve(address: string, mixedOk = false): Promise<Footpri
       soql("c5ge-t6pj", { $where: `intersects(the_geom, 'POINT (${lng} ${lat})')`, $limit: "1" }),
     )
   )[0];
-  if (!land) return done("no land use record");
-  const residentialUnits = Math.round(Number(land.resunits) || 0),
-    commercialArea = Math.round(Number(land.total_comm) || 0);
+  if (!land && !mixedOk) return done("no land use record");
+  const residentialUnits = Math.round(Number(land?.resunits) || 0),
+    commercialArea = Math.round(Number(land?.total_comm) || 0);
   // Mixed-use towers count as offices when most of the floor area is commercial.
   // Data cannot tell a ground-floor office from a home in a residential building, so only a
   // registration checked by hand (mixedUse) is placed there, and only as approximate.
@@ -309,6 +326,11 @@ export async function resolve(address: string, mixedOk = false): Promise<Footpri
     byParcel = !!fp;
   }
   if (!fp) return done("no building footprint");
+  // A building can be drawn in pieces; a stray one too small to be an office gives way to the main one.
+  if (area(fp) < 40 && fp.mblr) {
+    const pieces = await get<Fp[]>(soql("ynuv-fyni", { mblr: fp.mblr, $limit: "20" }));
+    fp = pieces.reduce((a, b) => (area(b) > area(a) ? b : a), fp);
+  }
   const heightM = Number(Number(fp.hgt_median_m).toFixed(2));
   if (!(heightM > 2)) return done("no building height");
   const shared = fps.find((f) => f.sourceType === "lidar" && f.sourceId === fp.sf16_bldgid);
@@ -346,12 +368,12 @@ export async function resolve(address: string, mixedOk = false): Promise<Footpri
     eas: { lng, lat, parcel, id: eas.eas_baseid },
     override: null,
     landmark: null,
-    geometry: fp.shape,
+    geometry: withoutSlivers(fp.shape),
     sourceType: "lidar",
     sourceId: fp.sf16_bldgid,
     heightM,
     floors: null,
-    landUse: { residentialUnits, commercialArea },
+    ...(land ? { landUse: { residentialUnits, commercialArea } } : {}),
     ...(byParcel ? { matchedBy: "parcel" as const } : {}),
   };
   // Two organizations in one building can resolve it at the same time.

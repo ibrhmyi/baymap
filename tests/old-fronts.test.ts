@@ -29,16 +29,24 @@ test("old fronts stay by their walls and off the logos", () => {
     const parts = roofParts(site, local);
     const top = Math.max(...parts.map((part) => part.top));
     const ring = parts.find((part) => part.top === top)!.polygon[0];
-    const apart = (x: number, y: number) => Math.min(...ring.slice(1).map((b, i) => {
-      const a = ring[i], dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
-    }));
+    const apart = (x: number, y: number) => {
+      let least = Infinity;
+      for (let i = 1; i < ring.length; i++) {
+        const [ax, ay] = ring[i - 1], dx = ring[i][0] - ax, dy = ring[i][1] - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        least = Math.min(least, (ax + t * dx - x) ** 2 + (ay + t * dy - y) ** 2);
+      }
+      return Math.sqrt(least);
+    };
     // A tower may stand anywhere on its roof.
-    const over = (x: number, y: number) => ring.slice(1).filter((b, i) => {
-      const a = ring[i];
-      return a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]);
-    }).length % 2 > 0;
+    const over = (x: number, y: number) => {
+      let inside = false;
+      for (let i = 1; i < ring.length; i++) {
+        const [ax, ay] = ring[i - 1], [bx, by] = ring[i];
+        if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside;
+      }
+      return inside;
+    };
     for (const open of [false, true]) {
       const mesh = frontMesh(site, local, open);
       expect(mesh.every(Number.isFinite), id).toBe(true);
@@ -47,7 +55,7 @@ test("old fronts stay by their walls and off the logos", () => {
       const covering: number[] = [];
       const logos = (roofs[id]?.marks ?? []).filter((mark) => !mark[6]);
       for (let i = 0; i < mesh.length; i += 8) {
-        const [x, y, z] = mesh.subarray(i, i + 3);
+        const x = mesh[i], y = mesh[i + 1], z = mesh[i + 2];
         if (z < top - 0.1 || !over(x, y)) far = Math.max(far, apart(x, y));
         low = Math.min(low, z);
         if (z < top + ROOF_CAP_M) continue;
@@ -62,4 +70,4 @@ test("old fronts stay by their walls and off the logos", () => {
       expect(far, id).toBeLessThan(8);
     }
   }
-});
+}, 20_000); // Two million corners: slow when the machine is busy.

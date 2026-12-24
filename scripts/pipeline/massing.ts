@@ -4,7 +4,8 @@
  * the map draws. A building keeps its single DataSF prism unless OSM models
  * it as several parts of different heights.
  *
- *   npx tsx scripts/pipeline/massing.ts   → data/sf/massing.json
+ *   npx tsx scripts/pipeline/massing.ts         → data/sf/massing.json
+ *   npx tsx scripts/pipeline/massing.ts id id   the same, reading only these buildings again
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import Pbf from "pbf";
@@ -56,12 +57,13 @@ async function main() {
     await fetch("https://tiles.openfreemap.org/planet")
   ).json();
   const template: string = meta.tiles[0];
-  const sites = JSON.parse(
-    readFileSync("public/data/sf/buildings.geojson", "utf8"),
-  ).features as GeoJSON.Feature<
-    GeoJSON.Polygon | GeoJSON.MultiPolygon,
-    { id: string; heightM: number }
-  >[];
+  const only = new Set(process.argv.slice(2));
+  const sites = (
+    JSON.parse(readFileSync("public/data/sf/buildings.geojson", "utf8")).features as GeoJSON.Feature<
+      GeoJSON.Polygon | GeoJSON.MultiPolygon,
+      { id: string; heightM: number }
+    >[]
+  ).filter((f) => !only.size || only.has(f.properties.id));
 
   const tiles = new Map<string, { x: number; y: number; parts: Part[] }>();
   const tileOf = (s: (typeof sites)[number]) => {
@@ -113,7 +115,9 @@ async function main() {
     }
   }
 
-  const out: Record<string, Part[]> = {};
+  const out: Record<string, Part[]> = only.size
+    ? JSON.parse(readFileSync("data/sf/massing.json", "utf8")).buildings
+    : {};
   for (const s of sites) {
     const key = tileOf(s);
     if (!key) continue;

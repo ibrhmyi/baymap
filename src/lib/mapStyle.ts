@@ -117,9 +117,9 @@ const plainGrey = (h: string): ExpressionSpecification => [
   "interpolate", ["linear"], ["get", h], 0, "#222224", 40, "#28282a", 150, "#313133",
 ];
 /** Measured blocks not to draw, by height and place: the Dewey Monument's
- *  stand-in (unionSquare.ts), Sinbad's, pulled down for the ferry gates, and the
- *  straight shaft that stands for Grace Cathedral's spire. */
-export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468], [75, -122.41367, 37.79183]];
+ *  stand-in (unionSquare.ts), Sinbad's, pulled down for the ferry gates, the
+ *  straight shaft that stands for Grace Cathedral's spire, and Pier 39's carousel. */
+export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468], [75, -122.41367, 37.79183], [9.6, -122.41066, 37.81071]];
 
 const PLAIN_LAYERS = ["context-buildings", "vacant-buildings"];
 const exclude = (ids: string[]): FilterSpecification => [

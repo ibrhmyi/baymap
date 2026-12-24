@@ -20,7 +20,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run data:hiring
         timeout-minutes: 4
-      - run: npm test
+      - run: npx tsx scripts/rooftops.ts && npm test
       - name: Publish a consistent snapshot
         run: |
           # The job lists travel with the counts: committing one without the

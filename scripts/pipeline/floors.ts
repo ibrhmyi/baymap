@@ -45,13 +45,17 @@ export function placeTenancies(
   const byId = new Map(buildings.map((b) => [b.id, b]));
   const placed: Placed[] = [];
   const unfloored: { orgId: string; buildingId: string; address: string; reason: string }[] = [];
+  const keysOf = (t: (typeof tenancies)[number]) => [t.orgId + "@" + t.buildingId, t.orgId + "@" + t.sourceBuildingId];
+  // A company held for a sourced sole tenant leaves that tenant the whole building.
+  const outside = (t: (typeof tenancies)[number]) =>
+    t.role === "former" || keysOf(t).some((k) => heldBack[k]?.endsWith("is sourced as the only tenant of this building"));
   const tenantsAt = new Map<string, number>();
   for (const t of tenancies)
-    if (t.role !== "former") tenantsAt.set(t.buildingId, (tenantsAt.get(t.buildingId) ?? 0) + 1);
+    if (!outside(t)) tenantsAt.set(t.buildingId, (tenantsAt.get(t.buildingId) ?? 0) + 1);
 
   for (const t of tenancies) {
     const b = byId.get(t.buildingId);
-    const keys = [t.orgId + "@" + t.buildingId, t.orgId + "@" + t.sourceBuildingId];
+    const keys = keysOf(t);
     const r = keys.map((k) => studied[k]).find(Boolean);
     const { sourceBuildingId: _, ...rest } = t;
     void _;

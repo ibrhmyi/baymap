@@ -44,7 +44,6 @@
  "kargo-3@b-660-york-st": "only an SEC filing gives this address, with no active city registration there",
  "kelahealth@b-301-howard-st": "only an SEC filing gives this address, with no active city registration there",
  "kixeye@b-333-bush-st": "no active city registration at this address any more",
- "klarity@b-244-kearny-st": "only an SEC filing gives this address, with no active city registration there",
  "langai@b-814-mission-st": "acquired by Capacity",
  "lever-company@b-1125-mission-st": "joined Employ Inc. in 2022",
  "lightning-ai-2@b-555-montgomery-st": "only an SEC filing gives this address, with no active city registration there",
@@ -86,7 +85,6 @@
  "splight@b-1700-montgomery-st": "only an SEC filing gives this address, with no active city registration there",
  "standard-ai@b-965-mission-st": "only an SEC filing gives this address, with no active city registration there",
  "starship-technologies@b-535-mission-st": "only an SEC filing gives this address, with no active city registration there",
- "strada@b-48-stockton-st": "no active city registration at this address any more",
  "swell-cms@b-44-montgomery-st": "only an SEC filing gives this address, with no active city registration there",
  "tamarind-bio@b-2325-3rd-st": "only an SEC filing gives this address, with no active city registration there",
  "trigger-dev@b-222-2nd-st": "no active city registration at this address any more",
@@ -97,6 +95,13 @@
  "zeropath@b-111-ellis-st": "only an SEC filing gives this address, with no active city registration there",
  "zumper@b-555-montgomery-st": "only an SEC filing gives this address, with no active city registration there",
  "mixpanel@b-1-front-st": "registered at Pier 1 since May 2024, which has no city address point yet; 1 Front St is the former office",
+ "traceforce@b-166-geary-st": "registered on floor 15, which Davinci Virtual rents out as a virtual office (166 Geary St Suite 1500, davincivirtual.com)",
  "kikoff@b-633-folsom-st": "Asana is sourced as the only tenant of this building",
- "anaplan@b-50-hawthorne-st": "Dropbox is sourced as the only tenant of this building"
+ "anaplan@b-50-hawthorne-st": "Dropbox is sourced as the only tenant of this building",
+ "linden-lab@b-101-green-st": "ServiceNow is sourced as the only tenant of this building",
+ "brick-and-mortar-ventures@b-434-pacific-ave": "Unusual Ventures is sourced as the only tenant of this building",
+ "shine-capital@b-515-pacific-ave": "the city's land use record calls the parcel residential, with no commercial area, and no page of the company gives the address",
+ "monomer-bio@b-83-shotwell-st": "the city's land use record calls the parcel residential, with no commercial area, and no page of the company gives the address",
+ "samara-aerospace@b-901-minnesota-st": "only job boards and the registry give this address, in a row of houses; no page of the company confirms it",
+ "enact@b-2815-23rd-st": "a building with homes, and no page of the company gives the address"
 }

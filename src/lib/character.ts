@@ -1,4 +1,3 @@
-import facts from "../../data/sf/building-facts.json";
 import type { Site } from "./catalog";
 import {
   BATTERY_WORKS, FOLSOM, PLOW_WORKS, MINNA, SECOND, MONADNOCK, PHELAN,
@@ -28,6 +27,8 @@ export type Character = {
   wall: number;
   /** Glass tint, 0xrrggbb. */
   glass: number;
+  /** The stone its lowest storeys are faced with, and how many they are. */
+  base?: [wall: number, storeys: number];
 };
 
 export type Rhythm = {
@@ -100,7 +101,7 @@ const tints: Record<Kind, number[]> = {
   grooved: [0x6f9c94],
 };
 
-const known: Record<string, [Kind, number, number?]> = {
+const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-225-bush-st": ["palazzo", 0xcbc1ab], // Standard Oil, 1922: buff granite and terracotta
   "b-140-new-montgomery-st": ["piers", 0xd2ccbd], // Pacific Telephone, 1925: speckled terracotta
   "b-114-sansome-st": ["palazzo", 0xd0c3a8], // Adam Grant Building
@@ -114,6 +115,7 @@ const known: Record<string, [Kind, number, number?]> = {
   "b-150-drumm-st": ["piers", 0xbfb5a4, 0x4a5055], // Embarcadero Center, Portman: concrete ribs, tall windows
   "b-301-clay-st": ["piers", 0xbfb5a4, 0x4a5055],
   "b-201-clay-st": ["piers", 0xbfb5a4, 0x4a5055],
+  "b-101-clay-st": ["piers", 0xbfb5a4, 0x4a5055],
   "b-1-california-st": ["piers", 0xe4e1d8, 0x2b2f33], // 1969: white columns, black curtain wall
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers
@@ -138,6 +140,12 @@ const known: Record<string, [Kind, number, number?]> = {
   "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
   "b-50-beale-st": ["glass", 0x6b5744, 0x75604a], // SOM, 1967: bronze anodized aluminum round solar bronze glass
   "b-430-california-st": ["piers", 0xcac2b3, 0x4c5559], // Anshen & Allen, 1967: fluted concrete; its shade is a guess
+  "b-353-sacramento-st": ["ribbon", 0xb9bcbc, 0x5d6b73], // SOM, 1983: metal panels; the bands and the grey are guesses
+  "b-301-howard-st": ["glass", 0x8e9ba3, 0x7e9db2], // Gensler, 1988: reflective glass; its tint is a guess
+  "b-333-bush-st": ["piers", 0xb48f82, 0x55616a], // SOM, 1986: polished rose granite, drawn upward; the piers' spacing is a guess
+  // Kelham, 1920: brick over three storeys of carved limestone; both shades are guesses
+  "b-351-california-st": ["palazzo", 0xa98264, 0x6b7880, [0xd3cab8, 3]],
+  "b-456-montgomery-st": ["glass", 0xaab0b3, 0x6f838c], // Roger Owen Boyer, 1985: aluminum and glass; the tints are guesses
   "b-680-folsom-st": ["finned", 0xd5d9da, 0x8fa9b5], // SOM reclad it in 2014, with sunshade fins to the northwest
   "b-100-1st-st": ["grooved", 0xb9b2a7, 0x6f9c94], // SOM with Heller & Leake, 1988: grooved granite in setbacks; the greys and the green are guesses
   "b-101-2nd-st": ["glass", 0xc9c2b2, 0x86a4ae],
@@ -166,6 +174,10 @@ const known: Record<string, [Kind, number, number?]> = {
   "b-2300-harrison-st": ["loft", 0x92979c], // American Can Company, 1913: painted concrete
   "b-501-folsom-st": ["loft", 0x864a3b], // Gimbel Brothers, 1916: brick, the shade a guess
   "b-128-king-st": ["loft", 0xa25f43], // Garcia & Maggini, 1913: brick
+  "b-123-townsend-st": ["loft", 0xa85d3f], // Southern Pacific warehouse, 1903: orange brick
+  "b-165-jessie-st": ["loft", 0xcdc2ac], // California Demokrat, 1912: cream stucco
+  "b-444-de-haro-st": ["loft", 0x72493d], // Western Can Company, 1927: concrete painted red brown
+  "b-340-bryant-st": ["loft", 0xb6ab99], // 1932: pale painted concrete
   "b-660-market-st": ["palazzo", 0xd2cab7], // Gothic Revival, 1924: light terracotta
   "b-564-market-st": ["palazzo", 0xc9bfa9], // Chancery Building, 1923: rusticated terracotta
   "b-989-market-st": ["loft", 0xbdb29c], // 1907 loft; the colour is a guess
@@ -205,9 +217,11 @@ export const DRESSED = new Set([
   "b-650-townsend-st", "b-501-folsom-st", "b-128-king-st", "b-2300-harrison-st",
   "b-660-market-st", "b-582-market-st", "b-115-sansome-st", "b-564-market-st",
   "b-989-market-st",
+  "b-123-townsend-st",
+  "b-165-jessie-st",
+  "b-444-de-haro-st",
+  "b-340-bryant-st",
 ]);
-
-const roll = facts as unknown as Record<string, [number, string] | undefined>;
 
 function hash(id: string) {
   let h = 2166136261;
@@ -225,13 +239,14 @@ export function kindOf(year: number | undefined, structure: string, floors: numb
   return "glass";
 }
 
-export function character(site: Pick<Site, "id" | "floors">): Character {
+export function character(site: Pick<Site, "id" | "floors" | "built">): Character {
   const seed = hash(site.id);
-  const [year, structure] = roll[site.id] ?? [undefined, ""];
-  const [kind, wall, glass] = known[site.id] ?? [kindOf(year, structure, site.floors)];
+  const [year, structure] = site.built ?? [undefined, ""];
+  const [kind, wall, glass, base] = known[site.id] ?? [kindOf(year, structure, site.floors)];
   return {
     kind,
     wall: wall ?? walls[kind][seed % walls[kind].length],
     glass: glass ?? tints[kind][(seed >>> 8) % tints[kind].length],
+    base,
   };
 }
