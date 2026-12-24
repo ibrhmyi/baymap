@@ -2073,7 +2073,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     },
     {
       // The models seen only near street level keep their own list.
-      min: builder.merc(-122.48, 37.812, 0),
+      min: builder.merc(-122.51, 37.812, 0),
       max: builder.merc(-122.38, 37.76, 330),
       nearby: (map: CityMap) => map.getZoom() >= 14.4,
       load: async () => {
