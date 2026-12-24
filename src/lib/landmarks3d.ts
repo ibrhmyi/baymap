@@ -178,7 +178,7 @@ ${close}
     float joint = max(seam(cell.x,.029),seam(cell.y,.027));
     float rack = max(seam(cell.x/5.,.022),seam(cell.y/4.,.028));
     lit = albedo*(.82+.25*hash21(floor(cell))) + vec3(.09,.13,.18)*joint;
-    lit += vec3(.24,.27,.31)*rack+vec3(.3,.47,.72)*pow(fresnel,.4);
+    lit += vec3(.12,.14,.16)*rack+vec3(.13,.2,.3)*pow(fresnel,.4);
   } else if (mat == 10) {
     // The upper six levels carry a low resolution LED screen. Sample
     // original fog bands on a cylindrical grid of 156 by 70 lights.

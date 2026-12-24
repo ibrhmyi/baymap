@@ -229,7 +229,7 @@ export const close = `// glsl
     }
   } else if (mat == 23) {
     // Native grasses darken in the valleys beneath the two large hills.
-    float hill = smoothstep(15.2,25.,wallV);
+    float hill = smoothstep(11.6,21.4,wallV);
     float macro = fbm(pos.xy*.18);
     float tuft = fbm(pos.xy*1.15+macro*.8);
     float blade = snoise(pos.xy*5.5)*(1.-smoothstep(.08,.35,length(fwidth(pos.xy))));
