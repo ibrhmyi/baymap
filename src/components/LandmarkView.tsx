@@ -9,6 +9,7 @@ import {
 import { ArrowLeft, ArrowRight, LayoutGrid, Rotate3D, X } from "lucide-react";
 import { LandmarkGallery } from "./LandmarkGallery";
 import type { Map as CityMap } from "maplibre-gl";
+import { LANDMARK_NOTES } from "@/lib/landmarkNotes";
 import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
 import { base } from "@/lib/catalog";
 import { flight } from "@/lib/camera";
@@ -246,7 +247,7 @@ export function LandmarkView({
           <div aria-live="polite" aria-atomic="true">
             <p>{pin.district}</p>
             <h1>{pin.name}</h1>
-            <span>{detail ? shot.subject : pin.subtitle}</span>
+            <span>{detail ? shot.subject : LANDMARK_NOTES[pin.id]}</span>
           </div>
           <div className="scene-nav">
             <button

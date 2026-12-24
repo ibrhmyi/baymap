@@ -423,7 +423,7 @@ function project(
           name: lm.name,
           brandHex: lm.accent,
           landmark: lm,
-          detail: lm.subtitle,
+          detail: lm.district,
         },
         [lm],
         // From afar the pin is how one finds the landmark, seen or not.
@@ -530,6 +530,12 @@ export function Labels({
   const shown = useRef<Badge[]>([]);
   const ceiling = useRef(0);
   const known = useRef(new WeakSet<Element>());
+  const [notes, setNotes] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (landmarksMode)
+      import("../lib/landmarkNotes").then((m) => setNotes(m.LANDMARK_NOTES), () => {});
+  }, [landmarksMode]);
 
   // The layout is worked out at rest. While the camera moves, each pin only
   // follows its own roof, in the same frame as the map beneath it.
@@ -664,7 +670,7 @@ export function Labels({
             if (b.target) onSelect(b.target);
             else if (b.landmark) onFlyLandmark(b.landmark);
           }}
-          aria-label={`${b.name}, ${b.detail}`}
+          aria-label={`${b.name}, ${notes[b.id ?? ""] ?? b.detail}`}
           onMouseEnter={() => onHover(b.site)}
           onMouseLeave={() => onHover()}
         >
@@ -695,7 +701,7 @@ export function Labels({
           {/* A company's building has its own card, see HoverCard. */}
           {!b.site && (
             <span className="map-tip" role="tooltip">
-              {b.detail}
+              {notes[b.id ?? ""] ?? b.detail}
             </span>
           )}
         </button>;

@@ -3,12 +3,11 @@ import type { Point } from "./catalog";
 /**
  * The landmark list the sidebar, labels and search use. Kept apart from the
  * 3D geometry in landmarks3d.ts so the page can show the list before the
- * map's WebGL code has loaded.
+ * map's WebGL code has loaded. Their one-line notes are in landmarkNotes.ts.
  */
 export type LandmarkPin = {
   id: string;
   name: string;
-  subtitle: string;
   district: string;
   center: Point;
   heightM: number;
@@ -21,7 +20,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-golden-gate",
     name: "Golden Gate Bridge",
-    subtitle: "Art Deco towers in International Orange",
     district: "Presidio & Marin",
     center: [-122.47856, 37.81976],
     heightM: 235,
@@ -32,7 +30,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-bay-bridge",
     name: "Bay Bridge",
-    subtitle: "Western spans between San Francisco and Yerba Buena Island",
     district: "Embarcadero & Bay",
     center: [-122.37789, 37.7982],
     heightM: 175,
@@ -43,7 +40,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-alcatraz",
     name: "Alcatraz Island",
-    subtitle: "The cellhouse, water tower and lighthouse",
     district: "San Francisco Bay",
     center: [-122.42304, 37.82672],
     heightM: 26,
@@ -54,7 +50,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-oracle-park",
     name: "Oracle Park",
-    subtitle: "Home of the Giants on McCovey Cove",
     district: "Mission Bay / China Basin",
     center: [-122.38944, 37.778438],
     heightM: 54.25,
@@ -65,7 +60,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-painted-ladies",
     name: "Painted Ladies",
-    subtitle: "Seven Victorian homes along Steiner Street",
     district: "Alamo Square",
     center: [-122.43274, 37.77625],
     heightM: 17,
@@ -76,7 +70,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-city-hall",
     name: "San Francisco City Hall",
-    subtitle: "Beaux-Arts dome with gilded detailing",
     district: "Civic Center",
     center: [-122.41923, 37.77928],
     heightM: 93.73,
@@ -87,7 +80,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-transamerica",
     name: "Transamerica Pyramid",
-    subtitle: "A 260 m spire at 600 Montgomery Street",
     district: "Jackson Square",
     center: [-122.40278, 37.79518],
     heightM: 260,
@@ -98,7 +90,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-555-california",
     name: "555 California",
-    subtitle: "Carnelian granite and folded bay windows",
     district: "Financial District",
     center: [-122.40378, 37.79211],
     heightM: 237,
@@ -109,7 +100,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-salesforce-tower",
     name: "Salesforce Tower",
-    subtitle: "At 326 m, San Francisco’s tallest building",
     district: "Transbay",
     center: [-122.39692, 37.78979],
     heightM: 326,
@@ -120,7 +110,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-palace-fine-arts",
     name: "Palace of Fine Arts",
-    subtitle: "A rotunda on the lagoon from the 1915 exposition",
     district: "Marina",
     center: [-122.448302, 37.802921],
     heightM: 49.4,
@@ -131,7 +120,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-sfmoma",
     name: "SFMOMA",
-    subtitle: "Museum of Modern Art · 151 3rd St",
     district: "SoMa",
     center: [-122.40062, 37.78592],
     heightM: 66,
@@ -142,7 +130,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-de-young",
     name: "de Young Museum",
-    subtitle: "A twisting copper tower above the Music Concourse",
     district: "Golden Gate Park",
     center: [-122.46872, 37.7715],
     heightM: 50,
@@ -153,7 +140,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-cal-academy",
     name: "Cal Academy of Sciences",
-    subtitle: "Seven hills on a living roof",
     district: "Golden Gate Park",
     center: [-122.46609, 37.76983],
     heightM: 30,
@@ -164,7 +150,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-chase-center",
     name: "Chase Center",
-    subtitle: "Waterfront Arena & Thrive City",
     district: "Mission Bay",
     center: [-122.38742, 37.76789],
     heightM: 46,
@@ -175,7 +160,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-ferry-building",
     name: "Ferry Building",
-    subtitle: "Giralda Clock Tower & Waterfront Arcade",
     district: "Embarcadero",
     center: [-122.39342, 37.79555],
     heightM: 75,
@@ -186,7 +170,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-coit-tower",
     name: "Coit Tower",
-    subtitle: "Telegraph Hill · Art Deco Observatory",
     district: "North Beach",
     center: [-122.40583, 37.80238],
     heightM: 65.36,
@@ -197,7 +180,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-sutro-tower",
     name: "Sutro Tower",
-    subtitle: "298 m Broadcast Tripod",
     district: "Twin Peaks",
     center: [-122.45285, 37.75525],
     heightM: 302,
@@ -208,7 +190,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-asian-art",
     name: "Asian Art Museum",
-    subtitle: "200 Larkin St · Beaux-Arts Gallery",
     district: "Civic Center",
     center: [-122.41598, 37.78025],
     heightM: 38,
@@ -219,7 +200,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-transit-center",
     name: "Salesforce Transit Center",
-    subtitle: "Salesforce Park · 5.4-acre rooftop park",
     district: "East Cut",
     center: [-122.39687, 37.78912],
     heightM: 24,
@@ -230,7 +210,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-exploratorium",
     name: "Exploratorium",
-    subtitle: "Pier 15 · Waterfront Science Museum",
     district: "Embarcadero",
     center: [-122.39777, 37.8018],
     heightM: 20,
@@ -241,7 +220,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-lombard-street",
     name: "Lombard Street",
-    subtitle: "Eight hairpin turns through a garden, laid in 1922",
     district: "Russian Hill",
     center: [-122.41883, 37.80211],
     heightM: 6,
@@ -252,7 +230,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-grace-cathedral",
     name: "Grace Cathedral",
-    subtitle: "French Gothic in concrete on Nob Hill",
     district: "Nob Hill",
     center: [-122.41332, 37.79194],
     heightM: 76,
@@ -263,7 +240,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-castro-theatre",
     name: "Castro Theatre",
-    subtitle: "Timothy Pflueger’s movie palace of 1922",
     district: "The Castro",
     center: [-122.43474, 37.76204],
     heightM: 18,
@@ -274,7 +250,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-mission-dolores",
     name: "Mission Dolores",
-    subtitle: "The city’s oldest building, from 1791, and its basilica",
     district: "Mission District",
     center: [-122.4269, 37.7643],
     heightM: 33,
@@ -285,7 +260,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-legion-of-honor",
     name: "Legion of Honor",
-    subtitle: "A fine arts museum above the Golden Gate",
     district: "Lincoln Park",
     center: [-122.50045, 37.78472],
     heightM: 15,
@@ -296,7 +270,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-conservatory",
     name: "Conservatory of Flowers",
-    subtitle: "A white glasshouse of 1879",
     district: "Golden Gate Park",
     center: [-122.46018, 37.77248],
     heightM: 20,
@@ -307,7 +280,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-opera-house",
     name: "War Memorial Opera House",
-    subtitle: "Home of the San Francisco Opera since 1932",
     district: "Civic Center",
     center: [-122.42085, 37.77845],
     heightM: 44,
@@ -318,7 +290,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-saint-marys",
     name: "Saint Mary’s Cathedral",
-    subtitle: "Four curved shells that meet in a cross of glass",
     district: "Cathedral Hill",
     center: [-122.42539, 37.78423],
     heightM: 78,
@@ -329,7 +300,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-peter-and-paul",
     name: "Saints Peter and Paul",
-    subtitle: "Twin spires over Washington Square",
     district: "North Beach",
     center: [-122.41022, 37.8016],
     heightM: 58,
@@ -340,7 +310,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-peace-pagoda",
     name: "Peace Pagoda",
-    subtitle: "A gift from Osaka in 1968, by Yoshiro Taniguchi",
     district: "Japantown",
     center: [-122.42986, 37.78507],
     heightM: 31,
@@ -351,7 +320,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-dragon-gate",
     name: "Dragon Gate",
-    subtitle: "The way into Chinatown on Grant Avenue",
     district: "Chinatown",
     center: [-122.40559, 37.79068],
     heightM: 9,
@@ -362,7 +330,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-sentinel-building",
     name: "Sentinel Building",
-    subtitle: "A copper-green flatiron of 1907",
     district: "North Beach",
     center: [-122.40494, 37.79643],
     heightM: 32,
@@ -373,7 +340,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-union-square",
     name: "Union Square",
-    subtitle: "The Dewey Monument among the department stores",
     district: "Union Square",
     center: [-122.40751, 37.78794],
     heightM: 29,
@@ -384,7 +350,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-ghirardelli-square",
     name: "Ghirardelli Square",
-    subtitle: "A chocolate works of 1893 under its lit sign",
     district: "Fisherman’s Wharf",
     center: [-122.42285, 37.80588],
     heightM: 32,
@@ -395,7 +360,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-pier-39",
     name: "Pier 39",
-    subtitle: "Shops in old pier timber around a carousel",
     district: "Fisherman’s Wharf",
     center: [-122.40985, 37.80975],
     heightM: 14,
@@ -406,7 +370,6 @@ export const LANDMARK_PINS: LandmarkPin[] = [
   {
     id: "lm-fort-mason",
     name: "Fort Mason Center",
-    subtitle: "Red-roofed warehouses and three piers from 1912",
     district: "Marina",
     center: [-122.4314, 37.8069],
     heightM: 16,
