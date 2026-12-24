@@ -36,6 +36,8 @@ const cache = z.object({
     .optional(),
   commercialWay: z.literal(true).optional(),
   matchedBy: z.literal("parcel").optional(),
+  // Pier buildings have no city address or usable land use record; a page shows their offices.
+  officeUse: Source.optional(),
   landmark: z.string().nullable(),
   geometry,
   sourceType: z.enum(["osm", "lidar", "tower"]),
@@ -79,7 +81,7 @@ export function geocode(input: unknown) {
     const commercial = b.landUse
       ? b.landUse.residentialUnits === 0 ||
         b.landUse.commercialArea >= b.landUse.residentialUnits * 1000
-      : b.sourceType === "osm" && b.commercialWay === true;
+      : b.sourceType === "osm" && (b.commercialWay === true || !!b.officeUse);
     return { ...b, commercial, center, district: district.properties.id };
   });
 }

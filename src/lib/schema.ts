@@ -9,6 +9,8 @@ export const Source = z.object({
   label: text,
   url,
   checkedAt: z.string().date(),
+  // The page was quoted in search results, not opened.
+  snippet: z.literal(true).optional(),
 });
 const position = z.tuple([
   z.number().min(-122.56).max(-122.33),

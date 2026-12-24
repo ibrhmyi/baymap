@@ -182,11 +182,12 @@ async function main() {
       address: f.address,
       role: e.role ?? "office",
       confidence: source ? (source.snippet ? "approximate" : "verified") : "registered",
-      sourceLabel: (source && source.label + (source.snippet ? " (seen in search results)" : "")) ?? "DataSF · Registered Business Locations",
+      sourceLabel: source?.label ?? "DataSF · Registered Business Locations",
       sourceUrl:
         source?.url ?? "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=" + encodeURIComponent(registration!),
       registryFull: full,
       ...(source?.checkedAt ? { checkedAt: source.checkedAt } : {}),
+      ...(source?.snippet ? { snippet: true } : {}),
     };
     if (at >= 0) orgs[at] = row;
     else orgs.push(row);

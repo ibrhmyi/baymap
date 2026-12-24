@@ -69449,5 +69449,291 @@
       "residentialUnits": 0,
       "commercialArea": 1498427
     }
+  },
+  {
+    "address": "Pier 1",
+    "eas": null,
+    "override": null,
+    "landmark": null,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -122.3953326,
+            37.797074
+          ],
+          [
+            -122.3952217,
+            37.7971372
+          ],
+          [
+            -122.3952121,
+            37.7971426
+          ],
+          [
+            -122.3951865,
+            37.7971174
+          ],
+          [
+            -122.395154,
+            37.7970841
+          ],
+          [
+            -122.395142,
+            37.7970921
+          ],
+          [
+            -122.3950194,
+            37.7970976
+          ],
+          [
+            -122.3931745,
+            37.7981737
+          ],
+          [
+            -122.3931577,
+            37.7981564
+          ],
+          [
+            -122.3930095,
+            37.798007
+          ],
+          [
+            -122.3929867,
+            37.797984
+          ],
+          [
+            -122.3934749,
+            37.7977014
+          ],
+          [
+            -122.3938897,
+            37.7973499
+          ],
+          [
+            -122.3945003,
+            37.7969986
+          ],
+          [
+            -122.3946115,
+            37.796949
+          ],
+          [
+            -122.3946019,
+            37.7969296
+          ],
+          [
+            -122.394572,
+            37.7968991
+          ],
+          [
+            -122.3948498,
+            37.796738
+          ],
+          [
+            -122.3947858,
+            37.7966669
+          ],
+          [
+            -122.3948969,
+            37.7966041
+          ],
+          [
+            -122.3951378,
+            37.7968555
+          ],
+          [
+            -122.395308,
+            37.7970457
+          ],
+          [
+            -122.3953326,
+            37.797074
+          ]
+        ]
+      ]
+    },
+    "sourceType": "osm",
+    "sourceId": "25489482",
+    "heightM": 10,
+    "floors": null,
+    "officeUse": {
+      "label": "DataSF · Land Use (151,000 sq ft of offices)",
+      "url": "https://data.sf.gov/resource/c5ge-t6pj.json?mapblklot=9900001",
+      "checkedAt": "2026-12-24"
+    }
+  },
+  {
+    "address": "Pier 5",
+    "eas": null,
+    "override": null,
+    "landmark": null,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -122.3961996,
+            37.7980382
+          ],
+          [
+            -122.3966402,
+            37.7985203
+          ],
+          [
+            -122.3965019,
+            37.7985993
+          ],
+          [
+            -122.3963985,
+            37.7984861
+          ],
+          [
+            -122.3964362,
+            37.7984646
+          ],
+          [
+            -122.3960989,
+            37.7980956
+          ],
+          [
+            -122.3961996,
+            37.7980382
+          ]
+        ]
+      ]
+    },
+    "sourceType": "osm",
+    "sourceId": "91913148",
+    "heightM": 12,
+    "floors": null,
+    "officeUse": {
+      "label": "Office Snapshots · 8VC Offices, San Francisco",
+      "snippet": true,
+      "url": "https://officesnapshots.com/2021/01/06/8vc-offices-san-francisco/",
+      "checkedAt": "2026-12-24"
+    }
+  },
+  {
+    "address": "Pier 17",
+    "eas": null,
+    "override": null,
+    "landmark": null,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -122.3993276,
+            37.8017345
+          ],
+          [
+            -122.3990431,
+            37.8014172
+          ],
+          [
+            -122.3968876,
+            37.8026236
+          ],
+          [
+            -122.3969765,
+            37.8027228
+          ],
+          [
+            -122.3969231,
+            37.8027527
+          ],
+          [
+            -122.3971186,
+            37.8029708
+          ],
+          [
+            -122.3993276,
+            37.8017345
+          ]
+        ]
+      ]
+    },
+    "sourceType": "osm",
+    "sourceId": "25489458",
+    "heightM": 9.9,
+    "floors": null,
+    "officeUse": {
+      "label": "Swiss government · Swiss offices under one roof at Pier 17",
+      "snippet": true,
+      "url": "https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-63901.html",
+      "checkedAt": "2026-12-24"
+    }
+  },
+  {
+    "address": "Pier 26 Annex",
+    "aliases": [
+      "Pier 28 Annex"
+    ],
+    "eas": null,
+    "override": null,
+    "landmark": null,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -122.3875348,
+            37.78812
+          ],
+          [
+            -122.387427,
+            37.7881394
+          ],
+          [
+            -122.3873115,
+            37.7881861
+          ],
+          [
+            -122.3870864,
+            37.7882205
+          ],
+          [
+            -122.3870892,
+            37.7882342
+          ],
+          [
+            -122.3872328,
+            37.7887795
+          ],
+          [
+            -122.3872351,
+            37.7887881
+          ],
+          [
+            -122.3874537,
+            37.7887259
+          ],
+          [
+            -122.3875929,
+            37.7886586
+          ],
+          [
+            -122.3876577,
+            37.7886106
+          ],
+          [
+            -122.3875348,
+            37.78812
+          ]
+        ]
+      ]
+    },
+    "sourceType": "osm",
+    "sourceId": "104599977",
+    "heightM": 12,
+    "floors": null,
+    "officeUse": {
+      "label": "Port of San Francisco · Lease L-17335, 27,224 sq ft of offices",
+      "snippet": true,
+      "url": "https://www.sfport.com/media/10650/download",
+      "checkedAt": "2026-12-24"
+    }
   }
 ]

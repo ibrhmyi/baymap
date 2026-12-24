@@ -278,7 +278,10 @@ export function compile() {
   const extraOrgs = restoredOrgs.map((row) => {
     const b = byBuildingId.get(row.buildingId);
     if (!b) throw Error("Unmapped restored building " + row.buildingId);
-    const src = source(row.sourceLabel, row.sourceUrl, row.checkedAt);
+    const src = {
+      ...source(row.sourceLabel, row.sourceUrl, row.checkedAt),
+      ...(row.snippet ? { snippet: true as const } : {}),
+    };
 
     tenancies.push({
       orgId: row.id,

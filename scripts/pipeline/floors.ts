@@ -27,7 +27,7 @@ type Research = {
   count?: number;
   suite?: boolean;
   gone?: boolean;
-  source: { label: string; url: string };
+  source: { label: string; url: string; snippet?: true };
 };
 /** When the research and registry files were last gathered. */
 const CHECKED = "2026-12-21";
@@ -76,7 +76,7 @@ export function placeTenancies(
         ...rest,
         floors: r.whole ? [] : fits,
         floorsSource: r.suite ? "suite-heuristic" : "research",
-        floorsEvidence: evidence(r.source.label, r.source.url),
+        floorsEvidence: { ...r.source, checkedAt: CHECKED },
         ...(r.whole ? { wholeBuilding: true } : {}),
         ...(r.count && !fits.length ? { floorCount: Math.min(r.count, b.floors) } : {}),
       });

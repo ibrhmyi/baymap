@@ -172,9 +172,10 @@ export function footprints(): Building[] {
     const heightM = fix?.heightM ?? b.heightM,
       floors = fix?.floors ?? b.floors;
     const landUseSource = b.commercial
-      ? b.commercialWay
-        ? footprintSource
-        : dataSF("c5ge-t6pj", "mapblklot", b.eas?.parcel || "", "Land Use")
+      ? (b.officeUse ??
+        (b.commercialWay
+          ? footprintSource
+          : dataSF("c5ge-t6pj", "mapblklot", b.eas?.parcel || "", "Land Use")))
       : undefined;
     const fp = b.landmark ? offset(b.geometry, 1) : ensureMinPlinth(b.geometry, 18);
     return {

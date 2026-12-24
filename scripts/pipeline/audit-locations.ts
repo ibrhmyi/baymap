@@ -50,6 +50,16 @@ type Footprint = {
   landUse?: { residentialUnits: number; commercialArea: number };
   commercialWay?: true;
   matchedBy?: "parcel";
+  /** What shows offices in a building the city keeps no address for. */
+  officeUse?: { label: string; url: string; checkedAt?: string; snippet?: true };
+};
+/** A building on a pier: these have no city address point, so a table names them. */
+type Pier = {
+  address: string;
+  aliases?: string[];
+  /** OpenStreetMap way that draws the building. */
+  way: string;
+  offices: NonNullable<Footprint["officeUse"]>;
 };
 
 const orgs: Org[] = JSON.parse(readFileSync("data/sf/restored-orgs.json", "utf8"));
@@ -58,6 +68,7 @@ const fps: Footprint[] = JSON.parse(readFileSync("data/sf/footprints.json", "utf
 const overrides: Record<string, unknown> = JSON.parse(
   readFileSync("data/sf/buildings.overrides.json", "utf8"),
 );
+const piers: Pier[] = JSON.parse(readFileSync("data/sf/piers.json", "utf8"));
 const maildrops: string[] = JSON.parse(readFileSync("data/sf/maildrops.json", "utf8"));
 const offmap: string[] = JSON.parse(readFileSync("data/sf/offmap.json", "utf8"));
 const hubIds = new Set(rbs.filter((b) => b.hub).map((b) => b.id));
@@ -228,6 +239,36 @@ function withoutSlivers(shape: Fp["shape"]): Fp["shape"] {
   return { ...shape, coordinates: parts };
 }
 
+/** A pier building: its outline and height come from OpenStreetMap, never from a guess. */
+async function pierBuilding(pier: Pier): Promise<Footprint | string> {
+  type Node = { type: "node"; id: number; lon: number; lat: number };
+  type Way = { type: "way"; nodes: number[]; tags?: Record<string, string> };
+  const { elements } = await get<{ elements: (Node | Way)[] }>(
+    `https://api.openstreetmap.org/api/0.6/way/${pier.way}/full.json`,
+  );
+  const way = elements.find((e): e is Way => e.type === "way");
+  if (!way?.tags?.building) return "not a building in OpenStreetMap";
+  const at = new Map(elements.flatMap((e) => (e.type === "node" ? [[e.id, [e.lon, e.lat]] as const] : [])));
+  const fix = overrides[pier.address] as { heightM: number } | undefined;
+  const heightM = fix?.heightM ?? parseFloat(way.tags.height ?? "");
+  if (!(heightM > 2)) return "no building height";
+  const entry: Footprint = {
+    address: pier.address,
+    ...(pier.aliases ? { aliases: pier.aliases } : {}),
+    eas: null,
+    override: null,
+    landmark: null,
+    geometry: { type: "Polygon", coordinates: [way.nodes.map((n) => at.get(n)!)] },
+    sourceType: "osm",
+    sourceId: pier.way,
+    heightM,
+    floors: null,
+    officeUse: pier.offices,
+  };
+  fps.push(entry);
+  return entry;
+}
+
 export async function resolve(address: string, mixedOk = false): Promise<Footprint | string> {
   const tower = address.match(/^(\d) Embarcadero (Ctr|Center)$/i);
   if (tower && EMBARCADERO_CENTER[tower[1]]) return resolve(EMBARCADERO_CENTER[tower[1]], mixedOk);
@@ -237,6 +278,8 @@ export async function resolve(address: string, mixedOk = false): Promise<Footpri
   if (dropStreets.has(street(address))) return done("mail drop");
   const known = fps.find((f) => [f.address, ...(f.aliases ?? [])].some((a) => street(a) === street(address)));
   if (known) return done(known);
+  const pier = piers.find((p) => [p.address, ...(p.aliases ?? [])].some((a) => street(a) === street(address)));
+  if (pier) return done(await pierBuilding(pier));
   const upper = address
     .toUpperCase()
     .replace(/\bSTREET\b/, "ST")

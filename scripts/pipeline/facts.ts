@@ -48,6 +48,8 @@ async function main() {
           .filter(
             (p) =>
               Number(p.year_property_built) > 1800 &&
+              // 1900 with no construction type is the roll's way to say it does not know.
+              !(Number(p.year_property_built) === 1900 && !p.construction_type?.trim()) &&
               p.the_geom &&
               booleanPointInPolygon(p.the_geom, f),
           )

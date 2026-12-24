@@ -1,0 +1,46 @@
+[
+ {
+  "id": "b-pier-1",
+  "address": "Pier 1",
+  "way": "25489482",
+  "offices": {
+   "label": "DataSF · Land Use (151,000 sq ft of offices)",
+   "url": "https://data.sf.gov/resource/c5ge-t6pj.json?mapblklot=9900001",
+   "checkedAt": "2026-12-24"
+  }
+ },
+ {
+  "id": "b-pier-5",
+  "address": "Pier 5",
+  "way": "91913148",
+  "offices": {
+   "label": "Office Snapshots · 8VC Offices, San Francisco",
+   "snippet": true,
+   "url": "https://officesnapshots.com/2021/01/06/8vc-offices-san-francisco/",
+   "checkedAt": "2026-12-24"
+  }
+ },
+ {
+  "id": "b-pier-17",
+  "address": "Pier 17",
+  "way": "25489458",
+  "offices": {
+   "label": "Swiss government · Swiss offices under one roof at Pier 17",
+   "snippet": true,
+   "url": "https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-63901.html",
+   "checkedAt": "2026-12-24"
+  }
+ },
+ {
+  "id": "b-pier-26-annex",
+  "address": "Pier 26 Annex",
+  "aliases": ["Pier 28 Annex"],
+  "way": "104599977",
+  "offices": {
+   "label": "Port of San Francisco · Lease L-17335, 27,224 sq ft of offices",
+   "snippet": true,
+   "url": "https://www.sfport.com/media/10650/download",
+   "checkedAt": "2026-12-24"
+  }
+ }
+]

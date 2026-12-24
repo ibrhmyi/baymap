@@ -18,6 +18,12 @@
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
  },
  {
+  "orgId": "8vc",
+  "buildingId": "b-pier-5",
+  "address": "Pier 5",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "a-star",
   "buildingId": "b-900-kearny-st",
   "address": "900 Kearny St",
@@ -820,6 +826,12 @@
   "buildingId": "b-150-executive-park-blvd",
   "address": "150 Executive Park Blvd",
   "reason": "held: only an SEC filing gives this address, with no active city registration there"
+ },
+ {
+  "orgId": "dart-labs",
+  "buildingId": "b-pier-17",
+  "address": "Pier 17",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "datch-inc",
@@ -1741,9 +1753,9 @@
  },
  {
   "orgId": "mixpanel",
-  "buildingId": "b-1-front-st",
-  "address": "1 Front St",
-  "reason": "held: registered at Pier 1 since May 2024, which has no city address point yet; 1 Front St is the former office"
+  "buildingId": "b-pier-1",
+  "address": "Pier 1",
+  "reason": "no floor in any source"
  },
  {
   "orgId": "moad",
@@ -2508,6 +2520,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "scopely-explore",
+  "buildingId": "b-pier-1",
+  "address": "Pier 1",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "scribe",
   "buildingId": "b-427-brannan-st",
   "address": "427 Brannan St",
@@ -2637,6 +2655,12 @@
   "orgId": "smartnews",
   "buildingId": "b-945-market-st",
   "address": "945 Market St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sofar-ocean",
+  "buildingId": "b-pier-26-annex",
+  "address": "Pier 26 Annex",
   "reason": "no floor in any source"
  },
  {
@@ -2781,6 +2805,12 @@
   "orgId": "swish-analytics",
   "buildingId": "b-300-broadway",
   "address": "300 Broadway",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "swissnex",
+  "buildingId": "b-pier-17",
+  "address": "Pier 17",
   "reason": "no floor in any source"
  },
  {

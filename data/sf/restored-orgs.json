@@ -149,13 +149,14 @@
     "ycSlug": "mixpanel",
     "ycBatch": "YC S09",
     "tier": "B",
-    "buildingId": "b-1-front-st",
-    "address": "1 Front St",
+    "buildingId": "b-pier-1",
+    "address": "Pier 1",
     "role": "hq",
-    "confidence": "verified",
-    "sourceLabel": "Mixpanel",
-    "sourceUrl": "https://mixpanel.com",
-    "logoUrl": "https://bookface-images.s3.amazonaws.com/small_logos/de2e1c705cd83dd0add15fd23dbc3d1818388b84.png"
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1361830-05-241-0461408",
+    "logoUrl": "https://bookface-images.s3.amazonaws.com/small_logos/de2e1c705cd83dd0add15fd23dbc3d1818388b84.png",
+    "registryFull": "Bay The Embarcadero Pier 1"
   },
   {
     "id": "craft-ventures",
@@ -19917,7 +19918,8 @@
     "address": "117 South Park",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Icon Ventures careers site (seen in search results)",
+    "sourceLabel": "Icon Ventures careers site",
+    "snippet": true,
     "sourceUrl": "https://jobs.iconventures.com/",
     "registryFull": "117 South Park"
   },
@@ -20848,7 +20850,8 @@
     "address": "510 Treat Ave",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "CB Insights · Labelbox company profile (seen in search results)",
+    "sourceLabel": "CB Insights · Labelbox company profile",
+    "snippet": true,
     "sourceUrl": "https://www.cbinsights.com/company/labelbox",
     "registryFull": "510 Treat Ave"
   },
@@ -20867,7 +20870,8 @@
     "address": "250 Howard St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "The Real Deal · Meta offices at 250 Howard Street (seen in search results)",
+    "sourceLabel": "The Real Deal · Meta offices at 250 Howard Street",
+    "snippet": true,
     "sourceUrl": "https://therealdeal.com/san-francisco/2026/11/24/meta-considers-subleasing-san-francisco-offices/",
     "registryFull": "250 Howard St Fl 34/37"
   },
@@ -20975,7 +20979,8 @@
     "address": "333 Bush St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Productboard · About (seen in search results)",
+    "sourceLabel": "Productboard · About",
+    "snippet": true,
     "sourceUrl": "https://www.productboard.com/about",
     "registryFull": "333 Bush St Fl 20"
   },
@@ -20994,7 +20999,8 @@
     "address": "100 1st St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Box careers · San Francisco office (seen in search results)",
+    "sourceLabel": "Box careers · San Francisco office",
+    "snippet": true,
     "sourceUrl": "https://careers.box.com/en/sf",
     "registryFull": "100 1st St Fl 17"
   },
@@ -22319,7 +22325,8 @@
     "address": "799 Market St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Semgrep event page (seen in search results)",
+    "sourceLabel": "Semgrep event page",
+    "snippet": true,
     "sourceUrl": "https://semgrep.dev/events/meet-with-us-at-rsa-2026",
     "registryFull": "799 Market St Ste 500",
     "checkedAt": "2026-12-23"
@@ -22391,7 +22398,8 @@
     "address": "425 Market St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Harper job listing (seen in search results)",
+    "sourceLabel": "Harper job listing",
+    "snippet": true,
     "sourceUrl": "https://www.shecodes.io/jobs/premium-finance-lead-harper-fcaecc",
     "registryFull": "425 Market St",
     "checkedAt": "2026-12-23"
@@ -22408,7 +22416,8 @@
     "address": "1004 Treat Ave",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "RobCo office opening page (seen in search results)",
+    "sourceLabel": "RobCo office opening page",
+    "snippet": true,
     "sourceUrl": "https://www.robco.de/en/company/event/robco-us-office-opening-2025",
     "registryFull": "1004 Treat Ave",
     "checkedAt": "2026-12-24"
@@ -22440,7 +22449,8 @@
     "address": "140 New Montgomery St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "super{set} announcement (seen in search results)",
+    "sourceLabel": "super{set} announcement",
+    "snippet": true,
     "sourceUrl": "https://superset.com/blogs/super-set-moves-to-new-global-hq-in-downtown-san-francisco",
     "registryFull": "140 New Montgomery St Fl 4",
     "checkedAt": "2026-12-24"
@@ -22459,7 +22469,8 @@
     "buildingId": "b-88-kearny-st",
     "address": "88 Kearny St",
     "confidence": "approximate",
-    "sourceLabel": "LendingClub careers page (seen in search results)",
+    "sourceLabel": "LendingClub careers page",
+    "snippet": true,
     "sourceUrl": "https://www.lendingclub.com/careers",
     "registryFull": "88 Kearny St Ste 600",
     "checkedAt": "2026-12-24",
@@ -22481,7 +22492,8 @@
     "buildingId": "b-634-2nd-st",
     "address": "634 2nd St",
     "confidence": "approximate",
-    "sourceLabel": "Drata careers page (seen in search results)",
+    "sourceLabel": "Drata careers page",
+    "snippet": true,
     "sourceUrl": "https://drata.com/about/careers",
     "registryFull": "634 2nd St Fl 1",
     "checkedAt": "2026-12-24"
@@ -22502,7 +22514,8 @@
     "address": "181 Fremont St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Navan contact page (seen in search results)",
+    "sourceLabel": "Navan contact page",
+    "snippet": true,
     "sourceUrl": "https://navan.com/contact",
     "registryFull": "181 Fremont St Fl 22-24",
     "checkedAt": "2026-12-24"
@@ -22521,7 +22534,8 @@
     "address": "376 Brannan St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Commure job listing on Built In (seen in search results)",
+    "sourceLabel": "Commure job listing on Built In",
+    "snippet": true,
     "sourceUrl": "https://www.builtinsf.com/job/workplace-experience-manager/10248022",
     "registryFull": "376 Brannan St",
     "checkedAt": "2026-12-24"
@@ -22538,7 +22552,8 @@
     "address": "425 2nd St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Listen Labs profile on Built In (seen in search results)",
+    "sourceLabel": "Listen Labs profile on Built In",
+    "snippet": true,
     "sourceUrl": "https://www.builtinsf.com/company/listen-labs",
     "registryFull": "425 2nd St Ste 601",
     "checkedAt": "2026-12-24"
@@ -22590,7 +22605,8 @@
     "address": "415 Mission St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Salesforce Ventures website (seen in search results)",
+    "sourceLabel": "Salesforce Ventures website",
+    "snippet": true,
     "sourceUrl": "https://salesforceventures.com/",
     "registryFull": "415 Mission St",
     "checkedAt": "2026-12-24"
@@ -22625,7 +22641,8 @@
     "address": "101 California St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "General Atlantic contact page (seen in search results)",
+    "sourceLabel": "General Atlantic contact page",
+    "snippet": true,
     "sourceUrl": "https://www.generalatlantic.com/contact-us/",
     "registryFull": "101 California St Fl 45",
     "checkedAt": "2026-12-24"
@@ -22641,7 +22658,8 @@
     "address": "439 Bryant St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Sapphire Ventures website (seen in search results)",
+    "sourceLabel": "Sapphire Ventures website",
+    "snippet": true,
     "sourceUrl": "https://sapphireventures.com/",
     "registryFull": "439 Bryant St",
     "checkedAt": "2026-12-24"
@@ -22657,7 +22675,8 @@
     "address": "1 Letterman Dr",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Permira San Francisco office page (seen in search results)",
+    "sourceLabel": "Permira San Francisco office page",
+    "snippet": true,
     "sourceUrl": "https://www.permira.com/contact-us/san-francisco",
     "registryFull": "1 Letterman Dr Bldg C Ste CM700",
     "checkedAt": "2026-12-24"
@@ -22674,7 +22693,8 @@
     "address": "1 Ferry Building",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Prelude Ventures privacy policy (seen in search results)",
+    "sourceLabel": "Prelude Ventures privacy policy",
+    "snippet": true,
     "sourceUrl": "https://preludeventures.com/privacy-policy",
     "registryFull": "1 Ferry Building",
     "checkedAt": "2026-12-24"
@@ -22724,9 +22744,125 @@
     "address": "44 Montgomery St",
     "role": "office",
     "confidence": "approximate",
-    "sourceLabel": "Parloa contact page (seen in search results)",
+    "sourceLabel": "Parloa contact page",
+    "snippet": true,
     "sourceUrl": "https://www.parloa.com/contact/",
     "registryFull": "44 Montgomery St",
     "checkedAt": "2026-12-24"
+  },
+  {
+    "id": "scopely-explore",
+    "name": "Scopely Explore",
+    "sector": "consumer-media",
+    "stage": "acquired",
+    "aliases": [
+      "Scopely",
+      "Pokémon GO"
+    ],
+    "oneLiner": "Team behind Pokémon GO, bought from Niantic by Scopely in 2025",
+    "domain": "scopely.com",
+    "tier": "B",
+    "role": "office",
+    "kind": "company",
+    "buildingId": "b-pier-1",
+    "address": "Pier 1",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1427744-07-261-1029525",
+    "registryFull": "Pier 1 Bay 3"
+  },
+  {
+    "id": "8vc",
+    "name": "8VC",
+    "legalName": "Eight Partners VC, LLC",
+    "aliases": [
+      "Eight Partners"
+    ],
+    "kind": "investor",
+    "oneLiner": "Venture firm investing in software, defense, logistics and bio companies",
+    "domain": "8vc.com",
+    "tier": "B",
+    "role": "office",
+    "buildingId": "b-pier-5",
+    "address": "Pier 5",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1199900-09-181-1031512",
+    "registryFull": "5 Pier 101"
+  },
+  {
+    "id": "emergence-capital",
+    "name": "Emergence Capital",
+    "legalName": "Emergence Equity Management, Inc.",
+    "aliases": [
+      "Emergence"
+    ],
+    "kind": "investor",
+    "oneLiner": "Venture firm investing in early-stage business software companies",
+    "domain": "emcap.com",
+    "tier": "B",
+    "role": "hq",
+    "buildingId": "b-pier-5",
+    "address": "Pier 5",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1326528-03-231-1084039",
+    "registryFull": "5 Pier The Embarcadero Ste 102"
+  },
+  {
+    "id": "dart-labs",
+    "name": "DART Labs",
+    "legalName": "DART Labs SF LLC",
+    "aliases": [
+      "DART Ventures"
+    ],
+    "kind": "investor",
+    "oneLiner": "Venture firm bringing European health and climate startups to the US",
+    "domain": "dartlabs.io",
+    "tier": "C",
+    "role": "office",
+    "buildingId": "b-pier-17",
+    "address": "Pier 17",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1320189-12-221-1141346",
+    "registryFull": "Pier The Embarcadero Unit 800"
+  },
+  {
+    "id": "swissnex",
+    "name": "Swissnex in San Francisco",
+    "aliases": [
+      "Swissnex"
+    ],
+    "kind": "community",
+    "oneLiner": "Swiss government outpost linking researchers and startups with the Bay Area",
+    "domain": "swissnex.org",
+    "tier": "C",
+    "role": "office",
+    "buildingId": "b-pier-17",
+    "address": "Pier 17",
+    "confidence": "approximate",
+    "sourceLabel": "Swissnex",
+    "snippet": true,
+    "sourceUrl": "https://swissnex.org/sanfrancisco/",
+    "registryFull": "Pier 17 Ste 800",
+    "checkedAt": "2026-12-24"
+  },
+  {
+    "id": "sofar-ocean",
+    "name": "Sofar Ocean",
+    "legalName": "Sofar Ocean Technologies, Inc.",
+    "sector": "climate-energy",
+    "oneLiner": "Ocean sensors and forecasts used for marine research and ship routing",
+    "domain": "sofarocean.com",
+    "tier": "B",
+    "role": "hq",
+    "kind": "company",
+    "buildingId": "b-pier-26-annex",
+    "address": "Pier 26 Annex",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1324629-02-231-1100028",
+    "registryFull": "28 Pier Annex"
   }
 ]
