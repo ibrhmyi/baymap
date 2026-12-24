@@ -7,6 +7,7 @@ import { brick, iron, metal, stone, tarred } from "./oldPaint";
 import { warehouses } from "./oldWarehouses";
 import { layers } from "./layersFront";
 import { visa } from "./visaFront";
+import { jackson } from "./oldJackson";
 import { towers } from "./oldTowers";
 import { works } from "./oldWorks";
 import { studios } from "./hooper";
@@ -853,6 +854,7 @@ export const designs: Record<string, Design> = {
   ...studios,
   ...landmark7,
   ...towers,
+  ...jackson,
   "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },

@@ -214,6 +214,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-525-20th-st": ["loft", 0x8f4e3b], // Union Iron Works machine shop, 1885: brick
   "b-433-california-st": ["palazzo", 0xcdc3ad], // Insurance Exchange, 1913: terracotta, the cream a guess
   "b-420-taylor-st": ["loft", 0xc9a295], // NBC's Radio City, 1942: pink walls, the shade a guess
+  "b-755-sansome-st": ["loft", 0xb5ab99], // 1927, refaced in 1959: grey-buff concrete
   "b-111-sutter-st": ["palazzo", 0xcfc0a3], // Hunter-Dulin Building, 1927: sand-coloured terracotta
   "b-703-market-st": ["palazzo", 0xd6cbb4], // Central Tower, 1898 and 1938: painted stucco, the cream a guess
   "b-220-montgomery-st": ["palazzo", 0xc6b08c], // Mills Building, 1892: brick over marble, the buff a guess
@@ -262,6 +263,7 @@ export const DRESSED = new Set([
   "b-pier-1", "b-pier-5",
   "b-100-hooper-st",
   "b-100-the-embarcadero",
+  "b-755-sansome-st",
   "b-111-sutter-st",
   "b-703-market-st",
   "b-220-montgomery-st",
