@@ -108,8 +108,8 @@ function minnaFront(box: Box, span: number, base: number, roof: number) {
   }
 }
 
-/** Models that bring their own walls, and up to what height: oneMontgomery.ts. */
-const MODELLED: Record<string, number> = { "b-1-montgomery-st": Infinity };
+/** Models that bring their own walls, and up to what height: oneMontgomery.ts, gapBase.ts. */
+const MODELLED: Record<string, number> = { "b-1-montgomery-st": Infinity, "b-2-folsom-st": 9.2 };
 
 // The close-up mesh lives in the same metre grid as the surrounding blocks.
 // Only the inspected address needs these solids. The footprint and

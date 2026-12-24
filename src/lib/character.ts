@@ -148,6 +148,8 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-333-bush-st": ["piers", 0xb48f82, 0x55616a], // SOM, 1986: polished rose granite, drawn upward; the piers' spacing is a guess
   // Kelham, 1920: brick over three storeys of carved limestone; both shades are guesses
   "b-351-california-st": ["palazzo", 0xa98264, 0x6b7880, [0xd3cab8, 3]],
+  // Stern, 2001: limestone over six storeys of red brick; the shades are guesses. Its foot: gapBase.ts
+  "b-2-folsom-st": ["loft", 0xcdbb98, 0x5f7078, [0x96503a, 6]],
   "b-1-montgomery-st": ["palazzo", 0xb3ada2], // Polk, 1908: Sierra granite; its fronts: oneMontgomery.ts
   "b-1-maritime-plz": ["glass", 0x4d443b, 0x6b5a48], // SOM, 1967: brown glass; the shades are guesses. Its bracing: maritimePlaza.ts
   "b-250-howard-st": ["glass", 0xaebcc6, 0x6489ab], // Goettsch, 2018: glass from floor to ceiling, tinted dark blue
