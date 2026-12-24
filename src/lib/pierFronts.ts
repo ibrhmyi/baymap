@@ -155,6 +155,35 @@ function first(kit: Kit) {
   kit.fronts.forEach((front, i) => { if (!all.includes(front)) shed(front, 11.1, i); });
 }
 
+/**
+ * Pier 5: only the bulkhead of 1921-22 still stands, its shed was taken down
+ * in 1990-92; offices since Piers 1 1/2, 3 and 5 were restored in 2004-06.
+ * Known from the National Register's papers on the Central Embarcadero Piers
+ * (02001390): a timber frame under stucco, two storeys, Beaux-Arts, cut by an
+ * arch as high as both, and iron gates kept from before. The drawings and
+ * photographs were out of reach, so the rest is a guess after Pier 1 next
+ * door: the width of the arch, a flat attic over it, the windows and colours.
+ */
+function fifth(kit: Kit) {
+  const f = kit.fronts[5], W = 0.55, V = 1.2, half = 9.6, mid = f.span / 2, r = 4.3, spring = 5.7, top = 14.6;
+  const [left, right] = f.ends(W);
+  wings(f, left, mid - half, 2, W);
+  wings(f, mid + half, right, 2, W);
+  for (const front of kit.fronts.flatMap((front) => (front === f ? beside(f, mid - half, mid + half) : [front]))) cornice(front, W, 13.6);
+  for (const front of kit.fronts) if (front !== f) wings(front, ...front.ends(W), Math.max(1, Math.round(front.span / 11)), W);
+  f.wall(-1.2, top, V, plaster, [{ u: mid - r, w: 2 * r, lo: 0, hi: spring + r, arch: r, back: 0.2, sash: { cols: 8, rows: 10, group: 2, shop: true } }], mid - half, mid + half);
+  for (const [u, s] of [[mid - half, -1], [mid + half, 1]] as const) f.side(u, W, V, -1.2, top, plaster, s);
+  kit.solid(f, [mid - half, mid + half], [-6, V - 0.02], kit.top, top - 0.02, plaster, tarred);
+  f.block(mid - half - 0.35, mid + half + 0.35, 12.7, 12.95, V, V + 0.35, trim);
+  teeth(f, mid - half - 0.3, mid + half + 0.3, 0.6, 0.32, 12.95, 13.15, V, V + 0.6, trim);
+  f.block(mid - half - 0.85, mid + half + 0.85, 13.15, 13.5, V, V + 0.9, trim);
+  f.block(mid - half - 0.12, mid + half + 0.12, top, top + 0.22, -6.12, V + 0.12, trim);
+  portal(f, mid, half, r, spring, V, 11.2);
+  gates(f, mid, 2 * r, 4.6, 0.5);
+  sign(f, "PIER 5", mid, 11.5, 0.9, V + 0.06);
+}
+
 export const piers: Record<string, Design> = {
   "b-pier-1": { floors: 3, build: first },
+  "b-pier-5": { floors: 3, build: fifth },
 };
