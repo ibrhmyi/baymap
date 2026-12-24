@@ -27,4 +27,5 @@ export const cityIcons: CloseUp[] = [
   [-122.4032, 37.8038, -122.4004, 37.8020, 24, 14.6, async () => (await import("./levisPlaza")).levisPlaza],
   [-122.4333, 37.8095, -122.4297, 37.8056, 24, 14.6, async () => (await import("./fortMason")).fortMason],
   [-122.4262, 37.7853, -122.4245, 37.7833, 80, 15, async () => (await import("./assumptionCathedral")).assumptionCathedral],
+  [-122.4106, 37.8019, -122.4099, 37.8012, 60, 14.6, async () => (await import("./peterAndPaul")).peterAndPaul],
 ];
