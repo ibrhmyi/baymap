@@ -420,6 +420,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "betterup",
+  "buildingId": "b-1200-folsom-st",
+  "address": "1200 Folsom St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "bison-ventures",
   "buildingId": "b-1170-gorgas-ave",
   "address": "1170 Gorgas Ave",
@@ -594,6 +600,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "capella-space",
+  "buildingId": "b-438-shotwell-st",
+  "address": "438 Shotwell St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "caplight-technologies-inc",
   "buildingId": "b-531-howard-st",
   "address": "531 Howard St",
@@ -729,6 +741,12 @@
   "orgId": "commure",
   "buildingId": "b-376-brannan-st",
   "address": "376 Brannan St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "complabs",
+  "buildingId": "b-731-sansome-st",
+  "address": "731 Sansome St",
   "reason": "no floor in any source"
  },
  {
@@ -1326,6 +1344,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "highland-technology",
+  "buildingId": "b-650-potrero-ave",
+  "address": "650 Potrero Ave",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "highnote",
   "buildingId": "b-350-bush-st",
   "address": "350 Bush St",
@@ -1437,6 +1461,12 @@
   "orgId": "internet-archive",
   "buildingId": "b-300-funston-ave",
   "address": "300 Funston Ave",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "irhythm",
+  "buildingId": "b-650-townsend-st",
+  "address": "650 Townsend St",
   "reason": "no floor in any source"
  },
  {
@@ -2028,6 +2058,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "opswat",
+  "buildingId": "b-398-kansas-st",
+  "address": "398 Kansas St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "optivolt",
   "buildingId": "b-1501-vermont-st",
   "address": "1501 Vermont St",
@@ -2079,6 +2115,12 @@
   "orgId": "otter-restaurants",
   "buildingId": "b-755-sansome-st",
   "address": "755 Sansome St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "ouster",
+  "buildingId": "b-350-treat-ave",
+  "address": "350 Treat Ave",
   "reason": "no floor in any source"
  },
  {
@@ -2586,6 +2628,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "scality",
+  "buildingId": "b-149-new-montgomery-st",
+  "address": "149 New Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "scopely-explore",
   "buildingId": "b-pier-1",
   "address": "Pier 1",
@@ -2658,6 +2706,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "shennonbio",
+  "buildingId": "b-2325-3rd-st",
+  "address": "2325 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "shine-capital",
   "buildingId": "b-515-pacific-ave",
   "address": "515 Pacific Ave",
@@ -2679,6 +2733,12 @@
   "orgId": "sierra",
   "buildingId": "b-185-berry-st",
   "address": "185 Berry St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "sight-machine",
+  "buildingId": "b-243-vallejo-st",
+  "address": "243 Vallejo St",
   "reason": "no floor in any source"
  },
  {
@@ -3030,6 +3090,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "triumph-labs",
+  "buildingId": "b-90-sheridan-st",
+  "address": "90 Sheridan St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "turo-company",
   "buildingId": "b-111-sutter-st",
   "address": "111 Sutter St",
@@ -3183,6 +3249,12 @@
   "orgId": "wefunder",
   "buildingId": "b-1885-mission-st",
   "address": "1885 Mission St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "westcap",
+  "buildingId": "b-580-pacific-ave",
+  "address": "590 Pacific Ave",
   "reason": "no floor in any source"
  },
  {
