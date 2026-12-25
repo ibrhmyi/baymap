@@ -488,10 +488,78 @@ function atrium(kit: Kit) {
   f.glaze({ u: a, w: b - a, lo: 0.12, hi: floor - 0.45, back, sash: { cols: 12, rows: 2, group: 2, shop: true } });
 }
 
+/**
+ * 575 Market Street, Hertzka & Knowles 1975, built for Standard Oil of
+ * California: a pale tower of single windows, each with a light panel above
+ * and below its glass, on a tall base of projecting portals. The city's 2019
+ * case file for the plaza has measured elevations of the lower storeys on Market
+ * and Stevenson Streets and the architects' views of the sides, which give the
+ * ten foot module, eight windows to the narrow fronts and a portal to every
+ * third one. The long sides are counted from that module. Guesses: the west
+ * side like the plaza side, the colour of the stone, and the top storeys, which
+ * no drawing shows. A row of windows stands to every floor of the map, 39 where
+ * the drawn storeys would make about 36.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2018-004711DNXCUA.pdf
+ */
+function plazaTower(kit: Kit) {
+  const wall = stone(0xc9c2b4), light = stone(0xd9d4c8), sill = metal(0xdcd9d0), bronze = metal(0x6a5d4d), tan = stone(0x97897a), frame = metal(0x33312e);
+  const V = 0.32, back = 0.1, low = 0.12, out = 0.62, step = 9.4, crown = 11.1, floor = kit.storey, rim = kit.deck + 0.5;
+  for (const f of kit.fronts) {
+    const long = f.span > 40, n = long ? 15 : 8, pitch = 2.97, wide = 1.7, first = (f.span - (n - 1) * pitch) / 2;
+    const at = (i: number) => first + i * pitch - wide / 2, [a, b] = f.ends(V);
+    // Upright strips of stone, then the short piece over each window.
+    for (let i = 0; i <= n; i++) f.rect(i ? at(i - 1) + wide : a, i < n ? at(i) : b, step, rim, V, wall);
+    for (let i = 0; i < n; i++) {
+      const u = at(i), w = wide;
+      let from = step;
+      for (let k = 3; k < 42; k++) {
+        const lo = k * floor + 0.42, hi = lo + 3.1;
+        f.rect(u, u + w, from, lo, V, wall);
+        if (kit.bare) {
+          f.rect(u, u + w, lo, lo + 0.5, back, sill);
+          f.rect(u, u + w, hi - 0.42, hi, back, sill);
+        } else {
+          f.rect(u, u + w, lo, hi, back, sill);
+          f.glaze({ u: u + 0.05, w: w - 0.1, lo: lo + 0.5, hi: hi - 0.42, back: back + 0.04, sash: { cols: 1, rows: 1 } });
+        }
+        f.side(u, back, V, lo, hi, wall, 1);
+        f.side(u + w, back, V, lo, hi, wall, -1);
+        f.flat(u, u + w, back, V, lo, wall);
+        from = hi;
+      }
+      f.rect(u, u + w, from, rim, V, wall);
+    }
+    f.parapet(V, kit.top, rim, 0.4, wall, light);
+
+    // The base: a wall set back, and portals that stand out from it.
+    const doors = long ? [1, 4, 7, 10, 13].map((i) => first + i * pitch) : [0.5, 3.5, 6.5].map((i) => first + i * pitch), rear = f.faces(135, 20);
+    const between = doors.slice(1).map((c, i) => (c + doors[i]) / 2);
+    f.wall(-1.3, step, low, light, between.map((c) => ({ u: c - 0.9, w: 1.8, lo: 0.5, hi: 8.5, back: 0.05, ...(rear ? { fill: light } : { sash: { cols: 1, rows: 3, shop: true } }) })));
+    f.flat(0, 0, low, V, step, wall, false, true);
+    for (const c of doors) {
+      const u = c - 3.45, w = 6.9, jamb = 1;
+      f.block(u, u + jamb, -1.3, step, low, out, light);
+      f.block(u + w - jamb, u + w, -1.3, step, low, out, light);
+      f.block(u, u + w, step, crown, low, out, light);
+      const x = u + jamb, across = w - 2 * jamb;
+      if (rear) {
+        f.rect(x, x + across, -1.3, step, low + 0.04, tan);
+        f.rect(x + across - 1.4, x + across - 0.35, 0, 2.3, low + 0.06, bronze);
+        continue;
+      }
+      f.rect(x, x + across, 7.3, step, low + 0.06, bronze);
+      f.glaze({ u: x, w: across, lo: 0.7, hi: 7.3, back: low + 0.05, sash: { cols: 4, rows: 2, group: 2, shop: true } });
+      f.block(x, x + across, 0, 0.7, low, low + 0.3, light);
+      f.block(x, x + across, 2.7, 2.95, low + 0.05, low + 0.2, frame);
+    }
+  }
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
   "b-875-howard-st": { floors: 6, build: howard },
   "b-360-spear-st": { floors: 5, build: digital },
   "b-945-market-st": { floors: 5, build: atrium },
+  "b-575-market-st": { floors: 42, build: plazaTower },
 };
