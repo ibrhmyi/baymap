@@ -119,6 +119,73 @@ function bow(kit: Kit) {
   california.quad([[california.span - 0.5, 0.42, rim], [california.span + 0.42, 0.42, rim], [california.span + 0.42, -0.5, rim], [california.span - 0.5, -0.5, rim]], beige, 7, [[0, 0], [1, 0], [1, 1], [0, 1]]);
 }
 
+/**
+ * 274 Brannan Street, the Hawley Terminal: a warehouse of reinforced concrete
+ * finished in 1924, designed by the engineers Ellison & Russell for M. J.
+ * Hawley. The city's 2016 case file has photographs and measured elevations of
+ * the Brannan Street front and the east side: seven bays of steel sash, two
+ * moulded courses, a parapet with two low gables and a raised middle, white
+ * paint. The openings of the ground floor follow the photograph. Guesses: the
+ * other two walls, which are plain, and the cream of the ground floor. The
+ * billboard tower on the roof is left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2016-003416COA.pdf
+ */
+function hawley(kit: Kit) {
+  const white = stone(0xdcd9d0), trim = stone(0xcbc7bc), cream = stone(0xcfc9b8), dark = metal(0x3f4549), leaf = stone(0x6d7452), door = metal(0xb9b6aa);
+  // Dots of the elevation, 12.4 to the metre.
+  const s = kit.top / 278 * 1.02, h = levels(kit, [883, 813, 771, 729.5, 688, 646, 605].map((e) => (883 - e) * s)), z = (e: number) => h((883 - e) * s);
+  const f = kit.fronts.find((o) => o.faces(135, 8))!, east = kit.fronts.find((o) => o.faces(46, 8))!, V = 0.3, W = 0.28, rim = kit.deck + 0.1;
+  kit.square([f], V);
+  for (const o of kit.fronts) if (o !== f && o !== east) {
+    o.wall(-1.3, rim, W, white);
+    o.parapet(W, kit.top, rim, 0.3, white, tarred);
+  }
+
+  const u = (e: number) => ((e - 270) / 485) * f.span, [left, right] = f.ends(V), back = 0.04;
+  const bays: Point[] = [[283, 339], [348, 406], [415, 473], [482, 541], [550, 607], [617, 674], [684, 740]];
+  const rows: Point[] = [[805, 776], [763, 735], [722, 692], [680, 651], [639, 608]], floors = [813, 771, 729.5, 688, 646, 600];
+  rows.forEach(([lo, hi], k) => {
+    f.wall(z(floors[k]), z(floors[k + 1]), V, white, bays.map(([a, b]) => ({ u: u(a), w: u(b) - u(a), lo: z(lo), hi: z(hi), back, sash: { cols: 5, rows: 4 } })));
+    for (const [a, b] of bays) f.block(u(a) - 0.08, u(b) + 0.08, z(lo) - 0.12, z(lo), V, V + 0.09, white);
+  });
+  // The ground floor: planted recesses, two service doors, the way into the garage.
+  f.wall(-1.3, z(813), V, cream, bays.map(([a, b], i) => ({ u: u(a), w: u(b) - u(a), lo: i < 4 ? z(870) : i < 6 ? 0 : -0.02, hi: z(838), back, fill: i < 4 || i === 6 ? dark : door })));
+  bays.forEach(([a, b], i) => {
+    const [p, q] = [u(a), u(b)], w = q - p, head = z(838);
+    if (i < 4) {
+      f.glaze({ u: p + 0.25, w: w - 0.5, lo: z(870), hi: head - 0.2, back: back + 0.02, sash: { cols: 3, rows: 1, shop: true } });
+      f.block(p + 0.1, q - 0.1, z(870), z(870) + 0.32, back + 0.04, V - 0.02, leaf);
+    } else if (i < 6) {
+      for (const c of [0.27, 0.73]) for (let k = 0; k < 5; k++) f.block(p + (c - 0.17) * w, p + (c + 0.17) * w, head - 0.4 - k * 0.13, head - 0.33 - k * 0.13, back, back + 0.06, dark);
+      f.rect(p, q, head - 1.24, head - 1.18, back + 0.01, dark);
+      f.rect(p + w / 2 - 0.02, p + w / 2 + 0.02, 0, head - 1.2, back + 0.01, dark);
+      for (const e of [p + 0.3, q - 0.36]) f.rect(e, e + 0.04, 0, head - 1.2, back + 0.01, dark);
+    }
+    // Joints that run up from the piers.
+    for (const e of [p - 0.12, q + 0.12]) f.rect(e - 0.02, e + 0.02, -1.3, z(819), V + 0.006, dark);
+  });
+  f.rect(left, right, z(838), z(838) + 0.04, V + 0.006, trim);
+  for (const [lo, hi, out] of [[820, 817, 0.14], [817, 813, 0.32], [813, 811, 0.24]]) f.band(z(lo), z(hi), V, V + out, trim);
+  for (const [lo, hi, out] of [[601, 598, 0.12], [598, 594, 0.26]]) f.band(z(lo), z(hi), V, V + out, trim);
+
+  // The parapet, its outline as measured.
+  const line: Point[] = [[300, 574], [343, 563], [388, 574.5], [418, 577], [418, 580], [474, 580], [474, 553], [512, 545], [549, 553], [549, 581], [604, 581], [604, 577], [636, 574.5], [677, 563], [720, 574]];
+  f.gable([[left, z(575)], ...line.map(([a, b]): Point => [u(a), z(b)]), [right, z(575)]], z(600), V, 0.35, white, trim);
+
+  // The east side, its windows walled up behind the glass when the neighbour rose.
+  const b = (e: number) => ((e - 306) / 619) * east.span, y = (e: number) => h((472 - e) * s);
+  const five = [479, 547, 615.5, 683.5, 751.5], opening = (lo: number, hi: number, half: number, cols: number) => five.map((c) => ({ u: b(c - half), w: b(c + half) - b(c - half), lo: y(lo), hi: y(hi), back: 0.1, sash: { cols, rows: 2 } }));
+  const strip = (lo: number, hi: number, holes: Parameters<Front["wall"]>[4]) => east.wall(lo, hi, W, white, holes);
+  strip(-1.3, y(402), opening(427, 405, 26, 4));
+  strip(y(402), y(360), opening(386, 371, 15, 2));
+  strip(y(360), y(318), opening(344, 330, 15, 2));
+  strip(y(318), y(276), opening(302, 288, 15, 2));
+  strip(y(276), y(235), opening(268, 239, 26, 4));
+  strip(y(235), rim, [{ u: b(318), w: b(355) - b(318), lo: y(217), hi: y(203), back: 0.1, sash: { cols: 2, rows: 1 } }, ...opening(227, 197, 26, 4)]);
+  east.parapet(W, kit.top, rim, 0.3, white, tarred);
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
+  "b-274-brannan-st": { floors: 6, build: hawley },
 };
