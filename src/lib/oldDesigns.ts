@@ -19,6 +19,7 @@ import { exchangeDesign } from "./exchange";
 import { pier70 } from "./pier70";
 import { landmark7 } from "./audiffred";
 import { telegraphs } from "./postalTelegraph";
+import { brannan270 } from "./brannan270";
 import { schwabacherDesign } from "./schwabacher";
 import { greyhoundDesign } from "./greyhound";
 import { centers } from "./spurFront";
@@ -875,6 +876,7 @@ export const designs: Record<string, Design> = {
   ...pier70,
   ...exchangeDesign,
   ...schwabacherDesign,
+  ...brannan270,
   ...greyhoundDesign,
   ...chinaBasinDesign,
   ...towers,

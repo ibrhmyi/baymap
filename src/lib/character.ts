@@ -198,7 +198,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-1515-3rd-st": ["commons", 0x9c8468, 0x8a9aa2],
   "b-1800-owens-st": ["glass", 0xb4babd],
   "b-550-terry-a-francois-blvd": ["glass", 0xc4c3bd, 0x86a0a8], // STUDIOS, 2002: covered in glass; the tints are guesses
-  "b-270-brannan-st": ["glass", 0x8c857c, 0x8099a5],
+  "b-270-brannan-st": ["frame", 0x8f5341, 0x7b929d], // Pfau Long, 2016: red terracotta and curtain wall. See brannan270.ts
   "b-505-brannan-st": ["glass", 0x565b60, 0x6f8792],
   // The shipyard's powerhouse, Weeks, 1912: concrete; and its office, Percy & Hamilton, 1896: brick. See pier70.ts
   "b-580-20th-st": ["loft", 0xcbbfa8],
@@ -297,6 +297,7 @@ export const DRESSED = new Set([
   "b-444-de-haro-st", "b-560-20th-st", "b-580-20th-st",
   "b-340-bryant-st",
   "b-180-townsend-st",
+  "b-270-brannan-st",
   "b-1111-8th-st",
   "b-100-potrero-ave",
   "b-601-townsend-st",
