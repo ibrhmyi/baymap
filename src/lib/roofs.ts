@@ -25,6 +25,9 @@ const GODDESSES = "b-580-california-st";
 /** Roofs drawn from life in the building's own design, with nothing typical added. */
 const SURVEYED = new Set(["b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
 
+/** Their lower roofs are planted terraces: mission201.ts. */
+const PLANTED = new Set(["b-201-mission-st"]);
+
 type RGB = [number, number, number];
 type Part = { polygon: Point[][]; base: number; top: number; at: Point };
 type Disc = [x: number, y: number, radius: number];
@@ -270,7 +273,7 @@ export function roofMesh(site: Site, parts: Part[], marks: Mark[], bare = false)
     const taken: Disc[] = part.top >= Math.max(...parts.map((p) => p.top)) ? [...logos] : [];
     const spots: Point[] = [];
     const along = outer.map(([x, y]) => x * cos + y * sin), over = outer.map(([x, y]) => y * cos - x * sin);
-    if (!SURVEYED.has(site.id)) for (let u = Math.min(...along) + 1.5; u < Math.max(...along); u += 2.6)
+    if (!SURVEYED.has(site.id) && !(higher.length && PLANTED.has(site.id))) for (let u = Math.min(...along) + 1.5; u < Math.max(...along); u += 2.6)
       for (let v = Math.min(...over) + 1.5; v < Math.max(...over); v += 2.6)
         spots.push([u * cos - v * sin, u * sin + v * cos]);
     const middle = [0, 1].map((k) => outer.reduce((n, p) => n + p[k], 0) / outer.length) as Point;
