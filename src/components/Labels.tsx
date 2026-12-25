@@ -13,9 +13,9 @@ import {
 } from "../lib/catalog";
 import { buildingAnchor } from "../lib/buildingAnchor";
 import {
+  ahead,
   anchorer,
   givesWay,
-  inFront,
   overlaps,
   pinBox,
   type PinBox,
@@ -226,9 +226,17 @@ function project(
     // Results come nearest first. Our roof behind another building is
     // hidden; if the ray misses our roof altogether (an odd footprint),
     // compare how far each building is from the camera.
+    const outline = (g: GeoJSON.Geometry) =>
+      g.type === "Polygon"
+        ? g.coordinates[0]
+        : g.type === "MultiPolygon"
+          ? g.coordinates[0][0]
+          : [];
     const hits = map.queryRenderedFeatures([x, y], {
       layers: ["org-buildings", "sculpted-occluder", "context-buildings", "vacant-buildings"],
     });
+    // Up close, a building at the camera's back seems to cover the whole view.
+    while (hits.length && outline(hits[0].geometry).every((p) => ahead(map, p) < 5)) hits.shift();
     const isOwn = (f: (typeof hits)[number]) =>
       f.properties.id !== undefined && f.properties.id === own;
     if (!hits.length || isOwn(hits[0])) return false;
@@ -236,13 +244,7 @@ function project(
     const [front] = hits;
     const other = byId.get(String(front.properties.id));
     if (other) return distance(other.center) < distance(foot.center);
-    const g = front.geometry;
-    const ring =
-      g.type === "Polygon"
-        ? g.coordinates[0]
-        : g.type === "MultiPolygon"
-          ? g.coordinates[0][0]
-          : [];
+    const ring = outline(front.geometry);
     return ring.length > 0 && Math.max(...ring.map(distance)) < distance(foot.center);
   }
   /** Where a pin may stand: mid-roof, else a part of the roof still in view. */
@@ -580,8 +582,7 @@ export function Labels({
           box: pinBox(x, y, b.half ?? 0, b.up, b.down),
           away: "away" in nodes[i].dataset,
           visible:
-            x >= 0 && x <= width && y >= 0 && y <= height &&
-            inFront(map, b.foot),
+            x >= 0 && x <= width && y >= 0 && y <= height,
         };
       });
       givesWay(pins).forEach((out, i) => nodes[i].toggleAttribute("data-away", out));

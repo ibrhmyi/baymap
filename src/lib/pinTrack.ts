@@ -26,12 +26,15 @@ export function overlaps(a: PinBox, b: PinBox, padX = 0, padY = padX) {
  * Up close a tall tower's top leaves the screen (or hides under the top bar)
  * while the tower still fills the view. Its pin then slides down to the
  * highest point of the tower still in view, `ceiling` pixels from the top.
+ * A building at the camera's back has no place on screen: NaN.
  */
 export function anchorer(map: CityMap, ceiling: number) {
   const toScreen = projector(map);
   const known = new Map<string, Point>();
   function find({ center, heightM }: Foot): Point {
-    const top = projectHeight(map, center, heightM, toScreen);
+    const clear = reach(map, center) - 5;
+    if (clear < 0) return [NaN, NaN];
+    const top = projectHeight(map, center, Math.min(heightM, clear), toScreen);
     if (top[1] >= ceiling) return top;
     const ground = toScreen(center);
     if (!Number.isFinite(ground.y) || ground.y <= ceiling + 40) return top;
@@ -47,18 +50,24 @@ export function anchorer(map: CityMap, ceiling: number) {
   return { anchor, toScreen };
 }
 
-/** False for a roof beside or behind the camera, which projects mirrored. */
-export function inFront(map: CityMap, { center, heightM }: Foot) {
+/** Metres ahead of the camera along the ground; less than nothing at its back. */
+export function ahead(map: CityMap, [lng, lat]: number[]) {
   const camera = map.transform.getCameraLngLat();
-  const pitch = (map.getPitch() * Math.PI) / 180;
   const bearing = (map.getBearing() * Math.PI) / 180;
-  const east =
-    (center[0] - camera.lng) * 111195 * Math.cos((camera.lat * Math.PI) / 180);
-  const north = (center[1] - camera.lat) * 111195;
-  const ahead = east * Math.sin(bearing) + north * Math.cos(bearing);
-  const below = map.transform.getCameraAltitude() - heightM;
-  return ahead * Math.sin(pitch) + below * Math.cos(pitch) > 1;
+  const east = (lng - camera.lng) * 111195 * Math.cos((camera.lat * Math.PI) / 180);
+  return east * Math.sin(bearing) + (lat - camera.lat) * 111195 * Math.cos(bearing);
 }
+
+/** How high above this spot things stay ahead of the camera, in metres.
+ *  Anything beside or behind it projects mirrored. */
+function reach(map: CityMap, center: Point) {
+  const pitch = (map.getPitch() * Math.PI) / 180;
+  return map.transform.getCameraAltitude() + (ahead(map, center) * Math.sin(pitch) - 1) / Math.cos(pitch);
+}
+
+/** False for a roof beside or behind the camera. */
+export const inFront = (map: CityMap, { center, heightM }: Foot) =>
+  heightM < reach(map, center);
 
 /**
  * Which pins to show in one frame of a moving map, most important first. The
