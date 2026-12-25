@@ -199,9 +199,9 @@ export const close = `// glsl
     vec3 stone = albedo*(.64+.28*diffKey+.19*trim-.11*seam(level,.06));
     lit = mix(interior,stone,max(reveal,1.-smoothstep(.08,.28,abs(level-5.))));
   } else if (mat == 12) {
-    // The Ferry Building's four dials run from 0 to 7 m along their wall.
-    bool ferry = pos.y>0.;
-    vec2 clock = ferry ? vec2(38.,3.5) : pos.z>36. ? vec2(40.,2.4) :
+    // The Ferry Building's four dials run from 0 to 7 m along their wall; the highest are 33 New Montgomery's.
+    bool ferry = pos.y>0. && pos.z<90.;
+    vec2 clock = ferry ? vec2(38.,3.5) : pos.z>90. ? vec2(102.55,2.7) : pos.z>36. ? vec2(40.,2.4) :
       pos.z>20. ? vec2(29.6,1.22) : vec2(10.7,.457);
     vec2 dial = vec2(ferry ? pos.x-3.5 : pos.x,pos.z-clock.x)/clock.y;
     float radius = length(dial);

@@ -47,6 +47,7 @@ const closest: CloseUp[] = [
   [-122.3917, 37.7914, -122.3902, 37.7902, 12, 14.6, async () => (await import("./gapBase")).gapBase],
   [-122.40065, 37.79124, -122.39958, 37.7902, 97, 14.6, async () => (await import("./crownZellerbach")).crownZellerbach],
   [-122.40624, 37.78184, -122.40518, 37.78098, 134, 14.6, async () => (await import("./natoma415")).natoma415],
+  [-122.40152, 37.7885, -122.40138, 37.78838, 122, 14.6, async () => (await import("./newMontgomery33")).newMontgomery33],
   [-122.40813, 37.78988, -122.40757, 37.78937, 98, 14.6, async () => (await import("./sutter450")).sutter450],
   [-122.40175, 37.78662, -122.401, 37.78592, 138, 14.6, async () => (await import("./museumTower")).museumTower],
   [-122.3985, 37.79247, -122.39768, 37.792, 110, 14.6, async () => (await import("./market388")).market388],
