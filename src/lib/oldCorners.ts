@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
 import type { Front, Kit } from "./oldFronts";
-import { column, levels, metal, stone, tarred } from "./oldPaint";
+import { column, letters, levels, metal, stone, tarred } from "./oldPaint";
 
 /** More company buildings whose street fronts are measured in the city's case files. */
 
@@ -279,8 +279,119 @@ function howard(kit: Kit) {
   alley.band(z(16.6), z(17.5), V, V + 0.07, light);
 }
 
+/**
+ * 360 Spear Street, on the corner of Harrison Street: five storeys of white
+ * painted concrete on a grey base, the corner bay raised one storey more. The
+ * city's 2015 case file has the architects' photographs from eight sides and
+ * their floor plans, which give the thirteen bays of Spear Street, the six of
+ * Harrison Street and what stands behind each opening of the ground floor.
+ * Heights are judged from the photographs. Guesses: the walls towards Main
+ * Street and the tower at 301 Main, plain here. The blue sign panels at the
+ * corner, the slope of Harrison Street and the plant on the roof are left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2013.1511OFA.pdf
+ */
+function digital(kit: Kit) {
+  const white = stone(0xd8d6ce), grey = stone(0x6a6c6e), plinth = stone(0x77797a), panel = metal(0xa9b2ba), line = metal(0xb9bcbd), slat = metal(0x7d8385), dark = metal(0x3b4043);
+  const spear = kit.fronts.find((f) => f.faces(45, 8) && f.span > 60)!, harrison = kit.fronts.find((f) => f.faces(135, 8) && f.span > 20)!, corner = kit.fronts.find((f) => f.faces(135, 8) && f.span < 12)!;
+  const V = 0.28, back = 0.08, base = 5.6, first = 5.9, storey = (kit.top - first) / 4, rim = kit.deck + 0.1, crown = rim + 3.1;
+  // The tall ground floor takes two of the map's floors.
+  const h = levels(kit, [0, first / 2, ...[0, 1, 2, 3, 4].map((k) => first + k * storey)]);
+  kit.square([spear, harrison, corner], V);
+  for (const f of kit.fronts) if (f !== spear && f !== harrison && f !== corner) f.wall(-1.3, rim, V, white);
+  for (const f of kit.fronts) if (f !== corner) f.parapet(V, kit.top, rim, 0.3, white, line);
+
+  const tower = 6.8;
+  /** The four storeys between two points: a wide window or a pair of narrow ones to a bay. */
+  const storeys = (f: Front, bays: { at: number; w: number; wide?: boolean }[], from: number, to: number) => {
+    for (let k = 0; k < 4; k++) {
+      const z = (part: number) => h(first + (k + part) * storey), top = k < 3 ? z(1) : rim;
+      const narrow = bays.filter((b) => !b.wide).flatMap(({ at, w }) => [0.34, 0.66].map((c) => ({ u: at + c * w - 0.5, w: 1, lo: z(0.27), hi: z(0.8), back, sash: { cols: 1, rows: 2, white: true } })));
+      const wide = bays.filter((b) => b.wide).map(({ at, w }) => ({ u: at + 0.1 * w, w: 0.8 * w, lo: z(0.005), hi: z(0.8), back }));
+      f.wall(k ? z(0) : h(base), top, V, white, [...narrow, ...wide], from, to);
+      for (const o of wide) {
+        f.glaze({ ...o, lo: z(0.29), sash: { cols: 3, rows: 1, white: true } });
+        f.rect(o.u, o.u + o.w, o.lo, z(0.29), back, panel);
+        for (const t of [1 / 3, 2 / 3]) f.rect(o.u + o.w * t - 0.025, o.u + o.w * t + 0.025, o.lo, z(0.29), back + 0.01, line);
+      }
+    }
+  };
+  const louvre = (f: Front, u0: number, u1: number, lo: number, hi: number) => {
+    f.rect(u0, u1, lo, hi, back, dark);
+    const n = Math.round((hi - lo) / 0.26);
+    for (let i = 0; i < n; i++) f.block(u0, u1, lo + ((i + 0.2) * (hi - lo)) / n, lo + ((i + 0.75) * (hi - lo)) / n, back, back + 0.07, slat);
+    for (const u of [u0, (u0 + u1) / 2 - 0.04, u1 - 0.08]) f.block(u, u + 0.08, lo, hi, back, back + 0.09, line);
+  };
+  /** Frosted glass over louvres, as at the corner. */
+  const screen = (f: Front, u0: number, u1: number) => {
+    louvre(f, u0, u1, 0.1, 1.5);
+    f.rect(u0, u1, 0, 0.1, back, grey);
+    f.glaze({ u: u0, w: u1 - u0, lo: 1.5, hi: h(base), back, sash: { cols: 2, rows: 2, white: true, shop: true } });
+  };
+  const foot = (f: Front, holes: Point[], lows: number[], from: number, to: number) => {
+    f.wall(-1.3, h(base), V, grey, holes.map(([a, b], i) => ({ u: a, w: b - a, lo: lows[i], hi: h(base), back })), from, to);
+    // A slightly thicker plinth between the openings.
+    let u = from;
+    for (const [i, [a, b]] of holes.entries()) if (!lows[i]) {
+      f.block(u, a, 0, 1.55, V, V + 0.06, plinth);
+      u = b;
+    }
+    f.block(u, to, 0, 1.55, V, V + 0.06, plinth);
+  };
+
+  // Spear Street, the raised corner on its left.
+  const [left, right] = spear.ends(V), bay = (spear.span - tower) / 12, at = (i: number) => (i ? tower + (i - 1) * bay : 0);
+  storeys(spear, Array.from({ length: 13 }, (_, i) => ({ at: at(i), w: i ? bay : tower, wide: i > 0 && i < 12 })), left, right);
+  const doors = Array.from({ length: 13 }, (_, i): Point => (i ? [at(i) + 0.1 * bay, at(i) + 0.9 * bay] : [1.9, 5]));
+  foot(spear, doors, doors.map(() => 0), left, right);
+  doors.forEach(([a, b], i) => {
+    const top = h(base);
+    if (i < 4) screen(spear, a, b);
+    else if (i === 4 || i === 5 || i === 8) {
+      // Roller grilles: the garage and the loading dock.
+      spear.rect(a, b, 0, top, back, dark);
+      for (let k = 0; k < 16; k++) spear.rect(a, b, 0.15 + k * 0.29, 0.25 + k * 0.29, back + 0.02, slat);
+      spear.block(a, b, 4.75, top, back, V - 0.02, grey);
+    } else if (i === 6 || i === 7) {
+      spear.glaze({ u: a, w: b - a, lo: 0, hi: top, back, sash: { cols: 4, rows: 2, white: true, shop: true } });
+      for (const u of [a, a + 0.4]) spear.block(u, u + 0.1, 0, top, back, V - 0.04, line);
+      if (i === 6) {
+        spear.block(a - 0.4, b + 0.2, 3.1, 3.24, V, V + 2.1, metal(0x9fc3cf));
+        spear.block(a - 0.4, b + 0.2, 3.02, 3.1, V + 2, V + 2.1, line);
+        letters(spear, "360", (a + b) / 2 - 0.8, 3.26, 0.62, V + 2.06, line);
+      }
+    } else louvre(spear, a, b, 0, top);
+  });
+
+  // Harrison Street: a pair, four wide windows, then the corner.
+  const [h0, h1] = harrison.ends(V), step = harrison.span / 5;
+  storeys(harrison, Array.from({ length: 5 }, (_, i) => ({ at: i * step, w: step, wide: i > 0 })), h0, h1);
+  const high = Array.from({ length: 5 }, (_, i): Point => [(i + 0.1) * step, (i + 0.9) * step]);
+  foot(harrison, high, high.map(() => 3.3), h0, h1);
+  for (const [a, b] of high) louvre(harrison, a, b, 3.3, h(base));
+  const [c0, c1] = corner.ends(V);
+  storeys(corner, [{ at: 0, w: corner.span }], c0, c1);
+  foot(corner, [[3.2, 6.6]], [0], c0, c1);
+  screen(corner, 3.2, 6.6);
+  corner.block(1.4, corner.span - 0.6, h(base) - 0.02, h(base) + 0.14, V, V + 1.5, line);
+
+  // Joints in the parapet over every pier, and the raised corner with its own pairs.
+  for (let i = 1; i < 13; i++) spear.rect(at(i) - 0.03, at(i) + 0.03, rim - 0.75, rim, V + 0.01, line);
+  for (let i = 1; i < 5; i++) harrison.rect(i * step - 0.03, i * step + 0.03, rim - 0.75, rim, V + 0.01, line);
+  for (const [f, a, b, w] of [[spear, left, tower, tower], [corner, 0, c1, corner.span]] as const) {
+    f.wall(rim, crown, V, white, [0.34, 0.66].map((c) => ({ u: c * w - 0.5, w: 1, lo: rim + 0.2, hi: rim + 2.25, back, sash: { cols: 1, rows: 2, white: true } })), a, b);
+    f.block(a, b, rim - 0.08, rim + 0.02, V, V + 0.05, white);
+    f.block(a, b, crown, crown + 0.12, V - 0.35, V + 0.04, line);
+  }
+  // Its two sides over the roof, and its own roof.
+  const deep = corner.span - 0.02;
+  spear.side(tower, -deep, V, rim, crown, white, 1);
+  spear.quad([[tower, -deep, rim], [0, -deep, rim], [0, -deep, crown], [tower, -deep, crown]], white, kit.heading(spear.n.map((n) => -n) as Point), [[0, 0], [tower, 0], [tower, 3], [0, 3]]);
+  spear.flat(0, tower, -deep, V, crown, tarred, true);
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
   "b-875-howard-st": { floors: 6, build: howard },
+  "b-360-spear-st": { floors: 5, build: digital },
 };
