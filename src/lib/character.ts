@@ -134,6 +134,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-345-california-st": ["granite", 0xc4c1bb, 0x6d838c], // SOM, 1986: grey and white granite
   "b-303-2nd-st": ["granite", 0xc6bbad], // built 1988, a year the roll lacks; the stone itself is a guess
   "b-650-california-st": ["crate", 0xe8e4d9], // Hartford Building, SOM, 1964: glass set deep in a grid of white precast
+  "b-50-hawthorne-st": ["glass", 0xb4bbbe, 0x7e98a4], // 1964; a curtain wall in place of its precast front since 2014, SOM; the tints are guesses
   "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
   "b-45-fremont-st": ["frame", 0xcabda4],
   "b-575-market-st": ["piers", 0xcfc3ac],
