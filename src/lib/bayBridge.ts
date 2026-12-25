@@ -12,14 +12,17 @@ import { MAT_DECK, MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE } from "./mat
  * anchorage in the bay. Tower positions and height (160 m) are OpenStreetMap's,
  * the cables hang 66 feet apart in the plane of the two deck trusses. The Bay
  * Lights hang on the northern cables along the whole 1.8 miles, as relit in
- * March 2026.
+ * March 2026. West of the cable bent the two decks run on, one over the other,
+ * through truss spans to the anchorage in the foot of Rincon Hill, whose outline
+ * is OpenStreetMap's. Behind it the lower road comes down to the ground.
  *
  * East Span (2013): one cable, anchored in the east end of the decks, looped
  * over a single tower and round the west end. The nineteen cross beams and the
  * bicycle path are where OpenStreetMap maps them. The tower is four steel
  * shafts joined by shear links at twenty levels and braces at eight.
  *
- * Guesses: how many panels of bracing each 1936 tower has, the section of the
+ * Guesses: the two bents between the streets that carry the spans at Rincon
+ * Hill and the shape of the bent there, how high the cables enter the anchorage, how many panels of bracing each 1936 tower has, the section of the
  * shafts and how they taper, and the shape of the lamps.
  */
 export const bayBridge: typeof LANDMARK_BUILDERS = [["Bay Bridge", build]];
@@ -74,27 +77,159 @@ function westSpan(g: GeoBuilder, ax: Axis) {
     g.box(f, w4, s * 13.2, half * 1.7, 4.4, deck - 10, deck + 4, concrete, MAT_STONE, seam);
     g.box(f, w4, s * 13.2, half * 0.8, 3.4, deck + 4, deck + 7, concrete, MAT_STONE, seam);
   }
-  for (const x of [-side, length + side]) {
-    g.box(f, x, 0, 30, 26, 0, deck - 9.6, concrete, MAT_STONE, seam);
-    for (const s of signs) g.box(f, x, s * 13, 26, 4, deck - 14, deck + 9, concrete, MAT_STONE, seam);
-  }
+  g.box(f, length + side, 0, 30, 26, 0, deck - 9.6, concrete, MAT_STONE, seam);
+  for (const s of signs) g.box(f, length + side, s * 13, 26, 4, deck - 14, deck + 9, concrete, MAT_STONE, seam);
+  rinconHill(g, ax);
+  approach(g, ax, [[end, 0, deck, deck - 8], [end + 45, 0, 60, 52], [2650, -3, 59, 51], [2700, -3, 59, 51]], [
+    [2549, 44], [2580, 45], [2605, 45], [2630, 46], [2700, 46],
+  ]);
 
   // Yerba Buena's two portals sit against the steep sides of the ridge.
   // Extend the concrete lining into the hill so the entrances stay seated
   // as the elevation tiles change resolution.
-  for (const x of [2654, 2827]) {
-    for (const s of signs) g.box(f, x, -3 + s * 13, 30, 2, 49, 66.5, concrete, MAT_STONE);
-    g.box(f, x, -3, 31, 29, 66, 68.4, seam, MAT_STONE);
+  for (const x of [2664, 2826]) {
+    for (const s of signs) g.box(f, x, -3 + s * 13, 24, 2, 49, 66.5, concrete, MAT_STONE);
+    g.box(f, x, -3, 25, 29, 66, 68.4, seam, MAT_STONE, [0.12, 0.15, 0.13]);
   }
 
   for (const s of signs) {
     const c = s * CABLE, out = s * 12.6;
-    drape(g, ax, [-side, out, deck + 9], [0, c, top + 1], 14, 20, s > 0);
+    drape(g, ax, [-side, out, deck + 4.6], [0, c, top + 1], 14, 20, s > 0);
     drape(g, ax, [0, c, top + 1], [main, c, top + 1], 91, 38, s > 0);
     drape(g, ax, [main, c, top + 1], [near + 6, out, deck + 5], 14, 20, s > 0);
     drape(g, ax, [far - 6, out, deck + 5], [length - main, c, top + 1], 14, 20, s > 0);
     drape(g, ax, [length - main, c, top + 1], [length, c, top + 1], 91, 38, s > 0);
     drape(g, ax, [length, c, top + 1], [length + side, out, deck + 9], 14, 20, s > 0);
+  }
+}
+
+/**
+ * Station along the axis, offset, and the height of the upper and lower road.
+ * A smooth curve runs through the stations.
+ */
+type Station = [number, number, number, number];
+
+function along(stations: Station[], x: number): Station {
+  const next = stations.findIndex((s) => s[0] > x);
+  const i = next < 0 ? stations.length - 2 : Math.max(0, next - 1);
+  const [p, a, b, q] = [-1, 0, 1, 2].map((k) => stations[Math.min(stations.length - 1, Math.max(0, i + k))]);
+  const h = b[0] - a[0], t = (x - a[0]) / h;
+  return a.map((v, k) => {
+    if (!k) return x;
+    const from = ((b[k] - p[k]) / (b[0] - p[0])) * h, to = ((q[k] - v) / (q[0] - a[0])) * h;
+    return v + t * (from + t * (3 * (b[k] - v) - 2 * from - to + t * (from + to - 2 * (b[k] - v))));
+  }) as Station;
+}
+
+/**
+ * Both roads beyond the suspended spans. A truss carries them up to `spans`,
+ * and posts from there on. `fill` gives the foot of the walls that hold the
+ * lower road where it stands on the ground.
+ */
+function approach(g: GeoBuilder, { f, at }: Axis, stations: Station[], fill: Point[], spans?: number) {
+  const start = stations[0][0], end = stations[stations.length - 1][0];
+  const count = 2 * Math.round((end - start) / 18.3), step = (end - start) / count;
+  const cuts = Array.from({ length: count + 1 }, (_, i) => {
+    const [x, y, top, low] = along(stations, start + i * step);
+    // The ends stand square to the straight bridge they join.
+    const ahead = along(stations, Math.min(end, x + 1)), back = along(stations, Math.max(start, x - 1));
+    const turn = i === 0 || i === count ? 0 : (ahead[1] - back[1]) / (ahead[0] - back[0]);
+    const slip = -turn / Math.hypot(1, turn), square = 1 / Math.hypot(1, turn);
+    return { x, y, top, low, p: (off: number, z: number): Vec3 => [x + off * slip, y + off * square, z] };
+  });
+  const floor = (x: number) => {
+    const i = Math.max(1, fill.findIndex((p) => p[0] >= x));
+    const [a, b] = [fill[i - 1], fill[i]];
+    return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+  };
+  const bar = (a: Vec3, b: Vec3, r: number, color = truss) => g.strutLngLat(at(...a), at(...b), r, color, MAT_STEEL);
+  cuts.slice(1).forEach((b, i) => {
+    const a = cuts[i];
+    const strip = (o1: number, o2: number, z: (c: typeof a, outer: boolean) => number, color: RGB, mat = MAT_STEEL) =>
+      g.panel(f, a.p(o1, z(a, false)), b.p(o1, z(b, false)), b.p(o2, z(b, true)), a.p(o2, z(a, true)), color, mat);
+    for (const road of ["top", "low"] as const) {
+      g.roadway(f, a.p(-9.4, a[road]), b.p(-9.4, b[road]), b.p(9.4, b[road]), a.p(9.4, a[road]), a.x, b.x, 9.4, false);
+      strip(9.4, -9.4, (c) => c[road] - 1.2, BAY_STEEL);
+      for (const s of signs) {
+        strip(s * 9.4, s * 9.4, (c, up) => c[road] + (up ? 0.95 : -1.2), BAY_STEEL);
+        strip(s * 9.4, s * 9.05, (c) => c[road] + 0.95, BAY_STEEL);
+        strip(s * 9.05, s * 9.05, (c, up) => c[road] + (up ? 0.95 : 0), BAY_STEEL);
+      }
+    }
+    for (const s of signs) strip(s * 7.35, s * 7.05, (c) => c.top - 1.36, lamp, MAT_EMISSIVE);
+    const x = (a.x + b.x) / 2;
+    if (spans !== undefined && x > spans) {
+      for (const s of signs) {
+        const o = s * CABLE;
+        for (const [dz, r] of [[-0.45, 0.5], [-8.8, 0.5]]) bar(a.p(o, a.top + dz), b.p(o, b.top + dz), r);
+        bar(a.p(o, a.top - 8.6), a.p(o, a.top - 0.8), 0.36);
+        const [lo, hi] = i % 2 ? [b, a] : [a, b];
+        bar(lo.p(o, lo.top - 8.5), hi.p(o, hi.top - 0.8), 0.38);
+      }
+    } else {
+      // Walls down to the ground, and a pair of columns under the upper road.
+      for (const s of signs) {
+        if (x > fill[0][0] && x < fill[fill.length - 1][0])
+          strip(s * 9.7, s * 9.7, (c, up) => (up ? c.low + 1.1 : floor(c.x)), concrete, MAT_STONE);
+        if (i % 2 === 0) bar(a.p(s * 9.85, a.low - 1), a.p(s * 9.85, a.top - 0.4), 0.5, concrete);
+      }
+      if (i % 2 === 0) bar(a.p(-9.9, a.top - 1.9), a.p(9.9, a.top - 1.9), 0.62, concrete);
+    }
+  });
+  // Lamps keep the bridge's own rhythm, where the road shader pools their light.
+  for (let x = Math.ceil((start - 26) / 52) * 52 + 26; x < end; x += 52) {
+    const [, y, z] = along(stations, x);
+    for (const s of signs) mast(g, f, [x, y + s * 9.2, z + 0.9], -s, 9);
+  }
+}
+
+/** From the shore to Rincon Hill: the cable bent, the truss spans, the anchorage. */
+function rinconHill(g: GeoBuilder, ax: Axis) {
+  const { f, at } = ax;
+  const { side, deck } = BAY;
+  const front = -613.8;
+  const road: Station[] = [
+    [-842, 30, 29.5, 25], [-789, 17, 35.5, 28.5], [-740, 6, 38.4, 28.6], [-700, 1, 41, 30.8], [-666, -2, 43.2, 34.6],
+    [-613, -3, 47.4, 39.4], [-580, -3, 50, 42], [-440, 0, 59.8, 51.8], [-side - 12, 0, deck, deck - 8],
+  ];
+  approach(g, ax, road, [[-790, 25], [-740, 22], [-700, 20], [-675, 17], [-660, 8], [front, 8]], front);
+
+  // The bent: the cables bend over its heads, outside the trusses.
+  const bent = -side - 3;
+  g.box(f, bent, 0, 10.4, 32.4, 0, 9, concrete, MAT_STONE, seam);
+  for (const s of signs) {
+    g.frustum(f, bent, s * 13.2, 6.4, 3.4, 9, 3.6, 2.6, deck + 3.6, BAY_STEEL, MAT_STEEL, 0, BAY_STEEL, 0, -s * 0.4);
+    g.box(f, bent, s * 12.7, 5, 3.2, deck + 3.6, deck + 4.4, truss, MAT_STEEL);
+    g.box(f, bent + 1, s * 12.6, 3.2, 2.2, deck + 4.4, deck + 5.6, BAY_STEEL, MAT_STEEL);
+  }
+  const brace = (lo: number, hi: number) => {
+    for (const s of signs) g.strutLngLat(at(bent, s * 12, lo), at(bent, -s * 12, hi), 0.7, BAY_STEEL, MAT_STEEL);
+    g.box(f, bent, 0, 3, 24.4, hi + 0.6, hi + 3, truss, MAT_STEEL);
+  };
+  brace(10, 28);
+  brace(31.6, deck - 13);
+
+  // Two more carry the truss, clear of Spear, Main and Beale Streets.
+  for (const x of [-432, -539]) {
+    const [, y, top] = along(road, x), under = top - 9.4;
+    g.box(f, x, y, 7, 28, 0, 7, concrete, MAT_STONE, seam);
+    for (const s of signs) {
+      g.frustum(f, x, y + s * 11, 3.6, 2.8, 7, 2.6, 2.2, under, BAY_STEEL, MAT_STEEL, 0, BAY_STEEL, 0, -s * 0.9);
+      g.strutLngLat(at(x, y + s * 10.6, 8), at(x, y - s * 9.8, under - 3), 0.55, BAY_STEEL, MAT_STEEL);
+    }
+    g.box(f, x, y, 2.8, 22.6, under - 2.6, under - 0.4, truss, MAT_STEEL);
+  }
+
+  // The anchorage steps down the end of the hill. Each cable runs into its own housing.
+  for (const [from, to, top, wide] of [[-663.5, -637, 32.4, 22], [-639, front, 35.2, 23]])
+    g.box(f, (from + to) / 2, -2.6, to - from, wide, 2, top, concrete, MAT_STONE, seam);
+  for (const s of signs) {
+    g.box(f, -636, -2.6 + s * 13.6, 44, 6, 2.2, 24, concrete, MAT_STONE, seam);
+    g.box(f, -640, -2.6 + s * 13.6, 34, 4.8, 23.7, 29, concrete, MAT_STONE, seam);
+    for (const x of [-655, -645, -635, -625]) g.box(f, x, -2.6 + s * 16.5, 3.4, 0.9, 2.4, 22.6, concrete, MAT_STONE);
+    const [a, b] = [at(-side, s * 12.6, deck + 4.6), at(-624, -2.6 + s * 13.6, 25.4)];
+    g.strutLngLat(a, b, 0.58, BAY_STEEL, MAT_STEEL);
+    g.lineLngLat(a, b, BAY_STEEL, 0.8);
   }
 }
 

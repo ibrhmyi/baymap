@@ -1320,19 +1320,9 @@ export const BAY = { main: 704, side: 353, deck: 62, top: 160 };
 /** The East Span: its tower, west pier and east anchorage along the axis. */
 export const SAS = { tower: 209.6, west: 30, east: 606, deck: 48, top: 157.5 };
 
-/** Both roads of the bridge, shared by the skyline and the full model. */
+/** The axes and the eastern roads, shared by the skyline and the full model. */
 export function bayRoads(g: GeoBuilder) {
   const west = bridgeAxis(g, BAY_W2, BAY_W6);
-  // OpenFreeMap z14 I-80 centre lines projected onto the W2–W6 axis.
-  // Bed the western end into the 3DEP surface at Rincon Hill.
-  const end = west.length + BAY.side + 30;
-  viaduct(g, west.f, [
-    [-842, 30, 27], [-789, 17, 33], [-727, 4, 38], [-666, -2, 43],
-    [-580, -3, 50], [-440, 0, 60], [-BAY.side - 12, 0, BAY.deck],
-  ], 10, BAY_STEEL, 65);
-  viaduct(g, west.f, [
-    [end, 0, BAY.deck], [end + 45, 0, 60], [2650, -3, 59], [2700, -3, 59],
-  ], 10, BAY_STEEL, 66);
 
   // Two straight decks run either side of the white tower. The two levels
   // leave the east portal stacked, fan apart around it and descend parallel
@@ -1366,6 +1356,16 @@ function bayOutline(g: GeoBuilder) {
   const { west, east } = bayRoads(g);
   const { f, length } = west;
   const { main, side, deck, top } = BAY;
+  // OpenFreeMap z14 I-80 centre lines projected onto the W2–W6 axis.
+  // Bed the western end into the 3DEP surface at Rincon Hill.
+  const end = length + side + 30;
+  viaduct(g, f, [
+    [-842, 30, 27], [-789, 17, 33], [-727, 4, 38], [-666, -2, 43],
+    [-580, -3, 50], [-440, 0, 60], [-side - 12, 0, deck],
+  ], 10, BAY_STEEL, 65);
+  viaduct(g, f, [
+    [end, 0, deck], [end + 45, 0, 60], [2650, -3, 59], [2700, -3, 59],
+  ], 10, BAY_STEEL, 66);
   g.box(f, length / 2, 0, length + 2 * side + 20, 19, deck - 9, deck, BAY_STEEL, MAT_STEEL, BAY_STEEL, MAT_DECK);
   for (const x of [0, main, length - main, length])
     for (const y of [-11.5, 11.5]) g.box(f, x, y, 7, 5, 0, top, BAY_STEEL, MAT_STEEL);
