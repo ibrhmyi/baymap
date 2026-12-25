@@ -1,14 +1,15 @@
 import type { Point } from "./catalog";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
+import { drape } from "./drape";
 import { palm } from "./planting";
 
 /**
  * Around the ballpark. Twenty-four palms, for the number he wore, stand round
  * the nine-foot bronze of Willie Mays at the main gate; each is where
- * OpenStreetMap maps it, as is the statue, and Willie McCovey's across the
+ * OpenStreetMap maps it, as are the plaza, the statue, and Willie McCovey's across the
  * cove. A game is on in the model, so the kayaks and small boats that wait in
- * McCovey Cove for a home run are out too. Guessed: the pedestals, the lights
+ * McCovey Cove for a home run are out too. Guessed: the paving's pattern, the pedestals, the lights
  * at the foot of the palms and where each boat drifts.
  */
 export const willieMaysPlaza: typeof LANDMARK_BUILDERS = [["Willie Mays Plaza", plaza], ["McCovey Cove", cove]];
@@ -21,14 +22,48 @@ const palms: Point[] = [
 const bronze: RGB = [0.36, 0.27, 0.17];
 const granite: RGB = [0.42, 0.41, 0.4];
 
+/** The paving climbs by a metre towards King Street, high enough to clear the uneven ground. */
+const rise = (y: number) => 0.0105 * (y + 60) + 0.05;
+
 function plaza(g: GeoBuilder) {
   const f = g.frame(-122.389915, 37.778358, 5);
+  pave(g, f);
   palms.forEach((at, i) => {
-    palm(g, f, at, i, 0, 0.86);
-    g.cylinder(f, at[0], at[1], 0.8, 0.8, -1, 0.8, 0.8, 0.3, 10, granite, MAT_STONE, [0.12, 0.1, 0.08]);
-    g.cylinder(f, at[0], at[1], 0.56, 0.56, 0.29, 0.5, 0.5, 0.52, 10, [1, 0.78, 0.5], MAT_EMISSIVE, [0.2, 0.16, 0.1], MAT_STONE);
+    const z = rise(at[1]);
+    palm(g, f, at, i, z, 0.86);
+    g.cylinder(f, at[0], at[1], 0.8, 0.8, -1, 0.8, 0.8, z + 0.4, 10, granite, MAT_STONE, [0.12, 0.1, 0.08]);
+    g.cylinder(f, at[0], at[1], 0.56, 0.56, z + 0.39, 0.5, 0.5, z + 0.62, 10, [1, 0.78, 0.5], MAT_EMISSIVE, [0.2, 0.16, 0.1], MAT_STONE);
   });
-  hitter(g, f, [-131.6, -24.5], 158);
+  hitter(g, f, [-131.6, -24.5], 158, 0.6);
+}
+
+/** The plaza's concrete, along King Street, with a band of brick at every fourth joint. */
+function pave(g: GeoBuilder, f: LocalFrame) {
+  const outline: Point[] = [
+    [-83.1, 2.2], [-92.3, 12.2], [-97.1, 18.1], [-143.6, -19.2], [-145.4, -21.3], [-146.4, -23.9], [-146, -25.9], [-139, -35], [-123.3, -54.2],
+    [-119.9, -50.9], [-116, -49.5], [-97.9, -27.8], [-80.9, -7.4], [-84.5, -3.4], [-81.4, 0.3],
+  ];
+  drape(g, f, outline, (_, y) => rise(y) + 0.04, [0.3, 0.3, 0.3], 200, MAT_STONE);
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length];
+    g.panel(f, [...a, -1.6], [...b, -1.6], [...b, rise(b[1]) + 0.04], [...a, rise(a[1]) + 0.04], granite, MAT_STONE);
+  });
+  const inside = ([x, y]: Point) => outline.reduce((hit, [ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length];
+    return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit;
+  }, false);
+  const turn = 38.7 * Math.PI / 180, [c, s] = [Math.cos(turn), Math.sin(turn)], size = 2.2;
+  const at = (u: number, v: number): Point => [-112 + u * c - v * s, -18 + u * s + v * c];
+  for (let i = -24; i < 24; i++)
+    for (let k = -24; k < 24; k++) {
+      const [u, v] = [i * size, k * size], [a, b] = [0.04, size - 0.04];
+      const slab = [at(u + a, v + a), at(u + b, v + a), at(u + b, v + b), at(u + a, v + b)];
+      if (!slab.every(inside)) continue;
+      const shade = 0.92 + 0.16 * (Math.abs(Math.sin(i * 12.9 + k * 78.2) * 437.5) % 1);
+      const tone: RGB = i % 5 === 0 || k % 5 === 0 ? [0.42, 0.24, 0.18] : [0.46, 0.45, 0.43];
+      const corner = slab.map(([x, y]): Vec3 => [x, y, rise(y) + 0.2]);
+      g.panel(f, corner[0], corner[1], corner[2], corner[3], tone.map((n) => n * shade) as RGB, MAT_STONE);
+    }
 }
 
 /** Bat round, weight on the front foot, eyes on a ball that is long gone. */

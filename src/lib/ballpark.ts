@@ -4,6 +4,7 @@ import type { GeoBuilder, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import {
   MAT_BRICK,
   MAT_CLOCK,
+  MAT_PICKETS,
   MAT_PORTWALK,
   MAT_DIAMOND,
   MAT_EMISSIVE,
@@ -348,6 +349,12 @@ function stands(g: GeoBuilder, f: LocalFrame) {
       const section = a.map((v, k) => v + ((b[k] - v) * j) / n) as Section;
       const [x, y] = at(section, 1, 0);
       g.box(f, x, y, 1.44, 1.44, 0, 37.1, red, MAT_TERRACOTTA, stone);
+      // A lantern on every second pier lights the pavement below.
+      if (i < bowl.length - 5 && j % 2 === 0) {
+        const long = Math.hypot(section[2] - section[0], section[3] - section[1]);
+        const [lx, ly] = at(section, 1 + 1.12 / long, 0);
+        g.cylinder(f, lx, ly, 0.2, 0.2, 4.1, 0.28, 0.28, 4.85, 6, amber, MAT_EMISSIVE, iron, MAT_STEEL);
+      }
       if (i === 1 || i === bowl.length - 1) continue;
       const beam = (t: number, z: number, u: number, h: number, r: number) => {
         const [x0, y0] = at(section, t, z),
@@ -1005,6 +1012,32 @@ function slides(g: GeoBuilder, deck: LocalFrame) {
   }
 }
 
+/** Railings, tables and lights on the open decks behind left field. Their layout is a guess. */
+function terraces(g: GeoBuilder, f: LocalFrame) {
+  const rail = (a: Point, b: Point, z: number) => {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    g.panel(f, [...a, z + 0.1], [...b, z + 0.1], [...b, z + 1.1], [...a, z + 1.1], iron, MAT_PICKETS);
+    g.strutLngLat([...g.lngLatAt(f, ...a), z + 1.12], [...g.lngLatAt(f, ...b), z + 1.12], 0.09, iron, MAT_STEEL);
+    for (let d = 3; d < long; d += 9) {
+      const [x, y] = [0, 1].map((k) => a[k] + ((b[k] - a[k]) * d) / long);
+      g.cylinder(f, x, y, 0.09, 0.09, z, 0.09, 0.09, z + 3.4, 6, iron, MAT_STEEL);
+      g.dome(f, x, y, 0.24, 0.24, z + 3.4, 0.36, 2, 8, amber, MAT_EMISSIVE);
+    }
+  };
+  for (const [a, b] of [[[74, 74.6], [99.3, 97.9]], [[99.3, 98.2], [78.9, 125.5]], [[78.6, 125.6], [27.4, 111.4]]] as [Point, Point][]) rail(a, b, 12);
+  rail([154.2, 46.2], [113, 97.3], 15.6);
+  rail([112.6, 97.2], [102.6, 87.2], 15.6);
+  const deck = g.frame(...g.lngLatAt(f, 66, 94), axis - 50);
+  for (let x = -15; x <= 9; x += 6)
+    for (const y of [9.5, 16, 22.5]) {
+      g.cylinder(deck, x, y, 0.62, 0.62, 12.98, 0.62, 0.62, 13.14, 10, stone);
+      g.cylinder(deck, x, y, 0.09, 0.09, 12, 0.09, 0.09, 14.6, 6, iron, MAT_STEEL);
+      g.cylinder(deck, x, y, 1.7, 1.7, 14.45, 0.12, 0.12, 15.1, 8, (x + Math.floor(y / 8)) % 2 ? [0.86, 0.36, 0.1] : [0.1, 0.1, 0.11]);
+      for (const a of [0.4, 2.5, 4.6]) g.cylinder(deck, x + 1.15 * Math.cos(a), y + 1.15 * Math.sin(a), 0.22, 0.22, 12, 0.22, 0.22, 12.48, 6, iron);
+    }
+  g.box(deck, 11.5, 16, 1.5, 12, 12, 12.7, red, MAT_TERRACOTTA, [0.18, 0.42, 0.16], MAT_FOLIAGE);
+}
+
 function bleachers(g: GeoBuilder, f: LocalFrame) {
   g.prism(
     f,
@@ -1168,6 +1201,7 @@ function bleachers(g: GeoBuilder, f: LocalFrame) {
       );
   }
   rake([123.7, -15], [123.7, -36], [145, -30], [145, -14]);
+  terraces(g, f);
   slides(g, g.frame(...g.lngLatAt(f, 128, 68), axis - 50));
   scoreboard(g, f);
 }
