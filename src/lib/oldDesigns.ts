@@ -19,7 +19,6 @@ import { pier70 } from "./pier70";
 import { landmark7 } from "./audiffred";
 import { telegraphs } from "./postalTelegraph";
 import { schwabacherDesign } from "./schwabacher";
-import { landmark7 } from "./audiffred";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
 
