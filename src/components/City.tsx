@@ -130,16 +130,14 @@ export function City({
       const [
         { Map, MercatorCoordinate },
         style,
-        { landmarks3d },
-        { facades },
+        { landmarks3d, facades },
         skyline,
         roofPlan,
         scene,
       ] = await Promise.all([
         import("maplibre-gl"),
         readData<StyleSpecification>("basemap.json", controller.signal),
-        import("../lib/landmarks3d"),
-        import("../lib/facades"),
+        import("../lib/cityLayers"),
         readData<{ tiles: string[]; bay: number[] }>(
           "skyline.json",
           controller.signal,
