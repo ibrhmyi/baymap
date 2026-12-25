@@ -3,14 +3,16 @@ import {
   CARNELIAN_SHAFT, CARNELIAN_SHOULDER, CARNELIAN_TOP,
   type GeoBuilder, type LANDMARK_BUILDERS, type RGB,
 } from "./landmarks3d";
-import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_GLASS_MOD, MAT_STEEL, MAT_STONE } from "./materials";
+import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_GALLERY, MAT_GLASS_MOD, MAT_STEEL, MAT_STONE } from "./materials";
 
 /**
  * A.P. Giannini Plaza, on the California Street side of 555 California. The
  * outline, the stairs, the gardens, the benches, the flagpoles and the
  * sculpture stand where OpenStreetMap maps them, in metres from the middle of
  * the tower and along its walls. Heights are above the sea: the plaza is level
- * with Kearny Street and stands a storey above the ground at its far end.
+ * with Kearny Street and stands a storey above the ground at its far end. The
+ * arcade and the banking hall are documented as glass; where their doors and
+ * lamps are is a guess.
  */
 export const gianniniPlaza: typeof LANDMARK_BUILDERS = [
   ["Giannini Plaza", build],
@@ -23,6 +25,7 @@ const paving: RGB = [0.37, 0.265, 0.24];
 const joint: RGB = [0.25, 0.175, 0.16];
 const coping: RGB = [0.47, 0.32, 0.285];
 const lamp: RGB = [1, 0.78, 0.5];
+const bronze: RGB = [0.26, 0.2, 0.15];
 
 function build(g: GeoBuilder) {
   const f = g.frame(-122.403779, 37.792112, 9);
@@ -63,9 +66,8 @@ function build(g: GeoBuilder) {
     g.panel(f, [x - 0.04, 50.9, FLOOR + 0.92], [x + 0.04, 50.9, FLOOR + 0.92], [x + 0.04, 55, FLOOR - 1.38], [x - 0.04, 55, FLOOR - 1.38], [0.6, 0.58, 0.54], MAT_STEEL);
   }
 
-  // The one-storey annex on the east side of the tower.
-  box(41.9, -0.9, 8.4, 42.6, -6, 5, granite, MAT_GLASS_MOD, coping);
-  box(41.9, -0.9, 8.9, 43.1, 4.5, 5.6, granite, MAT_STONE, paving);
+  hall();
+  lobby();
 
   heart(g, -11.6, 38.9);
 
@@ -105,6 +107,52 @@ function build(g: GeoBuilder) {
         else cloth(x, y, u, [low, low + 1.6 / 7], s % 2 ? [0.82, 0.81, 0.79] : [0.62, 0.11, 0.13]);
       }
     }
+  }
+
+  /** Tall lit glass along one line, between bronze mullions. */
+  function glazing([ax, ay]: Point, [bx, by]: Point, lo: number, hi: number, bay: number) {
+    const long = Math.hypot(bx - ax, by - ay), [ux, uy] = [(bx - ax) / long, (by - ay) / long], n = Math.round(long / bay);
+    const s = g.frame(...g.lngLatAt(f, (ax + bx) / 2, (ay + by) / 2), 9 + (Math.atan2(uy, ux) * 180) / Math.PI);
+    g.facet(s, [-long / 2, 0], [long / 2, 0], FLOOR + lo, FLOOR + hi, [0.9, 0.8, 0.66], MAT_GALLERY);
+    for (let i = 1; i < n; i++) g.box(s, -long / 2 + (long * i) / n, 0, 0.17, 0.74, FLOOR + lo, FLOOR + hi, bronze, MAT_STEEL);
+    g.box(s, 0, 0, long - 1.3, 0.44, FLOOR + lo, FLOOR + lo + 0.3, bronze, MAT_STEEL);
+    return s;
+  }
+
+  /** A pair of doors under a lit bronze canopy, in the middle of a line of glass. */
+  function doors(s: ReturnType<typeof g.frame>, x: number, z: number) {
+    g.box(s, x, -0.95, 5.6, 1.5, z + 3, z + 3.3, bronze, MAT_STEEL);
+    g.box(s, x, -0.95, 4.8, 1, z + 2.82, z + 2.97, lamp, MAT_EMISSIVE);
+    for (const v of [-2.6, 2.6]) g.box(s, x + v, -0.55, 0.24, 0.24, z, z + 3, bronze, MAT_STEEL);
+    for (const v of [-0.36, 0.36]) g.cylinder(s, x + v, -0.6, 0.08, 0.08, z + 0.7, 0.08, 0.08, z + 1.6, 6, coping, MAT_STEEL);
+  }
+
+  /** The glass-enclosed banking hall, one tall storey on the Kearny Street side. */
+  function hall() {
+    const [w, e, s, n] = [37.7, 46.1, -22.2, 20.4];
+    box(41.9, -0.9, 8.4, 42.6, -6, 0.25, granite);
+    glazing([e, s], [e, n], 0.25, 4.6, 3.075);
+    glazing([w, s], [e, s], 0.25, 4.6, 2.8);
+    glazing([w, n], [w, s], 0.25, 4.6, 3.075);
+    doors(glazing([e, n], [w, n], 0.25, 4.6, 2.8), 0, FLOOR);
+    for (const x of [w, e]) for (const y of [s, n]) box(x, y, 0.6, 0.6, 0.25, 4.6, bronze, MAT_STEEL);
+    box(41.9, -0.9, 9.6, 43.8, 4.6, 5.6, granite, MAT_STONE, coping);
+    for (let y = -18; y <= 17; y += 7) box(41.9, y, 3.4, 3.4, 5.6, 6.1, [0.86, 0.76, 0.6], MAT_GLASS_MOD);
+  }
+
+  /** The tower's entrance arcade: lit glass set back behind the granite piers. */
+  function lobby() {
+    const [w, d, top] = [32.7, 17.15, 11.1];
+    glazing([w, -d], [w, d], 0, top, 3.075);
+    glazing([-w, d], [-w, -d], 0, top, 3.075);
+    const street = glazing([-w, -d], [w, -d], 0, top, 3.075), plaza = glazing([w, d], [-w, d], 0, top, 3.075);
+    for (const x of [-12.3, 0, 12.3]) doors(plaza, x, FLOOR);
+    doors(street, 0, FLOOR);
+    for (const x of [-w, w]) for (const y of [-d, d]) box(x, y, 0.9, 0.9, 0, top, bronze, MAT_STEEL);
+    // The soffit the bays come down on, with small lamps in it.
+    g.prism(f, CARNELIAN_SHAFT.map(([x, y]): Point => [x * 0.985, y * 0.975]), FLOOR + top, FLOOR + top + 0.25, coping, MAT_STONE, coping, MAT_STONE);
+    for (let x = -30.75; x <= 31; x += 6.15) for (const y of [-18.6, 18.6]) box(x, y, 0.4, 0.4, top - 0.2, top - 0.02, lamp, MAT_EMISSIVE);
+    for (let y = -12.3; y <= 13; y += 6.15) for (const x of [-34.2, 34.2]) box(x, y, 0.4, 0.4, top - 0.2, top - 0.02, lamp, MAT_EMISSIVE);
   }
 
   /** Slender canes that lean out as they rise, in clumps. */
