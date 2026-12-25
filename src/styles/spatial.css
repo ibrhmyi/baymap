@@ -698,6 +698,19 @@ main[data-hiring-bar="open"] aside {
   gap: 18px 10px;
   padding-bottom: 16px;
 }
+.landmark-gallery :is(h2, h3) {
+  grid-column: 1 / -1;
+  margin: 14px 0 -6px;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+.landmark-gallery :is(h2, h3):first-child {
+  margin-top: 0;
+}
 .landmark-preview {
   display: flex;
   flex-direction: column;

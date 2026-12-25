@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { base } from "@/lib/catalog";
+import { LANDMARK_SECTIONS } from "@/lib/landmarkNotes";
 import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
 import { Artwork } from "./ui";
 
@@ -9,6 +11,8 @@ export function LandmarkGallery({
   current?: LandmarkPin;
   visit?: (pin: LandmarkPin) => void;
 }) {
+  // In the viewer the gallery sits below the dialog's own title.
+  const Heading = current ? "h3" : "h2";
   return (
     <div
       className="landmark-gallery"
@@ -23,20 +27,22 @@ export function LandmarkGallery({
       }}
     >
       {LANDMARK_PINS.map((pin) => (
-        <button
-          key={pin.id}
-          className="landmark-preview"
-          aria-current={pin === current || undefined}
-          onClick={() => visit?.(pin)}
-        >
-          <Artwork
-            src={base + "/landmarks/" + pin.id.slice(3) + ".webp"}
-            width={360}
-            height={240}
-          />
-          <strong>{pin.name}</strong>
-          <small>{pin.district}</small>
-        </button>
+        <Fragment key={pin.id}>
+          {LANDMARK_SECTIONS[pin.id] && <Heading>{LANDMARK_SECTIONS[pin.id]}</Heading>}
+          <button
+            className="landmark-preview"
+            aria-current={pin === current || undefined}
+            onClick={() => visit?.(pin)}
+          >
+            <Artwork
+              src={base + "/landmarks/" + pin.id.slice(3) + ".webp"}
+              width={360}
+              height={240}
+            />
+            <strong>{pin.name}</strong>
+            <small>{pin.district}</small>
+          </button>
+        </Fragment>
       ))}
     </div>
   );

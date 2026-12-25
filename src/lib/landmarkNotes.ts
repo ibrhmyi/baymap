@@ -47,3 +47,14 @@ export const LANDMARK_NOTES: Record<string, string> = {
   "lm-montgomery-barracks": "Five brick barracks of the 1890s on the parade ground",
   "lm-haas-lilienthal": "A Queen Anne house of 1886 in redwood",
 };
+
+/** The gallery's sections, each with the landmark it starts at. */
+export const LANDMARK_SECTIONS: Record<string, string> = {
+  "lm-golden-gate": "Icons",
+  "lm-555-california": "Downtown & North Beach",
+  "lm-ferry-building": "Waterfront",
+  "lm-city-hall": "Civic Center",
+  "lm-de-young": "Golden Gate Park",
+  "lm-montgomery-barracks": "Presidio & the west",
+  "lm-mission-dolores": "Neighborhoods",
+};
