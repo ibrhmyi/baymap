@@ -25,6 +25,7 @@ import { maritimePlaza } from "../src/lib/maritimePlaza";
 import { oneMontgomery } from "../src/lib/oneMontgomery";
 import { gapBase } from "../src/lib/gapBase";
 import { foundryTerraces } from "../src/lib/foundryTerraces";
+import { fremont199 } from "../src/lib/fremont199";
 import { hammsBuilding } from "../src/lib/hammsBuilding";
 import { mission201 } from "../src/lib/mission201";
 import { montgomery101 } from "../src/lib/montgomery101";
@@ -156,7 +157,7 @@ test.each([
   { name: "city icons", models: [...haasLilienthal, ...templeEmanuEl, ...columbarium, ...beachChalet, ...montgomeryBarracks, ...chinatownPagodas, ...cliffHouse, ...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul, ...flowerConservatory, ...warMemorial, ...missionDolores, ...symphonyHall, ...peacePagoda, ...legionOfHonor, ...castroTheatre, ...aquaticPark, ...lombardStreet, ...windmills, ...teaGarden, ...civicAuditorium, ...saintIgnatius, ...hiberniaBank, ...templeOfMusic, ...pacificUnion] },
   { name: "181 Fremont up close", models: fremont181 },
   { name: "Mission Bay and SoMa arenas", models: [...ballpark, ...thriveCity, ...bascule, ...willieMaysPlaza, ...southBeachHarbor, ...bayfrontPark] },
-  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase, ...crownZellerbach, ...hooperAlley, ...montgomery101, ...hammsBuilding, ...market388, ...museumTower, ...sutter450, ...mission201, ...foundryTerraces, ...natoma415] },
+  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase, ...crownZellerbach, ...hooperAlley, ...montgomery101, ...hammsBuilding, ...market388, ...museumTower, ...sutter450, ...mission201, ...foundryTerraces, ...natoma415, ...fremont199] },
   { name: "Golden Gate", models: goldenGate },
   { name: "Bay Bridge", models: [...bayBridge, ...rinconPark] },
   { name: "western neighborhoods", models: [...paintedLadies, ...westernLandmarks] },
