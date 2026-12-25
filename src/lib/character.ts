@@ -233,6 +233,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-149-new-montgomery-st": ["loft", 0x94664f], // Henry Schulze, 1907: brick, the shade a guess
   "b-500-3rd-st": ["loft", 0xb0a690], // 1927: reinforced concrete, the colour a guess
   "b-685-mission-st": ["frame", 0xc5bfb1, 0x4a5157], // St. Regis Museum Tower, SOM, 2005: precast with deep windows; the shades are guesses
+  "b-2601-mariposa-st": ["glass", 0xc9c8c3, 0x5a6970], // KQED, EHDD, 2021: white walls opened with glass; the shades are guesses
   "b-33-new-montgomery-st": ["granite", 0xb5a59b, 0x64767f], // 1986: polished granite and glass, the shade a guess; its clock tower: newMontgomery33.ts
   "b-415-natoma-st": ["glass", 0x2b3a57, 0x4f6478], // KPF, 2022: navy spandrels in the renderings; the shades are guesses
   "b-450-sutter-st": ["serrated", 0xb5a68c, 0x4b5052], // Pflueger, 1929: terra cotta in triangular bays, the shade a guess
