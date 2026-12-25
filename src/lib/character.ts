@@ -279,6 +279,7 @@ export const DRESSED = new Set([
   "b-433-california-st",
   "b-420-taylor-st",
   "b-pier-1", "b-pier-5",
+  "b-1800-owens-st",
   "b-100-hooper-st",
   "b-100-the-embarcadero",
   "b-755-sansome-st",

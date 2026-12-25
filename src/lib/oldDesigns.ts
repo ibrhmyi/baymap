@@ -13,6 +13,7 @@ import { skyline } from "./oldSkyline";
 import { towers } from "./oldTowers";
 import { works } from "./oldWorks";
 import { studios } from "./hooper";
+import { exchangeDesign } from "./exchange";
 import { pier70 } from "./pier70";
 import { landmark7 } from "./audiffred";
 import { telegraphs } from "./postalTelegraph";
@@ -860,6 +861,7 @@ export const designs: Record<string, Design> = {
   ...landmark7,
   ...towers,
   ...jackson,
+  ...exchangeDesign,
   ...centers,
   ...offices,
   ...telegraphs,
