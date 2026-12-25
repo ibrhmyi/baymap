@@ -137,6 +137,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-50-hawthorne-st": ["glass", 0xb4bbbe, 0x7e98a4], // 1964; a curtain wall in place of its precast front since 2014, SOM; the tints are guesses
   "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
   "b-45-fremont-st": ["frame", 0xcabda4],
+  "b-560-davis-st": ["loft", 0x96583f], // 1981: brick; its shade and the windows are guesses
   "b-201-3rd-st": ["frame", 0xb7b2a7, 0x66777f], // 1983: concrete and glass; the grid and the shades are guesses
   "b-575-market-st": ["piers", 0xcfc3ac],
   "b-1-post-st": ["piers", 0x81776f, 0x4a4e50], // Welton Becket, 1969: strokes of dark granite; how dark is a guess
