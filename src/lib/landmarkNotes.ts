@@ -41,4 +41,9 @@ export const LANDMARK_NOTES: Record<string, string> = {
   "lm-saint-ignatius": "Twin towers and a dome on the hill since 1914",
   "lm-windmills": "Pumped water for the park from 1903",
   "lm-music-concourse": "Fountains and pollarded trees before the Temple of Music",
+  "lm-cliff-house": "Above the surf, beside the ruins of Sutro Baths",
+  "lm-temple-emanu-el": "A Byzantine dome in Presidio Heights since 1926",
+  "lm-columbarium": "A copper-domed rotunda of 1898",
+  "lm-montgomery-barracks": "Five brick barracks of the 1890s on the parade ground",
+  "lm-haas-lilienthal": "A Queen Anne house of 1886 in redwood",
 };
