@@ -5,6 +5,7 @@ import {
   MAT_ALUMINUM,
   MAT_ATRIUM,
   MAT_EMISSIVE,
+  MAT_GALLERY,
   MAT_FOLIAGE,
   MAT_TERRACE_GLASS,
   MAT_MEMBRANE,
@@ -175,6 +176,7 @@ function arena(g: GeoBuilder, f: LocalFrame) {
       );
     }
   }
+  foot(g, f);
   sign(g, f, false, -8, 76.48);
   g.cylinder(
     f,
@@ -225,6 +227,32 @@ function arena(g: GeoBuilder, f: LocalFrame) {
     );
   }
   sign(g, g.frame(f.lng, f.lat, 23), true);
+}
+
+/**
+ * Doors, shop glass and lamps in the timber foot on the two long sides. The
+ * bicycle valet on the south side is where OpenStreetMap maps it. Which of the
+ * other bays are glass and which are doors is a guess.
+ */
+function foot(g: GeoBuilder, f: LocalFrame) {
+  const VALET = 294, warm: RGB = [1, 0.8, 0.54], frame: RGB = [0.2, 0.2, 0.22];
+  for (const [start, end] of [[40, 152], [208, 308]])
+    for (let angle = start, i = 0; angle <= end; angle += 7.166, i++) {
+      const bay = g.frame(...g.lngLatAt(f, 68.06 * Math.cos(angle * radians), 68.06 * Math.sin(angle * radians)), 4.5 + angle);
+      const valet = Math.abs(angle - VALET) < 3.6, door = valet || i % 4 === 2, high = 5.9;
+      // x runs out of the wall, y along it.
+      g.box(bay, 0, 0, 0.7, 6.6, 1.2, 1.75, slate, MAT_STONE);
+      g.facet(bay, [0.15, -3], [0.15, 3], 1.75, high, [0.9, 0.8, 0.66], MAT_GALLERY);
+      g.box(bay, 0.1, 0, 0.9, 6.6, high, high + 0.4, frame, MAT_STEEL);
+      for (const y of [-3.15, -1, 1, 3.15]) g.box(bay, 0.1, y, 0.9, y % 1 ? 0.3 : 0.16, 1.75, high, frame, MAT_STEEL);
+      if (door) {
+        g.box(bay, 1.95, 0, 2.4, 6.6, 4.5, 4.75, frame, MAT_STEEL);
+        g.box(bay, 1.95, 0, 1.8, 6, 4.3, 4.47, valet ? led : warm, MAT_EMISSIVE);
+      }
+      // A small lamp on the timber between two bays.
+      const lamp = g.frame(...g.lngLatAt(f, 68.2 * Math.cos((angle + 3.58) * radians), 68.2 * Math.sin((angle + 3.58) * radians)), 4.5 + angle + 3.58);
+      g.cylinder(lamp, 0, 0, 0.18, 0.18, 7.2, 0.24, 0.24, 7.75, 6, warm, MAT_EMISSIVE, frame, MAT_STEEL);
+    }
 }
 
 // Olafur Eliasson's Seeing spheres. Five 4.8 m orbs span 22 m,
