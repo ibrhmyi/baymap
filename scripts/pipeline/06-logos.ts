@@ -95,7 +95,11 @@ type Target = {
   logoUrl?: string;
 };
 
+// Ids that an icon set uses for another company of the same name (Helium the mobile network).
+const OTHER_BRAND_MARK = new Set(["helium"]);
+
 function vectorSvg(id: string): { svg: string; darkBg: boolean } | undefined {
+  if (OTHER_BRAND_MARK.has(id)) return undefined;
   if (id === "y-combinator") {
     return {
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#FF6600"/><text x="64" y="92" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="800" font-size="84" fill="#FFFFFF">Y</text></svg>',

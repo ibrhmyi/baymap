@@ -1440,12 +1440,6 @@
   "reason": "no floor in any source"
  },
  {
-  "orgId": "helium",
-  "buildingId": "b-51-federal-st",
-  "address": "51 Federal St",
-  "reason": "held: only an SEC filing gives this address, with no active city registration there"
- },
- {
   "orgId": "hex",
   "buildingId": "b-330-jackson-st",
   "address": "330 Jackson St",
@@ -1908,6 +1902,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "meadow",
+  "buildingId": "b-60-13th-st",
+  "address": "60 13th St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "medeloop",
   "buildingId": "b-595-pacific-ave",
   "address": "595 Pacific Ave",
@@ -2301,6 +2301,12 @@
   "orgId": "paratus-health",
   "buildingId": "b-44-tehama-st",
   "address": "44 Tehama St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "parcelbio",
+  "buildingId": "b-135-mississippi-st",
+  "address": "135 Mississippi St",
   "reason": "no floor in any source"
  },
  {
