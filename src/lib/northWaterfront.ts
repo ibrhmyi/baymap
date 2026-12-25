@@ -50,6 +50,10 @@ function buildCoitTower(g: GeoBuilder) {
     g.cylinder(f, 2.12*side,12, .35,.35,3.2, .35,.35,9, 12, concrete, MAT_WASH);
     g.box(f, .78*side,12.36, 1.32,.16, 3.22,7.8, light, MAT_EMISSIVE);
   }
+  phoenix(g, f);
+  // A plinth and a coping hold the plain walls of the base together.
+  g.box(f, 0,0, 19.8,19.8, 1.4,1.95, concrete,MAT_FLOODLIT,concrete,MAT_FLOODLIT);
+  g.box(f, 0,0, 19.7,19.7, 10.4,10.95, concrete,MAT_FLOODLIT,concrete,MAT_FLOODLIT);
   for (const a of [0, Math.PI, -Math.PI/2]) {
     const bay = (z: number, top: number, r: number, tint: RGB, material: number) =>
       g.arcBand(f, 0,0, 9.1,r, a-.55,a+.55, z,top, 12,tint,material,reveal,MAT_FLOODLIT);
@@ -118,6 +122,37 @@ function buildCoitTower(g: GeoBuilder) {
     }
   arcade(5.08,60.85,63.4,64.94,12);
   g.arcBand(f,0,0, 4.28,5.21, 0,tau, 64.94,65.36, 72,concrete,MAT_FLOODLIT);
+}
+
+/**
+ * Robert B. Howard's phoenix, cast in high relief above the door with its
+ * wings spread (1933). The number and the lie of the feathers are guesses.
+ */
+function phoenix(g: GeoBuilder, f: ReturnType<GeoBuilder["frame"]>) {
+  const light: RGB = [.95,.93,.88], shade: RGB = [.74,.71,.65];
+  const wall = 11.83;
+  /** One feather: a ridge that stands out from the wall and runs to a point. */
+  const feather = (x: number, z: number, angle: number, long: number, wide: number, out: number) => {
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const at = (along: number, over: number, deep: number): Vec3 => [x+along*c-over*s, wall+deep, z+along*s+over*c];
+    for (const side of [-1,1]) {
+      const root = at(0,side*wide*.35,.05), knee = at(long*.72,side*wide/2,.05), tip = at(long,0,.05);
+      const near = at(0,0,out), high = at(long*.72,0,out*.8);
+      const [a, b] = side > 0 ? [root, near] : [near, root], [u, v] = side > 0 ? [knee, high] : [high, knee];
+      g.panel(f, a,u,v,b, side>0 ? light : shade, MAT_FLOODLIT);
+      g.panel(f, side>0 ? knee : high,tip,tip,side>0 ? high : knee, side>0 ? light : shade, MAT_FLOODLIT);
+    }
+  };
+  for (const side of [-1,1]) {
+    const turn = (a: number) => side > 0 ? a : Math.PI-a;
+    // Long pinions behind, a second row of coverts in front of them.
+    for (let i=0; i<8; i++) feather(side*.3,10+.05*i, turn(-.5+.21*i), 1.95-.1*Math.abs(i-4), .4, .24);
+    for (let i=0; i<6; i++) feather(side*.22,10.05+.05*i, turn(-.35+.24*i), 1.05, .32, .4);
+    feather(side*.12,9.85, turn(-1.2), .95,.28,.26);
+  }
+  feather(0,9.85, -Math.PI/2, 1, .34,.32);
+  feather(0,9.6, Math.PI/2, 1.12,.62,.55);
+  feather(0,10.5, Math.PI/2-.35, .52,.3,.62);
 }
 
 // =========================================================================
