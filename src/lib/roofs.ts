@@ -23,7 +23,7 @@ const EMPIRE = "b-505-montgomery-st";
 const GODDESSES = "b-580-california-st";
 
 /** Roofs drawn from life in the building's own design, with nothing typical added. */
-const SURVEYED = new Set(["b-444-de-haro-st", "b-525-20th-st"]);
+const SURVEYED = new Set(["b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
 
 type RGB = [number, number, number];
 type Part = { polygon: Point[][]; base: number; top: number; at: Point };

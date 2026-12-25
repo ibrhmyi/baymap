@@ -13,6 +13,7 @@ import { skyline } from "./oldSkyline";
 import { towers } from "./oldTowers";
 import { works } from "./oldWorks";
 import { studios } from "./hooper";
+import { pier70 } from "./pier70";
 import { landmark7 } from "./audiffred";
 import { telegraphs } from "./postalTelegraph";
 import { centers } from "./spurFront";
@@ -863,6 +864,7 @@ export const designs: Record<string, Design> = {
   ...offices,
   ...telegraphs,
   ...skyline,
+  ...pier70,
   "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },

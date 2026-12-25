@@ -184,8 +184,9 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-550-terry-a-francois-blvd": ["ribbon", 0xc9c3b6],
   "b-270-brannan-st": ["glass", 0x8c857c, 0x8099a5],
   "b-505-brannan-st": ["glass", 0x565b60, 0x6f8792],
-  "b-580-20th-st": ["loft", 0x8f4e3b], // Pier 70's brick machine shops
-  "b-560-20th-st": ["loft", 0x8f4e3b],
+  // The shipyard's powerhouse, Weeks, 1912: concrete; and its office, Percy & Hamilton, 1896: brick. See pier70.ts
+  "b-580-20th-st": ["loft", 0xcbbfa8],
+  "b-560-20th-st": ["loft", 0x8b4636],
   "b-3180-18th-st": ["loft", 0x96543f],
   "b-2-henry-adams-st": ["loft", 0x96553f], // Leo Devlin, 1915: red brick with blond courses
   "b-101-townsend-st": ["loft", 0xa07c58], // 1913: concrete, painted brown in 2014
@@ -270,7 +271,7 @@ export const DRESSED = new Set([
   "b-100-larkin-st", "b-300-funston-ave",
   "b-123-townsend-st",
   "b-165-jessie-st",
-  "b-444-de-haro-st",
+  "b-444-de-haro-st", "b-560-20th-st", "b-580-20th-st",
   "b-340-bryant-st",
   "b-601-townsend-st",
   "b-135-townsend-st",
