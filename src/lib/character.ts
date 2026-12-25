@@ -150,6 +150,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   // https://rainbow415.com/projects/995-market/
   "b-995-market-st": ["frame", 0xb7bbb9, 0x5b6d78, [0x4c5052, 1]],
   "b-1111-8th-st": ["glass", 0xb4b1a8, 0x7d949c], // 1951, SOM: a bus garage of glass and concrete. See greyhound.ts
+  "b-32-page-st": ["loft", 0x9a6148], // 1907: brick and timber, the shade a guess
   "b-180-townsend-st": ["loft", 0x95543f], // California Wine Association, 1905: brick, the shade a guess
   "b-185-berry-st": ["loft", 0xc3baa9], // concrete, 1991, and two storeys of steel from 2008. See chinaBasin.ts
   "b-28-2nd-st": ["loft", 0xc9bda6], // Schwabacher Building, 1914: concrete. See schwabacher.ts
@@ -303,6 +304,7 @@ export const DRESSED = new Set([
   "b-444-de-haro-st", "b-560-20th-st", "b-580-20th-st",
   "b-340-bryant-st",
   "b-180-townsend-st",
+  "b-32-page-st",
   "b-270-brannan-st",
   "b-1111-8th-st",
   "b-27-south-park-st",

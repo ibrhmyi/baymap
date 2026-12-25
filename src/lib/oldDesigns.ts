@@ -928,6 +928,12 @@ export const designs: Record<string, Design> = {
     body: brick(0x92553f), trim: stone(0xb5a78f), bay: 5.3, open: 0.6,
     sash: { cols: 6, rows: 5, group: 2 }, arch: 0.5, streets: [85, 356, 266], piers: true, dock: 266,
   }) },
+  // 1907, brick and timber. Everything else is a guess.
+  // https://www.loopnet.com/Listing/32-34-Page-St-San-Francisco-CA/23251991/
+  "b-32-page-st": { floors: 2, build: loft({
+    body: brick(0x9a6148), trim: stone(0xc2b49c), bay: 2.45, open: 0.62,
+    sash: { cols: 2, rows: 3 }, arch: 0.32, streets: [171, 351], piers: true,
+  }) },
   // 1927, reinforced concrete on the assessor's roll.
   "b-500-3rd-st": { floors: 6, build: loft({
     body: stone(0xb0a690), trim: stone(0xbfb59f), bay: 5.4, open: 0.78,
