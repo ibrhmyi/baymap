@@ -909,6 +909,14 @@ export const designs: Record<string, Design> = {
     body: brick(0x95543f), trim: stone(0xb9a68c), bay: 4.4, open: 0.56,
     sash: { cols: 4, rows: 4, group: 2 }, arch: 0.45, streets: [135], piers: true,
   }) },
+  // George Haas & Sons' candy factory, 1907, by William Curlett: five storeys
+  // of concrete clad in brick, since painted, with doors of glass and
+  // aluminium. The bays, the sash, the cornice and the paint are guesses.
+  // https://theclio.com/entry/188465
+  "b-14-mint-plz": { floors: 5, build: loft({
+    body: brick(0xc4b9a6), trim: stone(0xa79c89), base: stone(0x6e6a63), bay: 3.9, open: 0.66,
+    sash: { cols: 4, rows: 4, group: 2 }, arch: 0.3, streets: [135, 45], piers: true,
+  }) },
   // Sloss & Brittain's hardware warehouse, 1910: three storeys of brick and
   // timber. The bays, the arches, the cornice and the shades are guesses.
   // https://bcciconst.com/projects/100-potrero/

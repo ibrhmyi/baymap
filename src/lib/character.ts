@@ -139,6 +139,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-50-hawthorne-st": ["glass", 0xb4bbbe, 0x7e98a4], // 1964; a curtain wall in place of its precast front since 2014, SOM; the tints are guesses
   "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
   "b-45-fremont-st": ["frame", 0xcabda4],
+  "b-14-mint-plz": ["loft", 0xc4b9a6], // George Haas & Sons' candy factory, 1907: painted brick; the paint is a guess
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
   // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
   // painted stucco for a wall, but still its old grid of windows. The paint, the
@@ -299,6 +300,7 @@ export const DRESSED = new Set([
   "b-180-townsend-st",
   "b-270-brannan-st",
   "b-1111-8th-st",
+  "b-14-mint-plz",
   "b-100-potrero-ave",
   "b-601-townsend-st",
   "b-185-berry-st",
