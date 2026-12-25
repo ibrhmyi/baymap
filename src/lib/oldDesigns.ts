@@ -3,7 +3,7 @@ import { civic } from "./civicFronts";
 import { downtown } from "./oldDowntown";
 import type { Front, Hole, Kit, Paint, Sash } from "./oldFronts";
 import { southern } from "./oldSouth";
-import { brick, iron, metal, stone, tarred } from "./oldPaint";
+import { balcony, brick, iron, metal, stone, tarred } from "./oldPaint";
 import { warehouses } from "./oldWarehouses";
 import { layers } from "./layersFront";
 import { visa } from "./visaFront";
@@ -928,6 +928,23 @@ export const designs: Record<string, Design> = {
     body: brick(0x92553f), trim: stone(0xb5a78f), bay: 5.3, open: 0.6,
     sash: { cols: 6, rows: 5, group: 2 }, arch: 0.5, streets: [85, 356, 266], piers: true, dock: 266,
   }) },
+  // A warehouse of the Haslett company, 1909, brick and timber, made offices in
+  // 1985 with a canopy over the door and balustrades of wrought iron. The bays,
+  // the arches, where the balconies hang, the canopy's shape and the shades are
+  // guesses.
+  // https://www.commercialcafe.com/commercial-property/us/ca/san-francisco/139-townsend-street-1/
+  // https://ohp.parks.ca.gov/?page_id=27283
+  "b-139-townsend-st": { floors: 5, build: (kit) => {
+    loft({
+      body: brick(0x8a5340), trim: stone(0xb8a88f), bay: 4.4, open: 0.56,
+      sash: { cols: 4, rows: 4, group: 2 }, arch: 0.5, streets: [315], piers: true,
+    })(kit);
+    const front = kit.fronts.find((f) => f.faces(315, 20))!, bays = Math.round(front.span / 4.4), pitch = front.span / bays, mid = (Math.floor(bays / 2) + 0.5) * pitch;
+    front.block(mid - 2, mid + 2, 4.36, 4.58, 0.66, 3.1, metal(0x2f3a36));
+    front.block(mid - 1.8, mid + 1.8, 4.58, 4.88, 0.66, 2.8, metal(0x3b4a45));
+    for (const k of [Math.floor(bays / 2) - 1, Math.floor(bays / 2) + 1])
+      for (let i = 1; i < kit.floors; i++) balcony(front, (k + 0.5) * pitch - 1.35, 2.7, (i + 0.2) * kit.storey, 0.42, 0.75, iron);
+  } },
   // 1907, brick and timber. Everything else is a guess.
   // https://www.loopnet.com/Listing/32-34-Page-St-San-Francisco-CA/23251991/
   "b-32-page-st": { floors: 2, build: loft({
