@@ -54,7 +54,27 @@ export const surf = `// glsl
 `;
 
 export const close = `// glsl
-  if (mat == 47) {
+  if (mat == 10 && pos.y > 18.4 && abs(pos.x+1.1) < 3.6 && pos.z > 284. && N.z < .5) {
+    // Salesforce Tower's vertical facet, nine storeys cut upright into the
+    // leaning crown. Follow the eye through the opening to the wall behind.
+    vec3 ray = -vec3(mat2(.766,-.6428,.6428,.766)*viewDir.xy,viewDir.z);
+    vec3 at = vec3(pos.x+1.1,pos.y-18.3,pos.z-284.);
+    float back = at.y/max(-ray.y,.02);
+    float side = (3.3-at.x*sign(ray.x))/max(abs(ray.x),.001);
+    float sill = ray.z<0. ? -at.z/ray.z : 1e5;
+    float far = min(back,min(side,sill));
+    vec3 hit = at+far*ray;
+    // Light rises from the sill and leaves the reveals darker than the back.
+    float glowing = .2+.3*exp(-hit.z*.05);
+    // The crown's own colours, warm low and blue high, tint the glass.
+    vec3 warm = mix(vec3(.78,.83,.92),mix(vec3(1.,.7,.54),vec3(.66,.7,.95),smoothstep(4.,38.,hit.z)),uColorMix);
+    float storey = seam(hit.z/4.667,.035);
+    if (far==side) lit = warm*glowing*(.3+.25*exp(-hit.y));
+    else if (far==sill) lit = warm*.5;
+    else lit = warm*glowing*(1.-.4*max(storey,seam(hit.x/1.65,.03)));
+    // A pale frame holds the edge of the cut.
+    lit = mix(lit,vec3(.4,.41,.43),step(3.3,abs(at.x)));
+  } else if (mat == 47) {
     // The Golden Gate at night: six lanes under amber lamps on both kerbs,
     // a pair every 45.72 m where goldenGate.ts stands its posts.
     float y = pos.y/3.1+3.;
@@ -339,6 +359,8 @@ export const close = `// glsl
   } else if (mat == 44) {
     float pane = wallU/1.54;
     float room = hash21(vec2(floor(pane/3.),floor(pos.z/4.4)));
+    // Glass given a warm colour belongs to a lobby, which has one light in it.
+    room = mix(room,.8+.2*room,step(.85,vColor.r));
     vec3 salon = mix(vec3(.24,.37,.44),vec3(1.,.83,.59),room);
     salon += .2*seam((pos.z+.3)/1.8,.036);
     lit = mix(salon,vec3(.12,.19,.24),seam(pane,.036))+.12*fresnel;
