@@ -137,6 +137,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-50-hawthorne-st": ["glass", 0xb4bbbe, 0x7e98a4], // 1964; a curtain wall in place of its precast front since 2014, SOM; the tints are guesses
   "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
   "b-45-fremont-st": ["frame", 0xcabda4],
+  "b-185-berry-st": ["loft", 0xc3baa9], // concrete, 1991, and two storeys of steel from 2008. See chinaBasin.ts
   "b-28-2nd-st": ["loft", 0xc9bda6], // Schwabacher Building, 1914: concrete. See schwabacher.ts
   "b-560-davis-st": ["loft", 0x96583f], // 1981: brick; its shade and the windows are guesses
   "b-201-3rd-st": ["frame", 0xb7b2a7, 0x66777f], // 1983: concrete and glass; the grid and the shades are guesses
@@ -278,6 +279,7 @@ export const DRESSED = new Set([
   "b-444-de-haro-st", "b-560-20th-st", "b-580-20th-st",
   "b-340-bryant-st",
   "b-601-townsend-st",
+  "b-185-berry-st",
   "b-135-townsend-st",
   "b-28-2nd-st",
   "b-525-20th-st",
