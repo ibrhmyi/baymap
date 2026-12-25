@@ -396,6 +396,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "azumo",
+  "buildingId": "b-50-francisco-st",
+  "address": "50 Francisco St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "backbone",
   "buildingId": "b-348-6th-st",
   "address": "348 6th St",
@@ -1191,6 +1197,12 @@
   "orgId": "fluently",
   "buildingId": "b-450-townsend-st",
   "address": "450 Townsend St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "footwork",
+  "buildingId": "b-2430-3rd-st",
+  "address": "2430 3rd St",
   "reason": "no floor in any source"
  },
  {
@@ -2739,6 +2751,12 @@
   "orgId": "runpod",
   "buildingId": "b-329-bryant-st",
   "address": "329 Bryant St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "rzr",
+  "buildingId": "b-164-townsend-st",
+  "address": "164 Townsend St",
   "reason": "no floor in any source"
  },
  {
