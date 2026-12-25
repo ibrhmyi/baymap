@@ -19,6 +19,7 @@ import { pier70 } from "./pier70";
 import { landmark7 } from "./audiffred";
 import { telegraphs } from "./postalTelegraph";
 import { schwabacherDesign } from "./schwabacher";
+import { landmark7 } from "./audiffred";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
 
@@ -871,6 +872,12 @@ export const designs: Record<string, Design> = {
   ...telegraphs,
   ...skyline,
   ...pier70,
+  ...exchangeDesign,
+  ...schwabacherDesign,
+  ...chinaBasinDesign,
+  ...towers,
+  ...jackson,
+  ...centers,
   "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },
@@ -888,6 +895,14 @@ export const designs: Record<string, Design> = {
   "b-149-new-montgomery-st": { floors: 6, build: loft({
     body: brick(0x94664f), trim: stone(0xc2b7a2), base: stone(0xb0a693), bay: 4.7, open: 0.6,
     sash: { cols: 2, rows: 2 }, arch: 0.3, streets: [225, 135, 315], piers: true, stairs: 135,
+  }) },
+  // The California Wine Association's, 1905, its third storey of 1921: brick,
+  // with doors and windows by BAR Architects after the old ones. The arches,
+  // the bays, the cornice and the shades are guesses.
+  // https://www.bararch.com/180-townsend
+  "b-180-townsend-st": { floors: 3, build: loft({
+    body: brick(0x95543f), trim: stone(0xb9a68c), bay: 4.4, open: 0.56,
+    sash: { cols: 4, rows: 4, group: 2 }, arch: 0.45, streets: [135], piers: true,
   }) },
   // 1927, reinforced concrete on the assessor's roll.
   "b-500-3rd-st": { floors: 6, build: loft({
