@@ -1,7 +1,7 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
 import type { Front, Kit } from "./oldFronts";
-import { archivolt, brick, levels, metal, stone, tarred, teeth } from "./oldPaint";
+import { archivolt, boss, brick, iron, letters, levels, metal, stone, tarred, teeth } from "./oldPaint";
 
 /** Old company buildings whose street fronts are measured in the city's case files. */
 
@@ -417,10 +417,178 @@ function volker(kit: Kit) {
   }
 }
 
+/**
+ * 320 Judah Street, City Landmark 265: the house builder Henry Doelger's sales
+ * office. The Art Deco lobby is of 1932, by Charles O. Clausen, and the
+ * Streamline Moderne wing beside it, with its clock, glass brick and speed
+ * lines, of 1940. Heights, widths and the plan of the front come from the
+ * measured drawings of the 2013 case file, the white stucco and the red brick
+ * at the foot from the photograph in the landmark report. That brick was not
+ * original and may since have been replaced. The one-storey garage on the right
+ * is of 1932 too; its colour is a guess, and so are the blank side and rear
+ * walls. The map rounds this building's corners off; the front is square, as
+ * drawn, and the portal is a little shallower. The slope is left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2011.0688L.pdf
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2011.0913A.pdf
+ */
+function doelger(kit: Kit) {
+  const white = stone(0xdedbd3), red = brick(0x8d4a3c), steel = metal(0xa9acab), dark = metal(0x34383a), line = metal(0x77797a), beige = stone(0xc9bfa9), door = stone(0xbdb298);
+  const f = kit.fronts.find((o) => o.faces(177, 6) && o.span > 5)!, along = (p: Point) => (p[0] - f.a[0]) * f.dir[0] + (p[1] - f.a[1]) * f.dir[1];
+  const west = along(kit.fronts.find((o) => o.faces(267, 6) && o.span > 20)!.a) - 0.28, east = along(kit.fronts.find((o) => o.faces(87, 6))!.a) + 0.28;
+  // The drawing: from the west wall to the far side of the garage, 41.2 dots to the metre.
+  const u = (e: number) => west + ((e - 255) / 772) * (east - west), z = (e: number) => (485 - e) / 41.2;
+  const back = -5.6, third = 0.25, wing = 1.2, lobby = 1.5, foot = -1.3, rim = kit.deck + 0.1, roof = kit.deck - 0.03, home = -0.8, gravel = metal(0xa4a8ae), l = u(569), r = u(898);
+  blind(kit, kit.fronts.filter((o) => o === f || o.faces(244, 8) || o.faces(199, 8)), white);
+  const blocks = (a: number, b: number, lo: number, hi: number, v: number, cols: number, rows: number) => ({ u: u(a), w: u(b) - u(a), lo: z(lo), hi: z(hi), back: v, sash: { cols, rows, white: true } });
+
+  // The third storey, set back behind the wing.
+  f.wall(z(216) - 0.3, rim, third, white, [{ ...blocks(428, 513, 181, 130, third - 0.1, 10, 6) }], west, l);
+  f.block(u(386), u(418), z(213), z(130), third, third + 0.05, white);
+  f.rect(u(390), u(414), z(213), z(134), third + 0.06, dark);
+  f.side(west, back, third, z(216) - 0.3, rim, white, -1);
+  f.flat(west, l, back, third, roof, gravel);
+  f.block(west, l, roof, rim + 0.13, third - 0.3, third + 0.05, white);
+  f.block(west, west + 0.3, roof, rim + 0.13, back, third - 0.3, white);
+
+  // The wing: mezzanine, clock, and the marquee with its three speed lines.
+  f.wall(z(361), z(216), wing, white, [blocks(390, 560, 315, 264, wing - 0.12, 17, 5)], west, l);
+  f.side(west, back, wing, foot, z(216), white, -1);
+  f.flat(west, l, third, wing, z(216) - 0.2, tarred);
+  f.block(west, l, z(216) - 0.2, z(216), wing - 0.25, wing, white);
+  f.flat(west, l, 0, wing, z(361), white, false);
+  boss(f, u(332), z(275), 0.43, wing, 0.06, dark);
+  f.face(Array.from({ length: 16 }, (_, i): Point => [u(332) + Math.cos((i * Math.PI) / 8) * 0.34, z(275) + Math.sin((i * Math.PI) / 8) * 0.34]), wing + 0.13, white);
+  f.bar(u(332), z(275), u(332) + 0.02, z(275) + 0.22, 0.04, wing + 0.15, wing + 0.17, white);
+  f.bar(u(332), z(275), u(332) + 0.16, z(275) + 0.08, 0.04, wing + 0.15, wing + 0.17, white);
+  f.block(u(265) + 0.3, l, z(361), z(346), wing, wing + 0.42, white);
+  f.quad([[u(265), wing, z(361)], [u(265) + 0.3, wing + 0.42, z(361)], [u(265) + 0.3, wing + 0.42, z(346)], [u(265), wing, z(346)]], white, kit.heading([f.n[0] - f.dir[0], f.n[1] - f.dir[1]]), [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  for (const e of [350, 353.5, 357]) f.block(u(265) + 0.3, l, z(e) - 0.035, z(e) + 0.035, wing + 0.42, wing + 0.45, line);
+
+  // Under it the driveway and its gate, and glass brick that curves in from the street.
+  f.block(west, u(265), foot, z(361), 0.1, wing, white);
+  f.rect(u(265), u(392), foot, z(361), 0.1, dark);
+  const bend = (k: number, out: number): Point => [u(433) - Math.sin((k * Math.PI) / 12) * (u(433) - u(390)), 0.12 + out + Math.cos((k * Math.PI) / 12) * 0.68];
+  const skin = (out: number, lo: number, hi: number, paint: typeof white) => {
+    for (let k = 0; k < 6; k++) {
+      const [a, b] = [bend(k + 1, out), bend(k, out)], turn = ((k + 0.5) * Math.PI) / 12;
+      f.quad([[...a, lo], [...b, lo], [...b, hi], [...a, hi]], paint, kit.heading([f.n[0] * Math.cos(turn) - f.dir[0] * Math.sin(turn), f.n[1] * Math.cos(turn) - f.dir[1] * Math.sin(turn)]), [[k, lo], [k + 0.2, lo], [k + 0.2, hi], [k, hi]]);
+    }
+    f.rect(u(433), l, lo, hi, 0.8 + out, paint);
+  };
+  skin(0.12, foot, z(457), red);
+  for (let k = 0; k < 6; k++) f.quad([[...bend(k + 1, 0.12), z(457)], [...bend(k, 0.12), z(457)], [...bend(k, 0), z(457)], [...bend(k + 1, 0), z(457)]], red, 7, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  f.flat(u(433), l, 0.8, 0.92, z(457), red);
+  skin(0, z(457), z(444), white);
+  skin(0, z(377), z(361), white);
+  skin(0, z(444), z(377), metal(0x7f9396));
+  f.glaze(blocks(433, 569, 444, 377, 0.82, 14, 7));
+  for (let row = 0; row <= 7; row++) for (let k = 0; k < 6; k++) {
+    const at = z(444) + ((z(377) - z(444)) * row) / 7, a = bend(k + 1, 0.01), b = bend(k, 0.01), turn = kit.heading(f.n) + ((k + 0.5) * Math.PI) / 12;
+    f.quad([[...a, at - 0.015], [...b, at - 0.015], [...b, at + 0.015], [...a, at + 0.015]], white, turn, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    if (!row) f.quad([[a[0], a[1], z(444)], [a[0] + 0.03, a[1] + 0.02, z(444)], [a[0] + 0.03, a[1] + 0.02, z(377)], [a[0], a[1], z(377)]], white, turn, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  }
+  for (const [a, b] of [[266, 324], [327, 385]]) {
+    const lo = foot + 0.7, hi = z(424), w = u(b) - u(a);
+    for (const e of [lo, hi - 0.06]) f.block(u(a), u(b), e, e + 0.06, 0.5, 0.56, iron);
+    for (const e of [u(a), u(b) - 0.06]) f.block(e, e + 0.06, lo, hi, 0.5, 0.56, iron);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) {
+      const x = u(a) + (w * i) / 4, y = lo + ((hi - lo) * j) / 5, X = x + w / 4, Y = y + (hi - lo) / 5;
+      f.face([[x, y], [x + 0.05, y], [X, Y], [X - 0.05, Y]], 0.53, iron);
+      f.face([[X - 0.05, y], [X, y], [x + 0.05, Y], [x, Y]], 0.535, iron);
+    }
+    for (let i = 0; i < 8; i++) f.rect(u(a) + (w * (i + 0.5)) / 8 - 0.015, u(a) + (w * (i + 0.5)) / 8 + 0.015, hi, z(390), 0.53, iron);
+  }
+
+  // The lobby: a slab whose corners are planed off as it rises, the portal stepping in.
+  const steps = [[632, 836, 182], [645, 823, 193], [657, 811, 202], [665, 803, 210]], deep = [lobby, 1.24, 0.98, 0.72, 0.12];
+  const lean = (e: number) => ((216 - e) / 144) * 14, shoulder = z(72), crown = z(56), waist = z(216), cut = 0.34;
+  const show = (a: number, b: number) => ({ u: u(a), w: u(b) - u(a), lo: z(456), hi: z(412), back: lobby - 0.4, sash: { cols: 1, rows: 1, shop: true } });
+  f.wall(foot, waist, lobby, white, [show(586, 615)], l, u(632));
+  f.wall(foot, waist, lobby, white, [show(853, 882)], u(836), r);
+  f.face([[l, waist], [u(632), waist], [u(632), z(182)], [u(569 + lean(182)), z(182)]], lobby, white);
+  f.face([[u(836), waist], [r, waist], [u(898 - lean(182)), z(182)], [u(836), z(182)]], lobby, white);
+  f.face([[u(569 + lean(182)), z(182)], [u(898 - lean(182)), z(182)], [u(884), shoulder], [u(583), shoulder]], lobby, white);
+  f.rect(u(643), u(825), shoulder, crown, lobby, white);
+  for (const [x, top, facing] of [[l, u(583), -1], [r, u(884), 1]] as [number, number, 1 | -1][]) {
+    const out = kit.heading([f.dir[0] * facing, f.dir[1] * facing]), skew = kit.heading([f.n[0] + f.dir[0] * facing, f.n[1] + f.dir[1] * facing]);
+    f.side(x, back, lobby, foot, waist, white, facing);
+    f.side(x, back, home, waist, roof, white, facing);
+    f.quad([[x, home, waist], [x, lobby, waist], [x, lobby - cut, shoulder], [x, home, shoulder]], white, out, [[home, waist], [lobby, waist], [lobby - cut, shoulder], [home, shoulder]]);
+    f.quad([[x, lobby, waist], [top, lobby, shoulder], [x, lobby - cut, shoulder], [x, lobby, waist]], white, skew, [[0, waist], [0.3, shoulder], [0, shoulder], [0, waist]]);
+    // Its side parapets, cut short of what stands on the map's roof.
+    f.side(x - facing * 0.3, home, lobby - 0.4, roof, shoulder, white, facing === 1 ? -1 : 1);
+    f.flat(Math.min(x, x - facing * 0.3), Math.max(x, x - facing * 0.3), home, lobby - cut, shoulder, white);
+    f.block(Math.min(x, x - facing * 0.3), Math.max(x, x - facing * 0.3), roof, shoulder, home - 0.05, home, white);
+  }
+  const behind = kit.heading([-f.n[0], -f.n[1]]), inner = lobby - 0.4;
+  for (const [a, b, lo, hi] of [[l, r, roof, shoulder], [u(643), u(825), shoulder, crown]]) f.quad([[a, inner, lo], [b, inner, lo], [b, inner, hi], [a, inner, hi]], white, behind, [[a, lo], [b, lo], [b, hi], [a, hi]]);
+  f.flat(u(583), u(643), inner, lobby, shoulder, white);
+  f.flat(u(825), u(884), inner, lobby, shoulder, white);
+  f.flat(u(643), u(825), inner, lobby, crown, white);
+  f.side(u(643), inner, lobby, shoulder, crown, white, -1);
+  f.side(u(825), inner, lobby, shoulder, crown, white, 1);
+  f.flat(l, r, back, inner, roof, gravel);
+  steps.forEach(([a, b, top], k) => {
+    f.side(u(a), deep[k + 1], deep[k], foot, z(top), white, 1);
+    f.side(u(b), deep[k + 1], deep[k], foot, z(top), white, -1);
+    f.flat(u(a), u(b), deep[k + 1], deep[k], z(top), white, false);
+    const next = steps[k + 1];
+    if (!next) return;
+    f.rect(u(a), u(next[0]), foot, z(top), deep[k + 1], white);
+    f.rect(u(next[1]), u(b), foot, z(top), deep[k + 1], white);
+    f.rect(u(next[0]), u(next[1]), z(next[2]), z(top), deep[k + 1], white);
+  });
+  // The foot, in brick.
+  f.block(l, u(632), foot, z(457), lobby, lobby + 0.05, red);
+  f.block(u(836), r, foot, z(457), lobby, lobby + 0.05, red);
+  for (const [a, b] of [[586, 615], [853, 882]]) for (const [p, q, lo, hi] of [[a - 2, b + 2, 458, 455], [a - 2, b + 2, 413, 410], [a - 2, a + 1, 456, 412], [b - 1, b + 2, 456, 412]]) f.block(u(p), u(q), z(lo), z(hi), lobby, lobby + 0.07, steel);
+
+  // The great window, the hood with the number, the doors with their half circles.
+  const pane = deep[4], mid = u(734);
+  f.wall(foot, z(210), pane, white, [{ u: u(668), w: u(800) - u(668), lo: z(485), hi: z(212), back: pane - 0.02, fill: dark }], u(665), u(803));
+  f.glaze({ u: u(668), w: u(800) - u(668), lo: z(388), hi: z(212), back: pane + 0.01, sash: { cols: 1, rows: 1, shop: true } });
+  for (const [a, b, lo, hi] of [[668, 800, 238, 235], [668, 800, 265, 263], [684, 686, 264, 212], [782, 784, 264, 212], [700, 702, 388, 236], [767, 769, 388, 236], [668, 670, 388, 212], [798, 800, 388, 212], [668, 800, 214, 211]]) f.block(u(a), u(b), z(lo), z(hi), pane, pane + 0.09, steel);
+  f.block(u(665), u(803), z(397), z(387), pane, pane + 0.62, steel);
+  const size = 0.26, wide = letters(f, "320", 0, 0, size, 0, dark, false);
+  letters(f, "320", mid - wide / 2, z(387) + 0.02, size, pane + 0.55, dark);
+  for (const [a, b] of [[668, 695], [773, 800]]) f.glaze(blocks(a, b, 485, 397, pane + 0.02, 3, 10));
+  f.block(u(696), u(772), 0, z(397), pane, pane + 0.06, steel);
+  f.block(mid - 0.012, mid + 0.012, 0, z(397), pane + 0.06, pane + 0.07, dark);
+  for (const s of [-1, 1]) {
+    const arc = Array.from({ length: 9 }, (_, i): Point => [mid + s * (0.1 + Math.sin((i * Math.PI) / 8) * 0.52), z(427) - s * Math.cos((i * Math.PI) / 8) * 0.6]);
+    f.face(arc, pane + 0.075, dark);
+    f.block(mid + s * 0.06 - 0.012, mid + s * 0.06 + 0.012, z(470), z(440), pane + 0.06, pane + 0.13, dark);
+  }
+
+  // The garage of the same year, its opening stepped like the portal.
+  const low = z(344), gate = [[905, 370, 0.98], [909, 374, 0.84], [913, 378, 0.7]];
+  f.rect(r, u(905), foot, low, 1.1, beige);
+  f.rect(u(1022), east, foot, low, 1.1, beige);
+  f.rect(u(905), u(1022), z(370), low, 1.1, beige);
+  f.side(east, back, 1.1, foot, low, beige, 1);
+  f.flat(r, east, back, 1.1, low, tarred);
+  f.block(r, east, low, low + 0.12, 0.85, 1.14, beige);
+  gate.forEach(([a, top, v], k) => {
+    const b = 1927 - a, from = k ? gate[k - 1][2] : 1.1, next = gate[k + 1];
+    f.side(u(a), v, from, foot, z(top), beige, 1);
+    f.side(u(b), v, from, foot, z(top), beige, -1);
+    f.flat(u(a), u(b), v, from, z(top), beige, false);
+    if (!next) return f.rect(u(a), u(b), foot, z(top), v, door);
+    f.rect(u(a), u(next[0]), foot, z(top), v, beige);
+    f.rect(u(1927 - next[0]), u(b), foot, z(top), v, beige);
+    f.rect(u(next[0]), u(1927 - next[0]), z(next[1]), z(top), v, beige);
+  });
+  for (let k = 0; k < 5; k++) for (const [a, b] of [[919, 960], [967, 1008]]) {
+    f.block(u(a), u(b), z(475 - k * 19), z(464 - k * 19), 0.7, 0.72, iron);
+    f.rect(u(a) + 0.05, u(b) - 0.05, z(475 - k * 19) + 0.05, z(464 - k * 19) - 0.05, 0.73, door);
+  }
+}
+
 export const offices: Record<string, Design> = {
   "b-1088-sansome-st": { floors: 4, build: bemis },
   "b-207-powell-st": { floors: 8, build: mooser },
   "b-660-3rd-st": { floors: 4, build: farnsworth },
   "b-400-alabama-st": { floors: 2, build: alabama },
   "b-631-howard-st": { floors: 4, build: volker },
+  "b-320-judah-st": { floors: 2, build: doelger },
 };
