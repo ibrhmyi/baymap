@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { polygonCentroid } from "../src/lib/terrain";
 import { back, tuck } from "../src/lib/tuck";
 
 const M = 111_320;
@@ -35,6 +36,26 @@ test("bodies step back inside their walls, and no further than that", () => {
       const gap = Math.max(...wall.map((p) => away(p, body)));
       const out = Math.max(...body.map((p) => (inside(p, wall) ? 0 : away(p, wall))));
       if (gap > 0.6 || out > 0.1) wrong.push(`${properties.id}: ${gap.toFixed(2)} back, ${out.toFixed(2)} out`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+// MapLibre lifts a body by the ground under the average of its corners; we lift
+// its walls, roof and logo by the ground under the average of the surveyed ones.
+// They were up to 9 m apart, and on a slope the flat body buried its own logo.
+test("a body stands on the same ground as its walls and roof", () => {
+  const { features } = JSON.parse(readFileSync("public/data/sf/buildings.geojson", "utf8"));
+  const wrong: string[] = [];
+  for (const { geometry, properties } of features) {
+    const outlines: Point[][][] = [
+      ...(geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates),
+      ...(properties.massing ?? []).map((part: { polygon: Point[][] }) => part.polygon),
+    ];
+    for (const rings of outlines) {
+      const [[x, y], [a, b]] = [polygonCentroid(rings), polygonCentroid(tuck(rings))];
+      const off = Math.hypot((a - x) * M * EAST, (b - y) * M);
+      if (off > 0.5) wrong.push(`${properties.id}: ${off.toFixed(1)} m`);
     }
   }
   expect(wrong).toEqual([]);
