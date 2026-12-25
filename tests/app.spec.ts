@@ -505,6 +505,26 @@ test("hiring filters never lead to an empty list", async ({ page }) => {
   await expect(jobs.locator(".posting-row").first()).toBeVisible();
 });
 
+test("the hiring directory counts what each filter leaves and offers a way out", async ({ page }) => {
+  const list = directory(page);
+  const press = (e: HTMLElement) => e.click();
+  await page.goto("/");
+  await list.getByRole("tab", { name: /Hiring/ }).evaluate(press);
+  const pills = list.locator(".dir-filter-pills button");
+  await pills.filter({ hasText: "Internship" }).evaluate(press);
+  const engineering = pills.filter({ hasText: "Engineering" });
+  const left = Number(await engineering.locator("span").textContent());
+  expect(left).toBeGreaterThan(0);
+  await engineering.evaluate(press);
+  await expect(list.getByRole("tab", { name: /Hiring/ })).toContainText(String(left));
+  // No investor lists jobs, so the filters give way to one button.
+  await page.getByRole("tab", { name: "VCs", exact: true }).evaluate(press);
+  await expect(list.getByRole("status")).toHaveText(/No San Francisco roles/);
+  await expect(pills).toHaveCount(0);
+  await list.getByRole("button", { name: /^Show all/ }).evaluate(press);
+  await expect(list.locator("[data-row]").first()).toBeVisible();
+});
+
 test("profile share previews and downloads the current card and retains its link", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/anthropic/");

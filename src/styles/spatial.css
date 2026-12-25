@@ -1177,6 +1177,7 @@ main[data-hiring-bar="open"] aside {
   flex: none;
 }
 .families button:disabled,
+.dir-filter-pills button:disabled,
 .job-types-row button:disabled {
   opacity: 0.38;
   pointer-events: none;

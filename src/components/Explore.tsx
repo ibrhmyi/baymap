@@ -126,7 +126,7 @@ type Props = {
   rows: Tenant[];
   open: Select;
   lens: Lens;
-  categoryCount: number;
+  pool: Tenant[];
   filters: Filters;
   setFilters: (f: Filters) => void;
   hiringCount: number;
@@ -140,7 +140,7 @@ export function ExploreView({
   rows,
   open,
   lens,
-  categoryCount,
+  pool,
   filters,
   setFilters,
   hiringCount,
@@ -267,7 +267,7 @@ export function ExploreView({
             }
           >
             {filters.mode === "Institutions & Hubs" ? "Hubs" : filters.mode}
-            <small>{categoryCount}</small>
+            <small>{pool.length}</small>
           </button>
           <button
             role="tab"
@@ -302,15 +302,11 @@ export function ExploreView({
       {/* Inline Job-Type & Role Filters inside Directory when Hiring tab is active */}
       {filters.hiringOnly && (
         <Suspense fallback={<div className="dir-hiring-filters" />}>
-          <HiringFilters filters={filters} setFilters={setFilters} />
+          <HiringFilters {...{ filters, setFilters, pool }} />
         </Suspense>
       )}
 
-      {!ordered.length && (
-        <p className="secondary">
-          No matching organizations here. Zoom out or adjust filters.
-        </p>
-      )}
+      {!pool.length && <p className="secondary">Nobody of this kind here yet.</p>}
       <div
         ref={list}
         style={{ height: ordered.length * 58, paddingTop: offset * 58 }}

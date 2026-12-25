@@ -748,7 +748,7 @@ export function BayMap({ initial }: { initial?: Details }) {
                 lens={lens}
                 filters={filters}
                 setFilters={changeFilters}
-                categoryCount={categoryRows.length}
+                pool={categoryRows}
                 hiringCount={filters.hiringOnly ? rows.length : categoryRows.filter(t => t.org.hire).length}
                 sort={sort}
                 setSort={(mode) => {
