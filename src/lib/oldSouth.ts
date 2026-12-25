@@ -1,6 +1,7 @@
 import type { Design } from "./oldDesigns";
 import type { Front, Hole, Kit } from "./oldFronts";
 import { balcony, barrel, boss, brick, iron, letters, levels, metal, roll, stone, tarred, teeth } from "./oldPaint";
+import { carDeck } from "./townsendRoof";
 
 /** More fronts south of Market; oldDesigns.ts says how they were judged. */
 
@@ -84,6 +85,7 @@ function center(kit: Kit) {
     }
     lines(f);
   }
+  carDeck(kit);
 }
 
 /**
