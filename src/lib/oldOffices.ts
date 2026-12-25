@@ -336,9 +336,91 @@ function alabama(kit: Kit) {
   blind(kit, [east, south, west], wall);
 }
 
+/**
+ * 631 Howard Street, the Volker Building: George Kelham, 1929, an Art Deco loft
+ * of concrete clad in glazed brick. The city's 2012 case file has a plan of the
+ * Howard Street front, from which come its nine piers in three steps, each as
+ * wide as drawn, and the eight bays between them, and measured elevations of
+ * the east side and of Tehama Street: steel sash of forty panes, the battlements
+ * and storey heights. It gives the front in words only: a double-height ground
+ * floor of modern shopfronts, many-paned sash above, a crenellated parapet with
+ * terracotta. Its windows are set at the heights of the measured ones. The
+ * colours, the small battlements between the piers and the west wall are
+ * guesses; the two-storey annex on the east is as tall as the rest on the map.
+ * https://sfplanning.s3.amazonaws.com/commissions/hpcpackets/2012.1320H.pdf
+ */
+function volker(kit: Kit) {
+  const glazed = brick(0xc9bb9d), panel = stone(0xb7aa90), cast = stone(0xd6ceba), render = stone(0xc4bcab), dark = metal(0x2d2f31);
+  // Dots of the elevations, 26.8 to the metre, from the ground floor up.
+  const s = kit.top / 444, all = [0, 162, 256, 350, 444].map((e) => e * s), h = levels(kit, all), z = (e: number) => h((759 - e) * s);
+  const howard = kit.fronts.find((f) => f.faces(315, 8) && f.span > 30)!, tehama = kit.fronts.find((f) => f.faces(135, 8) && f.span > 30)!;
+  const W = 0.26, B = 0.28, back = 0.02, rows: Point[] = [[583, 527], [482, 427], [388, 333]], rim = kit.deck + 0.15, P = [0.45, 0.67, 0.74];
+  kit.square([howard], P[2]);
+
+  // The plan is 2091 dots wide: pier, middle step, face.
+  const x = (e: number) => ((e - 162) / 2091) * howard.span;
+  const piers = [[162, 178, 190, 234, 246, 266], [413, 434, 446, 490, 501, 522], [670, 689, 701, 742, 754, 775], [923, 945, 957, 989, 1002, 1008], [1190, 1197, 1208, 1240, 1251, 1259], [1440, 1448, 1459, 1491, 1502, 1509], [1691, 1698, 1710, 1743, 1755, 1762], [1931, 1938, 1949, 1982, 1995, 2002], [2178, 2185, 2196, 2229, 2241, 2253]];
+  const bays = piers.slice(1).map((p, i): Point => [x(piers[i][5]), x(p[0])]), [left, right] = howard.ends(W);
+  howard.wall(-1.3, h(all[1]), W, panel, bays.map(([a, b]) => ({ u: a, w: b - a, lo: 0.05, hi: h(all[1]) - 0.75, back })));
+  howard.wall(h(all[1]), rim, W, panel, bays.map(([a, b]) => ({ u: a, w: b - a, lo: z(rows[0][0]), hi: z(rows[2][1]), back })));
+  bays.forEach(([a, b], i) => {
+    const door = i === 1 || i === 4 || i === 6, head = h(all[1]) - 0.75, w = b - a, c = (a + b) / 2;
+    howard.glaze({ u: a, w, lo: 0.05, hi: h(2.7), back, sash: { cols: door ? 4 : 3, rows: 1, shop: true } });
+    howard.glaze({ u: a, w, lo: h(2.95), hi: head, back, sash: { cols: 3, rows: 2, shop: true } });
+    howard.block(a, b, h(2.7), h(2.95), back, W - 0.04, dark);
+    if (door) for (const u of [c - 0.95, c + 0.89]) howard.block(u, u + 0.06, 0.05, h(2.7), back, W - 0.08, dark);
+    howard.block(a, b, h(all[1]) - 0.3, h(all[1]), W, W + 0.12, cast);
+    rows.forEach(([lo, hi], k) => {
+      howard.glaze({ u: a, w, lo: z(lo), hi: z(hi), back, sash: { cols: 8, rows: 4, group: 4 } });
+      if (k) howard.block(a, b, z(rows[k - 1][1]), z(lo), back, W, panel);
+      howard.block(a, b, z(lo) - 0.12, z(lo), W, W + 0.1, cast);
+    });
+    // Between the piers the parapet is notched too.
+    howard.block(a, b, rim - 0.5, rim - 0.3, W, W + 0.1, cast);
+    for (const e of [0.2, 0.5, 0.8]) howard.block(a + e * w - 0.24, a + e * w + 0.24, rim, rim + 0.38, W - 0.35, W + 0.06, cast);
+  });
+  howard.parapet(W, kit.top, rim, 0.35, panel, cast);
+  piers.forEach((p) => {
+    const tops = [rim + 0.45, rim + 0.8, rim + 1.15];
+    P.forEach((v, k) => {
+      const a = Math.max(left, x(p[k])), b = Math.min(right, x(p[5 - k])), foot = k ? P[k - 1] : W;
+      howard.block(a, b, -1.3, rim - 0.9, foot, v, glazed);
+      howard.block(a, b, rim - 0.9, tops[k], k ? P[0] - 0.8 - 0.02 * k : W - 0.42, v + 0.04, cast);
+      if (k === 1) howard.block(a, b, h(all[1]) - 0.3, h(all[1]), P[0], P[2] + 0.06, cast);
+    });
+  });
+
+  // The sides: render, and the drawn windows.
+  const side = (f: Front, holes: [number, number, number, number][]) => {
+    const zs = [-1.3, h(all[1]), h(all[2]), h(all[3]), rim];
+    zs.slice(1).forEach((hi, k) => f.wall(zs[k], hi, B, render, k < 1 ? [] : holes.filter(([, , , from]) => k > from).map(([u, w, cols]) => {
+      const small = cols === 3, [lo, head] = rows[k - 1];
+      return { u, w, lo: z(small ? lo - 28 : lo), hi: z(head), back: 0.12, sash: { cols, rows: small ? 2 : 4, group: small ? 0 : cols / 2 } };
+    })));
+    f.parapet(B, kit.top, rim, 0.3, render, render);
+  };
+  const east = kit.fronts.filter((f) => f.faces(46, 8));
+  for (const f of kit.fronts) {
+    if (f === howard) continue;
+    const u = (e: number) => ((e - 461) / 981) * 38;
+    const spans: [number, number, number][] = [[492, 573, 8], [799, 899, 10], [952, 982, 3], [1003, 1033, 3], [1082, 1143, 6], [1196, 1296, 10], [1336, 1416, 8]];
+    if (f === tehama) {
+      side(f, spans.map(([a, b, cols]) => [u(a), u(b) - u(a), cols, a > 1190 ? 0 : 1]));
+      for (const [a, b] of [[1041, 1082], [1143, 1196], [1296, 1336], [1417, 1442]]) f.block(u(a), u(b), rim, rim + 0.7, B - 0.34, B + 0.04, render);
+      f.block(u(650), u(675), -1.3, rim + 0.4, B, B + 0.5, render);
+    } else if (east.includes(f)) {
+      // Two and a half windows of ten panes to each stretch, eleven metres in five.
+      const far = f.span > 23, holes: [number, number, number, number][] = far ? [] : f.span > 15 ? [[0.8, 3.7, 10, 0], [6.6, 3.7, 10, 0], [12.4, 3.7, 10, 0], [16.8, 2.7, 8, 0]] : [[1.1, 3.8, 10, 0]];
+      side(f, holes);
+      for (let v = 5.6; v < f.span; v += 5.75) f.block(v, v + 0.6, rim, rim + 0.27, B - 0.34, B + 0.04, render);
+    } else side(f, []);
+  }
+}
+
 export const offices: Record<string, Design> = {
   "b-1088-sansome-st": { floors: 4, build: bemis },
   "b-207-powell-st": { floors: 8, build: mooser },
   "b-660-3rd-st": { floors: 4, build: farnsworth },
   "b-400-alabama-st": { floors: 2, build: alabama },
+  "b-631-howard-st": { floors: 4, build: volker },
 };
