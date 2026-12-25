@@ -36,4 +36,9 @@ export const LANDMARK_NOTES: Record<string, string> = {
   "lm-ghirardelli-square": "A chocolate works of 1893 under its lit sign",
   "lm-pier-39": "Shops in old pier timber around a carousel",
   "lm-fort-mason": "Red-roofed warehouses and three piers from 1912",
+  "lm-tea-garden": "A pagoda, a drum bridge and koi ponds from 1894",
+  "lm-civic-auditorium": "Beaux-Arts hall of the 1915 world’s fair",
+  "lm-saint-ignatius": "Twin towers and a dome on the hill since 1914",
+  "lm-windmills": "Pumped water for the park from 1903",
+  "lm-music-concourse": "Fountains and pollarded trees before the Temple of Music",
 };
