@@ -189,7 +189,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-1455-3rd-st": ["commons", 0x9c8468, 0x8a9aa2], // SHoP, 2021: clear glass between golden extrusions
   "b-1515-3rd-st": ["commons", 0x9c8468, 0x8a9aa2],
   "b-1800-owens-st": ["glass", 0xb4babd],
-  "b-550-terry-a-francois-blvd": ["ribbon", 0xc9c3b6],
+  "b-550-terry-a-francois-blvd": ["glass", 0xc4c3bd, 0x86a0a8], // STUDIOS, 2002: covered in glass; the tints are guesses
   "b-270-brannan-st": ["glass", 0x8c857c, 0x8099a5],
   "b-505-brannan-st": ["glass", 0x565b60, 0x6f8792],
   // The shipyard's powerhouse, Weeks, 1912: concrete; and its office, Percy & Hamilton, 1896: brick. See pier70.ts
