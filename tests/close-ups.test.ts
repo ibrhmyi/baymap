@@ -3,7 +3,7 @@ import { closeUps } from "../src/lib/closeUps";
 import type { GeoBuilder } from "../src/lib/landmarks3d";
 
 // The group in landmarks3d.ts that loads this list, west, north, east, south.
-const [WEST, NORTH, EAST, SOUTH] = [-122.51, 37.812, -122.38, 37.76];
+const [WEST, NORTH, EAST, SOUTH] = [-122.516, 37.812, -122.38, 37.76];
 
 test("every street-level model has a box the camera can find", () => {
   const plain = { merc: (lng: number, lat: number, z: number) => [lng, lat, z] } as unknown as GeoBuilder;
