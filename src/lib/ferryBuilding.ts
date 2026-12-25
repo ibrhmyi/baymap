@@ -265,21 +265,23 @@ const iron: RGB = [0.13, 0.15, 0.16];
 /** The walk along the water behind the building, on its pier. The gap in the rail is a landing stage. */
 function apron(g: GeoBuilder, f: LocalFrame, bay: number) {
   const concrete: RGB = [0.43, 0.43, 0.42];
-  g.box(f, 1.5, 29.9, 205, 4.2, -1.5, 1.1, [0.3, 0.32, 0.34]);
+  // Clear of the filled ground, which rises towards both ends of the pier.
+  const top = 2.1;
+  g.box(f, 1.5, 29.9, 205, 4.2, -1.5, top - 0.17, [0.3, 0.32, 0.34]);
   for (let x = -100; x < 103; x += 4)
     for (const [y0, y1] of [[bay + 1.1, 26.6], [26.68, 31.7]]) {
       const tone = 0.86 + 0.2 * (Math.abs(Math.sin(x * 12.9 + y0 * 7.7) * 437.5) % 1);
-      g.flatPoly(f, [[x + 0.05, y0], [x + 3.95, y0], [x + 3.95, y1], [x + 0.05, y1]], 1.27, concrete.map((c) => c * tone) as RGB);
+      g.flatPoly(f, [[x + 0.05, y0], [x + 3.95, y0], [x + 3.95, y1], [x + 0.05, y1]], top, concrete.map((c) => c * tone) as RGB);
     }
   for (const [from, to] of [[-101, -58], [-48, 17]]) {
-    for (const z of [1.75, 2.3]) g.strutLngLat([...g.lngLatAt(f, from, 31.8), z], [...g.lngLatAt(f, to, 31.8), z], 0.04, iron, MAT_STEEL);
+    for (const z of [top + 0.48, top + 1.03]) g.strutLngLat([...g.lngLatAt(f, from, 31.8), z], [...g.lngLatAt(f, to, 31.8), z], 0.04, iron, MAT_STEEL);
     const posts = Math.round((to - from) / 2.4);
-    for (let i = 0; i <= posts; i++) g.box(f, from + ((to - from) * i) / posts, 31.8, 0.1, 0.1, 1.1, 2.2, iron, MAT_STEEL);
+    for (let i = 0; i <= posts; i++) g.box(f, from + ((to - from) * i) / posts, 31.8, 0.1, 0.1, top - 0.17, top + 0.93, iron, MAT_STEEL);
   }
   for (let x = -92; x <= 100; x += 16) {
-    if (Math.abs(x + 53) > 6) post(g, f, x, 30.6, 1.27, 4.2);
-    g.box(f, x + 8, 29.6, 2.4, 0.6, 1.65, 1.78, [0.42, 0.3, 0.2]);
-    for (const s of [-0.9, 0.9]) g.box(f, x + 8 + s, 29.6, 0.16, 0.5, 1.27, 1.65, iron, MAT_STEEL);
+    if (Math.abs(x + 53) > 6) post(g, f, x, 30.6, top, 4.2);
+    g.box(f, x + 8, 29.6, 2.4, 0.6, top + 0.38, top + 0.51, [0.42, 0.3, 0.2]);
+    for (const s of [-0.9, 0.9]) g.box(f, x + 8 + s, 29.6, 0.16, 0.5, top, top + 0.38, iron, MAT_STEEL);
   }
 }
 
