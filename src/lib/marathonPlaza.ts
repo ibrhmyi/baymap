@@ -1,3 +1,4 @@
+import { along, litGlass, slab as slabOn } from "./buildingKit";
 import type { Point } from "./catalog";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_MEADOW, MAT_PAVING, MAT_STEEL, MAT_STONE, MAT_WATER } from "./materials";
@@ -11,7 +12,8 @@ import { tree } from "./planting";
  * long, looping over the watercourse (SFGate); landscape pyramids cut down and
  * topped with small meadows, terraced grass, benches, a wooden trellis and
  * glass canopies at the lobbies (SFGate, Gensler). Guesses: how high each level
- * stands, the turns of the bronze, and where the trellis and canopies are.
+ * stands, the turns of the bronze, where the trellis and canopies are, and
+ * how the lobbies behind them, reglazed in 2010 (Gensler), divide their glass.
  */
 export const marathonPlaza: typeof LANDMARK_BUILDERS = [["Marathon Plaza", build]];
 
@@ -79,6 +81,17 @@ function build(g: GeoBuilder) {
       face(z - 0.1, z + 0.22, 0.3, dark, MAT_STONE);
       if (!k) face(z + 0.22, z + 0.3, 0.3, glow, MAT_EMISSIVE);
     }
+  }
+
+  // The two lobbies, lit behind their glass.
+  for (const [a, b, z] of [[[-7.3, 17.95], [-16.7, 17.95], WALK], [[1.3, -14.2], [1.3, -5.8], STAGE]] as [Point, Point, number][]) {
+    const { wall, span } = along(g, f, a, b), n = 6, high = z + 2.7;
+    litGlass(g, wall, [0, span], 0.55, [z + 0.02, high], n, 2);
+    for (let k = 0; k <= n; k++) {
+      const u = (k * span) / n;
+      slabOn(g, wall, u - 0.09, u + 0.09, 0.05, 0.8, z, high - 0.2, steel, MAT_STEEL);
+    }
+    slabOn(g, wall, -0.3, span + 0.3, 0.05, 1, high, high + 0.22, steel, MAT_STEEL, true, true);
   }
 
   // The canopies are clear, so they come last.
