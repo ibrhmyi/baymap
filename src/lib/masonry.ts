@@ -156,3 +156,20 @@ export function ribbons(
     }
   }
 }
+
+/** A hipped roof with overhanging eaves; its ridge runs along the longer side. */
+export function hipped(
+  g: GeoBuilder, f: LocalFrame, [x0, x1]: Point, [y0, y1]: Point, z: number, rise: number, color: RGB, out = 0.6, run = Math.min(x1 - x0, y1 - y0) / 2 + out,
+) {
+  const [l, r, s, n] = [x0 - out, x1 + out, y0 - out, y1 + out], mid: Point = [(l + r) / 2, (s + n) / 2];
+  const wide = r - l > n - s, [hx, hy] = wide ? [(r - l) / 2 - run, 0] : [0, (n - s) / 2 - run], top = z + rise;
+  const a: Point[] = [[l, s], [r, s], [r, n], [l, n]];
+  const b: Point[] = [[mid[0] - hx, mid[1] - hy], [mid[0] + hx, mid[1] - hy], [mid[0] + hx, mid[1] + hy], [mid[0] - hx, mid[1] + hy]];
+  a.forEach((p, i) => {
+    const k = (i + 1) % 4, q = a[k], tone = shade(color, 0.94 + 0.05 * ((i * 2) % 3));
+    g.panel(f, [...p, z - 0.28], [...q, z - 0.28], [...q, z], [...p, z], shade(color, 0.7), MAT_STONE);
+    if (Math.hypot(b[k][0] - b[i][0], b[k][1] - b[i][1]) < 0.01) g.tri(f, [...p, z], [...q, z], [...b[i], top], tone, MAT_STONE);
+    else g.panel(f, [...p, z], [...q, z], [...b[k], top], [...b[i], top], tone, MAT_STONE);
+  });
+  g.deck(f, a, z - 0.28, shade(color, 0.45), MAT_STONE);
+}
