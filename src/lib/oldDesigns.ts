@@ -905,6 +905,13 @@ export const designs: Record<string, Design> = {
     body: brick(0x95543f), trim: stone(0xb9a68c), bay: 4.4, open: 0.56,
     sash: { cols: 4, rows: 4, group: 2 }, arch: 0.45, streets: [135], piers: true,
   }) },
+  // Sloss & Brittain's hardware warehouse, 1910: three storeys of brick and
+  // timber. The bays, the arches, the cornice and the shades are guesses.
+  // https://bcciconst.com/projects/100-potrero/
+  "b-100-potrero-ave": { floors: 3, build: loft({
+    body: brick(0x92553f), trim: stone(0xb5a78f), bay: 5.3, open: 0.6,
+    sash: { cols: 6, rows: 5, group: 2 }, arch: 0.5, streets: [85, 356, 266], piers: true, dock: 266,
+  }) },
   // 1927, reinforced concrete on the assessor's roll.
   "b-500-3rd-st": { floors: 6, build: loft({
     body: stone(0xb0a690), trim: stone(0xbfb59f), bay: 5.4, open: 0.78,
