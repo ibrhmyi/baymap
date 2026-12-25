@@ -6,7 +6,7 @@ import {
   type GeoBuilder,
   type RGB,
 } from "./landmarks3d";
-import { MAT_GOLDEN_DECK, MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
+import { MAT_EMISSIVE, MAT_GOLDEN_DECK, MAT_NET, MAT_PICKETS, MAT_STEEL, MAT_STONE } from "./materials";
 import { viaduct } from "./viaduct";
 
 const vermilion: RGB = [0.84, 0.255, 0.13];
@@ -490,12 +490,20 @@ function deck(g: GeoBuilder, ax: Axis) {
         }
       }
       strip(0, 19, 0, 0.88, basalt, MAT_GOLDEN_DECK);
+      // The barrier of 2015, which a machine shifts between the lanes.
+      const pale: RGB = [0.62, 0.61, 0.57];
+      for (const y of [-0.16, 0.16])
+        g.panel(f, [x, y, z], [next, y, top], [next, y, top + 0.81], [x, y, z + 0.81], pale, MAT_STONE);
+      g.panel(f, [x, -0.16, z + 0.81], [next, -0.16, top + 0.81], [next, 0.16, top + 0.81], [x, 0.16, z + 0.81], pale, MAT_STONE);
       for (const s of signs) {
         const y = s * 13.1;
         strip(11.22 * s, 4.01, -0.18, 1.03, basalt, MAT_STONE);
         strip(9.86 * s, 0.32, 0.79, 1.19, vermilion);
         strip(y, 0.78, -8.57, 1.04, vermilion);
-        strip(y, 0.79, 1.23, 1.74, vermilion);
+        strip(y, 0.79, 0.12, 0.62, vermilion);
+        // The railing is open, so that one sees the water through it.
+        strip(y, 0.16, 1.3, 0.18, vermilion);
+        g.panel(f, [x, y, z + 0.12], [next, y, top + 0.12], [next, y, top + 1.12], [x, y, z + 1.12], vermilion, MAT_PICKETS);
         g.strutLngLat(at(x, y, z - 8.81), at(x, y, z - 1.13), 0.39, web);
         const mid = (x + next) / 2;
         g.strutLngLat(
@@ -513,6 +521,53 @@ function deck(g: GeoBuilder, ax: Axis) {
       }
       g.strutLngLat(at(x, -12.9, z - 8.93), at(x, 12.9, z - 8.93), 0.58, web);
     }
+  }
+}
+
+const amber: RGB = [1, 0.66, 0.3];
+const lamps = 45.72;
+
+/**
+ * Irving Morrow's streetlights: a slim standard on either kerb, bent over the
+ * road, with an amber lamp. The shape is documented only as streamlined and
+ * angled; that they stand every 150 feet is a guess.
+ */
+function streetlights(g: GeoBuilder, ax: Axis) {
+  const { f, at, length } = ax;
+  for (let k = Math.ceil(-490 / lamps); (k + 0.5) * lamps < length + 550; k++) {
+    const x = (k + 0.5) * lamps, z = height(x, length);
+    for (const s of signs) {
+      const y = s * 9.86;
+      g.box(f, x, y, 0.62, 0.36, z + 0.79, z + 1.5, vermilion, MAT_STEEL);
+      g.strutLngLat(at(x, y, z + 1.5), at(x, y, z + 7.9), 0.13, vermilion, MAT_STEEL);
+      g.strutLngLat(at(x, y, z + 7.8), at(x, y - s * 0.5, z + 8.8), 0.11, vermilion, MAT_STEEL);
+      g.strutLngLat(at(x, y - s * 0.5, z + 8.75), at(x, y - s * 2.6, z + 9.1), 0.1, vermilion, MAT_STEEL);
+      g.box(f, x, y - s * 2.5, 0.42, 1, z + 8.72, z + 8.98, amber, MAT_EMISSIVE);
+      // Keeps a spark of it on the bridge where the lamp is under a pixel.
+      g.lineLngLat(at(x, y - s * 2.1, z + 8.7), at(x, y - s * 2.9, z + 8.7), amber, 0.75);
+    }
+  }
+}
+
+/**
+ * The net finished in January 2024: wire rope 20 feet below the walkways and
+ * reaching 20 feet out. That the brackets stand at every panel of the truss,
+ * and how they rise, are guesses.
+ */
+function net(g: GeoBuilder, ax: Axis) {
+  const { f, at, length } = ax;
+  const wire: RGB = [0.5, 0.52, 0.54], panel = 15.24;
+  const clear = (x: number) => [0, length].every((t) => Math.abs(x - t) > 10) && [-side, length + side].every((t) => Math.abs(x - t) > 8);
+  for (const s of signs) for (let x = -side + panel; x + panel < length + side; x += panel) {
+    if (!clear(x) || !clear(x + panel)) continue;
+    const [a, b] = [x, x + panel].map((u) => height(u, length) - 6.3);
+    g.panel(f, [x, s * 13.6, a], [x + panel, s * 13.6, b], [x + panel, s * 19.6, b + 0.9], [x, s * 19.6, a + 0.9], wire, MAT_NET);
+    for (const [u, z] of [[x, a], [x + panel, b]]) {
+      if (u !== x && clear(u + panel)) continue;
+      g.strutLngLat(at(u, s * 13.4, z - 0.1), at(u, s * 19.7, z + 0.85), 0.16, vermilion, MAT_STEEL);
+      g.strutLngLat(at(u, s * 13.3, z - 2), at(u, s * 16.8, z + 0.35), 0.12, web, MAT_STEEL);
+    }
+    g.strutLngLat(at(x, s * 19.65, a + 0.9), at(x + panel, s * 19.65, b + 0.9), 0.05, wire, MAT_STEEL);
   }
 }
 
@@ -713,6 +768,8 @@ function buildGoldenGateBridge(g: GeoBuilder) {
   tower(g, ax, ax.length);
   deck(g, ax);
   cables(g, ax);
+  streetlights(g, ax);
+  net(g, ax);
   approach(g, ax);
   fortArch(g, ax);
   fortPoint(g, ax);

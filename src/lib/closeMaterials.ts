@@ -28,6 +28,17 @@ vec3 atrium(vec3 pos, float fresnel) {
 
 /** The surf round Alcatraz, which is drawn before any light is worked out. */
 export const surf = `// glsl
+  if (mat == 52) {
+    // Between the pickets there is nothing, until they are too fine to tell.
+    float blur = fwidth(pos.x);
+    if (abs(fract(pos.x/.3)-.5) < .37*(1.-smoothstep(.06,.26,blur))) discard;
+  } else if (mat == 53) {
+    // The mesh up close; further off, a share of the pixels stands for it.
+    vec2 gap = abs(fract(pos.xy/.5)-.5);
+    float blur = max(fwidth(pos.x),fwidth(pos.y));
+    vec2 at = floor(gl_FragCoord.xy);
+    if (blur < .1 ? max(gap.x,gap.y) < .43 : mod(at.x+2.*at.y,5.) > .5) discard;
+  }
   if (mat == 34) {
     // The surf strip falls from .56 m at the rock to .24 m offshore.
     float noise = hash21(floor(pos.xy * 1.7));
@@ -43,7 +54,18 @@ export const surf = `// glsl
 `;
 
 export const close = `// glsl
-  if (mat == 41) {
+  if (mat == 47) {
+    // The Golden Gate at night: six lanes under amber lamps on both kerbs,
+    // a pair every 45.72 m where goldenGate.ts stands its posts.
+    float y = pos.y/3.1+3.;
+    float footprint = length(fwidth(pos.xy));
+    lit = vec3(.09,.1,.118)+vec3(.3)*seam(y,.028)*seam(pos.x/12.,.16);
+    float mast = length(vec2((fract(pos.x/45.72)-.5)*45.72,abs(pos.y)-6.6));
+    lit += vec3(1.,.55,.2)*(.06+.62*exp(-mast*.15));
+    lit = mix(lit,vec3(.62,.3,.12),smoothstep(3.,15.,footprint));
+  } else if (mat == 52 || mat == 53) {
+    lit = albedo*(.36+.5*diffKey+.24*diffFill);
+  } else if (mat == 41) {
     // Five upper levels step back above the plaza-facing terrace.
     float level = pos.z>26.9 ? (pos.z-26.96)/4.368 : (pos.z-11.2)/5.1;
     float pane = wallU/1.46;
