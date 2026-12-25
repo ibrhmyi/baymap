@@ -59,6 +59,9 @@ function palace(g: GeoBuilder) {
   // The roof, open over the light court, and what stands on it.
   frame(g, f, grow(ring, -0.6), court, 36, 37.4, gravel);
   frame(g, f, grow(court, 0.55), grow(court, 0.2), 37.2, 38.2, shade(trim, 0.85));
+  // The court's own walls look inward, down to the glass over the Garden Court.
+  facade(g, f, [...court].reverse(), [8, 36], 3.2, 8, { color: shade(buff, 0.9), wide: 0.42, tall: 0.55, lit: 0.3, deep: 0.2 });
+  g.box(f, -4.6, 33.05, 45.2, 8.7, 7.6, 8, shade(gravel, 0.8), MAT_STONE, [0.5, 0.42, 0.28], MAT_STONE);
   for (let i = 0; i < 9; i++) {
     const [x, y] = [-36 + 8 * i + 3 * noise(i, 2), i % 2 ? 16 + 6 * noise(i) : -38 + 12 * noise(i)], [w, d] = [4 + 3 * noise(i, 5), 3 + 3 * noise(i, 7)];
     g.box(f, x, y, w, d, 37.4, 39.4 + 1.6 * noise(i, 9), shade(gravel, 1.12), MAT_STONE, gravel, MAT_STONE);
