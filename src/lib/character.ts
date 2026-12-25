@@ -141,6 +141,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-45-fremont-st": ["frame", 0xcabda4],
   "b-27-south-park-st": ["loft", 0x8e5642], // 1919: brick over concrete, the shade a guess. See southParkBrick.ts
   "b-14-mint-plz": ["loft", 0xc4b9a6], // George Haas & Sons' candy factory, 1907: painted brick; the paint is a guess
+  "b-645-harrison-st": ["ribbon", 0xc4beb0, undefined, [0x8f8c85, 1]], // 1947: stucco over smooth concrete. See harrison645.ts
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
   // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
   // painted stucco for a wall, but still its old grid of windows. The paint, the
@@ -305,6 +306,7 @@ export const DRESSED = new Set([
   "b-1111-8th-st",
   "b-27-south-park-st",
   "b-14-mint-plz",
+  "b-645-harrison-st",
   "b-100-potrero-ave",
   "b-601-townsend-st",
   "b-185-berry-st",
