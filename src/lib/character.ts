@@ -140,6 +140,12 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-1-sansome-st": ["granite", 0xb1b3b4, 0x64767f], // 1984: grey granite and glass
   "b-45-fremont-st": ["frame", 0xcabda4],
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
+  // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
+  // painted stucco for a wall, but still its old grid of windows. The paint, the
+  // glass and the shops' dark base are guesses.
+  // https://sfyimby.com/2025/04/office-to-residential-conversion-at-995-market-street-san-francisco.html
+  // https://rainbow415.com/projects/995-market/
+  "b-995-market-st": ["frame", 0xb7bbb9, 0x5b6d78, [0x4c5052, 1]],
   "b-180-townsend-st": ["loft", 0x95543f], // California Wine Association, 1905: brick, the shade a guess
   "b-185-berry-st": ["loft", 0xc3baa9], // concrete, 1991, and two storeys of steel from 2008. See chinaBasin.ts
   "b-28-2nd-st": ["loft", 0xc9bda6], // Schwabacher Building, 1914: concrete. See schwabacher.ts
