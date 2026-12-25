@@ -144,6 +144,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-645-harrison-st": ["ribbon", 0xc4beb0, undefined, [0x8f8c85, 1]], // 1947: stucco over smooth concrete. See harrison645.ts
   "b-2-harrison-st": ["loft", 0x945a40], // Hills Bros. Coffee, George Kelham, 1925: brown-red brick, the shade a guess. See hillsBros.ts
   "b-345-spear-st": ["loft", 0x9c6a48], // Hills Plaza, Whisler-Patri, about 1990: brown brick to match the old plant beside it; the shade is a guess
+  "b-375-alabama-st": ["loft", 0xe2ddd2], // About 1925: white concrete piers and steel sash. See alabama375.ts
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
   // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
   // painted stucco for a wall, but still its old grid of windows. The paint, the
@@ -316,6 +317,7 @@ export const DRESSED = new Set([
   "b-27-south-park-st",
   "b-14-mint-plz",
   "b-645-harrison-st",
+  "b-375-alabama-st",
   "b-100-potrero-ave",
   "b-2-harrison-st",
   "b-601-townsend-st",
