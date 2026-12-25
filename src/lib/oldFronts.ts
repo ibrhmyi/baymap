@@ -35,8 +35,6 @@ export type Hole = {
   sash?: Sash;
   /** A door, a grille or a panel in place of glass. */
   fill?: Paint;
-  /** Which rooms lie behind, 0 to 255: the same for panes that share one. */
-  seed?: number;
 };
 
 const steps = 10;

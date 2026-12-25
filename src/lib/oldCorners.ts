@@ -185,7 +185,102 @@ function hawley(kit: Kit) {
   east.parapet(W, kit.top, rim, 0.3, white, tarred);
 }
 
+/**
+ * 875 Howard Street: six storeys of painted concrete, grey to the street and
+ * lighter on the sides, with windows in threes and the number hung off the
+ * front in red. The city's 2016 case file for the block has measured
+ * elevations of Howard and Tehama Streets and of the side towards 5th Street,
+ * and a photograph from that corner. Guesses: the colour of the Tehama side,
+ * which the photograph does not show, the plain walls to the east, and that
+ * the sign still hangs. The stair tower on the roof is left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2015-009141CUAOFAVAR.pdf
+ */
+function howard(kit: Kit) {
+  const dark = stone(0x565b5e), green = stone(0x5c625f), light = stone(0xb7b2a6), line = metal(0x2f3436), red = metal(0xb3262b), panel = stone(0x4b5053);
+  const street = kit.fronts.find((f) => f.faces(315, 8) && f.span > 40)!, side = kit.fronts.find((f) => f.faces(226, 8))!, alley = kit.fronts.find((f) => f.faces(135, 8) && f.span > 50)!;
+  // Feet above the ground floor; the tall storey at the foot takes two of the map's floors.
+  const V = 0.28, back = 0.06, rim = kit.deck + 0.1, h = levels(kit, [0, 8.75, 17.5, 29.75, 43.75, 57.75, 71.75, 89.5].map((e) => (e / 89.5) * kit.top)), z = (feet: number) => h((feet / 89.5) * kit.top);
+  const rows: Point[] = [[20.5, 25.2], [32.9, 40], [47.2, 54.3], [61.4, 68.5], [75.6, 82.8]], floors = [17.5, 29.75, 43.75, 57.75, 71.75, 89.5];
+  kit.square([street, side, alley], V);
+  for (const f of kit.fronts) if (f !== street && f !== side && f !== alley) f.wall(-1.3, rim, V, light);
+  for (const f of kit.fronts) f.parapet(V, kit.top, rim, 0.3, f === street ? dark : light, line);
+
+  /** Windows in threes round the given centres, `half` to either side. */
+  const upper = (f: Front, x: (e: number) => number, centres: number[], half: number, paint: typeof dark, from: number, to: number) => rows.forEach(([lo, hi], k) => {
+    const inside = centres.filter((c) => x(c) > from && x(c) < to), top = k === 4 ? rim : z(floors[k + 1]);
+    f.wall(z(floors[k]), top, V, paint, inside.map((c) => ({ u: x(c - half), w: x(c + half) - x(c - half), lo: z(lo), hi: z(hi), back, sash: { cols: 3, rows: 1, white: true } })), from, to);
+  });
+  const shop = (f: Front, u0: number, u1: number, lo: number, hi: number, bar: number) => {
+    f.glaze({ u: u0, w: u1 - u0, lo, hi, back, sash: { cols: 3, rows: 1, shop: true } });
+    f.block(u0, u1, bar - 0.08, bar + 0.08, back, back + 0.08, line);
+  };
+  const doors = (f: Front, u0: number, u1: number, hi: number) => [u0, (u0 + u1) / 2 - 0.03, u1 - 0.06].forEach((u) => f.block(u, u + 0.06, 0, hi, back + 0.02, back + 0.12, line));
+
+  // Howard Street, in dots of the drawing; the paint changes tone beside the sign.
+  const x = (e: number) => ((e - 441) / 1103) * street.span, [left, right] = street.ends(V), seam = x(1185);
+  const centres = [522, 663, 775, 896.5, 1008.5, 1242, 1367.5, 1480];
+  upper(street, x, centres, 47, dark, left, seam);
+  upper(street, x, centres, 47, green, seam, right);
+  const bays = [522, 663, 775, 896.5, 1008.5, 1130, 1242, 1367.5, 1480], head = z(13), openings = bays.map((c) => ({ u: x(c - 47), w: x(c + 47) - x(c - 47), lo: 0, hi: head, back }));
+  street.wall(-1.3, z(17.5), V, dark, openings.slice(0, 6), left, seam);
+  street.wall(-1.3, z(17.5), V, green, openings.slice(6), seam, right);
+  bays.forEach((c, i) => {
+    const [u0, u1] = [x(c - 47), x(c + 47)];
+    if (i > 2 && i < 7) {
+      const half = i === 4 ? 16.5 : 16;
+      street.wall(0, head, back, panel, [{ u: x(c - half), w: x(c + half) - x(c - half), lo: i === 4 ? 0 : z(1.2), hi: z(6.3), back: 0.02, ...(i === 4 ? { fill: line } : { sash: { cols: 1, rows: 1, white: true } }) }], u0, u1);
+    } else {
+      shop(street, u0, u1, 0, head, z(7.2));
+      if (!i || i === 8) doors(street, x(c - 19), x(c + 19), z(7.2));
+    }
+  });
+  street.block(x(1320), x(1527), z(13), z(14.8), V, V + 0.3, line);
+  street.block(x(475), x(569), z(7.9), z(8.4), V, V + 1.2, line);
+  street.band(z(16.8), z(17.7), V, V + 0.07, dark);
+
+  // The number, each figure standing out from the wall on two brackets.
+  const at = x(1125), blade = (points: Point[], lo: number, closed = false) => {
+    const all = points.map(([a, b]): Point => [V + 0.75 + a * 1.55, lo + b * 2.8]);
+    for (let i = 0; i < all.length - (closed ? 0 : 1); i++) {
+      const [p, q] = [all[i], all[(i + 1) % all.length]], long = Math.hypot(q[0] - p[0], q[1] - p[1]), n: Point = [(-(q[1] - p[1]) / long) * 0.17, ((q[0] - p[0]) / long) * 0.17], t: Point = [((q[0] - p[0]) / long) * 0.07, ((q[1] - p[1]) / long) * 0.07];
+      const ring: Point[] = [[p[0] - t[0] + n[0], p[1] - t[1] + n[1]], [q[0] + t[0] + n[0], q[1] + t[1] + n[1]], [q[0] + t[0] - n[0], q[1] + t[1] - n[1]], [p[0] - t[0] - n[0], p[1] - t[1] - n[1]]];
+      const uv: [Point, Point, Point, Point] = [[0, 0], [long, 0], [long, 0.3], [0, 0.3]];
+      for (const s of [-1, 1]) {
+        const [a, b, c, d] = ring.map(([v, w]): [number, number, number] => [at + s * 0.08, v, w]);
+        street.quad([a, b, c, d], red, kit.heading([street.dir[0] * s, street.dir[1] * s]), uv);
+      }
+      for (const [a, b] of [[ring[0], ring[1]], [ring[2], ring[3]]]) street.quad([[at - 0.08, a[0], a[1]], [at + 0.08, a[0], a[1]], [at + 0.08, b[0], b[1]], [at - 0.08, b[0], b[1]]], red, 7, uv);
+    }
+  };
+  const round = (cz: number, rz: number, from = 0, to = 10, r = 0.5): Point[] => Array.from({ length: to - from + 1 }, (_, i) => [0.5 + Math.sin(((from + i) * Math.PI) / 5) * r, cz + Math.cos(((from + i) * Math.PI) / 5) * rz]);
+  const [five, seven, eight] = [[39.2, 48.5], [53.4, 62.7], [67.6, 76.9]].map(([lo, hi]) => (z(lo) + z(hi)) / 2 - 1.4);
+  blade(round(0.76, 0.24, 0, 9, 0.42), eight, true);
+  blade(round(0.27, 0.27, 0, 9), eight, true);
+  blade([[0, 1], [1, 1], [0.35, 0]], seven);
+  blade([[0.92, 1], [0.12, 1], [0.05, 0.56]], five);
+  blade([[0.05, 0.56], ...round(0.31, 0.31, 0, 8)], five);
+  for (const lo of [five, seven, eight]) for (const k of [0.25, 0.8]) street.block(at - 0.03, at + 0.03, lo + 2.8 * k - 0.03, lo + 2.8 * k + 0.03, V, V + 0.8, line);
+
+  // The side over the lower neighbour on 5th Street.
+  const w = (e: number) => ((e - 556) / 980) * side.span, [near, far] = side.ends(V);
+  side.wall(-1.3, z(43.75), V, light);
+  for (const k of [2, 3, 4]) side.wall(z(floors[k]), k === 4 ? rim : z(floors[k + 1]), V, light, [611, 707, 803, 899, 995, 1091, 1188, 1284, 1379, 1476].slice(k === 2 ? 4 : 0, k === 2 ? 8 : 10).map((c) => ({ u: w(c - 35), w: w(c + 35) - w(c - 35), lo: z(rows[k][0]), hi: z(rows[k][1]), back, sash: { cols: 3, rows: 1, white: true } })), near, far);
+
+  // Tehama Street.
+  const y = (e: number) => ((e - 1070) / 976) * alley.span, [a0, a1] = alley.ends(V);
+  upper(alley, y, [1115, 1192.5, 1270, 1346.5, 1517.5, 1594.5, 1672, 1749.5, 1827], 32, light, a0, a1);
+  const hole = (e0: number, e1: number, lo: number, hi: number, fill?: typeof line) => ({ u: y(e0), w: y(e1) - y(e0), lo: z(lo), hi: z(hi), back, ...(fill ? { fill } : {}) });
+  alley.wall(-1.3, z(17.5), V, light, [hole(1084, 1149, 0, 12.5), { ...hole(1162, 1183, 8, 12.5), sash: { cols: 1, rows: 1, white: true } }, hole(1484, 1550, 0, 12.5), hole(1562, 1627, 0, 12.5), hole(1640, 1704, 0, 12.5), hole(1735, 1762, 0, 7.4, line)]);
+  shop(alley, y(1084), y(1149), 0, z(8), z(7.6));
+  doors(alley, y(1097), y(1140), z(7.6));
+  for (let k = 0; k < 6; k++) alley.block(y(1084), y(1149), z(8 + k * 0.75), z(8.5 + k * 0.75), back, back + 0.1, line);
+  alley.wall(0, z(12.5), back, light, [{ u: y(1506), w: y(1529) - y(1506), lo: z(1.2), hi: z(6.3), back: 0.02, sash: { cols: 1, rows: 1, white: true } }], y(1484), y(1550));
+  for (const e of [1562, 1640]) shop(alley, y(e), y(e + 64.5), 0, z(12.5), z(6.4));
+  alley.band(z(16.6), z(17.5), V, V + 0.07, light);
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
+  "b-875-howard-st": { floors: 6, build: howard },
 };
