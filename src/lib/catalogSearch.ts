@@ -161,9 +161,12 @@ export function indexCatalog(data: Catalog, postings?: Map<string, Hiring>) {
     // Still nothing: "openai jobs" asks for OpenAI, whatever the other word is.
     if (!found.length && /\s/.test(q)) found.push(...run(q, { combineWith: "OR" }));
     const seen = new Set<string>();
+    // Before anything is typed: who hires most among the best known, a role each.
+    const roles = (m: Entry) => (q ? 0 : (m.org?.roles ?? 0));
+    const key = (m: Entry) => (q || !m.id.startsWith("role:") ? m.id : "role:" + m.org!.id);
     const matches = found
-      .sort((a, b) => b.score - a.score)
-      .filter((m) => !seen.has(m.id) && seen.add(m.id))
+      .sort((a, b) => b.score - a.score || roles(b) - roles(a))
+      .filter((m) => !seen.has(key(m)) && seen.add(key(m)))
       .filter((m) => q || m.group !== OFF_MAP);
     const groups = new Map<string, Entry[]>();
     for (const result of matches) {

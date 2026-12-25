@@ -22,6 +22,7 @@ import { indexCatalog } from "../src/lib/catalogSearch";
 import { rank } from "../src/lib/priority";
 import { rooftopLayout } from "../scripts/roofPlacement";
 import type { Footprints } from "../src/lib/catalog";
+import type { Hiring } from "../src/lib/schema";
 
 /** The background city's buildings in one z15 tile (scripts/pipeline/city.ts). */
 function cityTile(x: number, y: number) {
@@ -326,6 +327,17 @@ test("search forgives swapped letters and words it does not know", () => {
     return !search(typo).some((hit) => hit.name.toLowerCase() === name);
   });
   expect(missed.length / names.length).toBeLessThan(0.02);
+});
+
+test("search suggests the best known who hire, one role from each", () => {
+  const rows = JSON.parse(readFileSync("public/data/sf/hiring.json", "utf8")) as Hiring[];
+  const hits = indexCatalog(catalog, new Map(rows.map((row) => [row.orgId, row])))("");
+  const companies = hits.filter((hit) => hit.id.startsWith("org:")).map((hit) => hit.org!);
+  expect(companies.length).toBe(5);
+  for (const o of companies) expect(o.roles).toBeGreaterThan(0);
+  const roles = hits.filter((hit) => hit.id.startsWith("role:")).map((hit) => hit.org!.id);
+  expect(roles.length).toBeGreaterThan(1);
+  expect(new Set(roles).size).toBe(roles.length);
 });
 
 test("Stripe remains searchable without occupying Google's roof or floors", () => {
