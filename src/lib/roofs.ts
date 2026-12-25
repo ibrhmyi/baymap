@@ -2,6 +2,7 @@ import earcut, { flatten } from "earcut";
 import type { Point, Site } from "./catalog";
 import { character, curtains, DRESSED } from "./character";
 import { facadeGrid, ROOF_CAP_M } from "./colors";
+import { foundrySquare } from "./foundrySquare";
 import type { Mark } from "./rooftops";
 import { polygonCentroid } from "./terrain";
 
@@ -25,8 +26,8 @@ const GODDESSES = "b-580-california-st";
 /** Roofs drawn from life in the building's own design, with nothing typical added. */
 const SURVEYED = new Set(["b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
 
-/** Their lower roofs are planted terraces: mission201.ts. */
-const PLANTED = new Set(["b-201-mission-st"]);
+/** Their lower roofs are planted terraces: foundryTerraces.ts, mission201.ts. */
+const PLANTED = new Set([...foundrySquare.keys(), "b-201-mission-st"]);
 
 type RGB = [number, number, number];
 type Part = { polygon: Point[][]; base: number; top: number; at: Point };

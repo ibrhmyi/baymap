@@ -52,6 +52,7 @@ const closest: CloseUp[] = [
   [-122.39995, 37.76945, -122.3984, 37.76815, 14, 15.5, async () => (await import("./hooperAlley")).hooperAlley],
   [-122.4027, 37.7908, -122.4022, 37.7901, 124, 14.6, async () => (await import("./montgomery101")).montgomery101],
   [-122.3956, 37.7917, -122.3942, 37.7907, 22, 15, async () => (await import("./mission201")).mission201],
+  [-122.3973, 37.7896, -122.3944, 37.7876, 40, 15, async () => (await import("./foundryTerraces")).foundryTerraces],
   [-122.4116, 37.7678, -122.4107, 37.7673, 8, 15, async () => (await import("./hammsBuilding")).hammsBuilding],
   [-122.4065, 37.796, -122.3945, 37.788, 180, 15, async () => (await import("./financialDistrict")).financialDistrict],
   [-122.4061, 37.8026, -122.4055, 37.8022, 160, 15, async () => (await import("./northWaterfront")).coitTower, "Coit Tower"],
