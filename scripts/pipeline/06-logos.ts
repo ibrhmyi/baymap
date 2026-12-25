@@ -379,7 +379,7 @@ async function tileFrom(img: Buffer): Promise<Buffer> {
 }
 
 // Domains whose favicon is another company's mark or a generic placeholder.
-const FOREIGN_FAVICON = new Set(["workstep.com", "watershed.com", "akasa.com", "kpmg.com", "runloop.ai"]);
+const FOREIGN_FAVICON = new Set(["workstep.com", "watershed.com", "akasa.com", "kpmg.com", "runloop.ai", "zitara.com"]);
 
 async function fetchFavicon(domain?: string): Promise<Buffer | undefined> {
   if (!domain || FOREIGN_FAVICON.has(domain)) return undefined;
