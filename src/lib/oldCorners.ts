@@ -389,9 +389,109 @@ function digital(kit: Kit) {
   spear.flat(0, tower, -deep, V, crown, tarred, true);
 }
 
+/**
+ * 945 Market Street, opened in 2017 as a shopping centre and now offices above:
+ * a glass box in a thin white edge, frosted round the borders, with an atrium of
+ * escalators in a white portal at its middle. The city's 2018 case file has a
+ * photograph of the whole front, two along Market Street, the plans and a
+ * section with every storey's height. The map stands it 20 m tall against the
+ * section's 28 to the parapet, so the storeys keep their proportions and are
+ * pressed by a quarter; widths are true. Guesses: the wall on Stevenson Street,
+ * plain here, and the joints of the side walls. The screened plant on the roof
+ * is left out, as the companies' marks stand there.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2017-011465CUAOFA.pdf
+ */
+function atrium(kit: Kit) {
+  const white = metal(0xdfe2e2), panel = stone(0xd3d3cf), frost = metal(0xbccdcb), pale = metal(0xccd9d7), mullion = metal(0x8fa0a3), dark = metal(0x33393c), inner = stone(0xa9a59c), rail = metal(0x7f9a9c);
+  const market = kit.fronts.find((f) => f.faces(315, 10))!, S = market.span, V = 0.4, back = 0.1, rim = kit.deck + 0.28;
+  // Storeys of 20, three of 16 1/3 and one of 23 feet to the parapet.
+  const h = levels(kit, [0, 4.6, 8.35, 12.1, 15.85, 20.4]), slab = 0.42;
+  kit.square([market], V);
+  for (const f of kit.fronts) if (f !== market) {
+    f.wall(-1.3, rim, 0.22, panel);
+    f.parapet(0.22, kit.top, rim, 0.3, panel, white);
+    const n = Math.round(f.span / 6);
+    for (let i = 1; i < n; i++) f.rect((i / n) * f.span - 0.03, (i / n) * f.span + 0.03, 0, rim, 0.23, mullion);
+    for (const k of [1, 2, 3, 4]) f.rect(0, f.span, h([0, 4.6, 8.35, 12.1, 15.85][k]) - 0.03, h([0, 4.6, 8.35, 12.1, 15.85][k]) + 0.03, 0.23, mullion);
+  }
+  const f = market, z = [0, 4.6, 8.35, 12.1, 15.85].map(h), ceiling = kit.deck - 2.1, skirt = 3.3;
+  f.wall(-1.3, 0.12, V, panel);
+  f.close(V, 0.12, rim, white);
+  f.parapet(V, kit.top, rim, 0.35, white, white);
+  // The white edge of the box.
+  for (const [a, b] of [[-0.05, 0.4], [S - 0.4, S + 0.05]]) f.block(a, b, 0, kit.deck - 0.1, V - 0.3, V + 0.5, white);
+  f.block(-0.05, S + 0.05, kit.deck - 0.1, rim, V - 0.3, V + 0.5, white);
+
+  const left = 34.3, right = 52.7;
+  /** Upright joints of the glass skin, every five feet or so. */
+  const joints = (a: number, b: number, lo: number, hi: number, v: number) => {
+    const n = Math.max(1, Math.round((b - a) / 1.5));
+    for (let i = 1; i < n; i++) f.rect(a + ((b - a) * i) / n - 0.025, a + ((b - a) * i) / n + 0.025, lo, hi, v, mullion);
+  };
+  for (const [a, b, columns] of [[0.4, left, [5.5, 15, 24.9]], [right, S - 0.4, [62.3, 71.2, 80.2]]] as [number, number, number[]][]) {
+    // The clear strip at the corner, the frosted border, then the clear glass.
+    const first = a < 1, out = first ? a : b, clear = 1.3, border = 2.2;
+    const strip: Point = first ? [out, out + clear] : [out - clear, out];
+    const x0 = first ? a + clear + border : a + border, x1 = first ? b - border : b - clear - border;
+    for (const [u0, u1] of first ? [[a + clear, x0], [x1, b]] : [[a, x0], [x1, b - clear]]) {
+      f.block(u0, u1, skirt, kit.deck - 0.1, back, V, frost);
+      f.rect((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, skirt, kit.deck - 0.1, V + 0.01, mullion);
+    }
+    f.block(x0, x1, ceiling, kit.deck - 0.1, back, V, frost);
+    joints(x0, x1, ceiling, kit.deck - 0.1, V + 0.01);
+    f.block(x0, x1, skirt, z[1] + 0.1, back, V, frost);
+    joints(x0, x1, skirt, z[1] + 0.1, V + 0.01);
+    for (let k = 1; k < 5; k++) {
+      const lo = z[k] + 0.1, hi = k < 4 ? z[k + 1] - slab : ceiling;
+      f.glaze({ u: strip[0], w: clear, lo: k > 1 ? z[k] - slab : skirt, hi: k < 4 ? hi : kit.deck - 0.1, back, sash: { cols: 1, rows: 1 } });
+      const edges = [x0, ...columns, x1];
+      for (let i = 1; i < edges.length; i++) {
+        const u0 = edges[i - 1] + (i > 1 ? 0.4 : 0), u1 = edges[i] - (i < edges.length - 1 ? 0.4 : 0);
+        f.glaze({ u: u0, w: u1 - u0, lo, hi, back, sash: { cols: Math.max(1, Math.round((u1 - u0) / 1.5)), rows: 1 } });
+      }
+      // The floor's edge and the columns stand white behind the glass.
+      if (k > 1) f.block(x0, x1, z[k] - slab, lo, back, back + 0.12, pale);
+      for (const u of columns) f.block(u - 0.4, u + 0.4, lo, hi, back, back + 0.1, white);
+      // Thin fins that carry the outer glass.
+      f.block(x0, x1, z[k] - 0.02, z[k] + 0.05, back + 0.12, V + 0.05, white);
+    }
+    // The shops, behind a line of white canopy.
+    const bays = Math.round((b - a) / 6.6);
+    for (let i = 0; i < bays; i++) {
+      const u0 = a + ((b - a) * i) / bays, w = (b - a) / bays;
+      f.glaze({ u: u0 + 0.12, w: w - 0.24, lo: 0.12, hi: skirt, back, sash: { cols: 4, rows: 2, group: 2, shop: true } });
+      f.block(u0 - 0.12 * +(i > 0), u0 + 0.12, 0.12, skirt, back, V - 0.05, dark);
+    }
+    f.block(b - 0.12, b, 0.12, skirt, back, V - 0.05, dark);
+    f.block(a, b, skirt - 0.1, skirt + 0.06, V - 0.05, V + 0.9, white);
+  }
+
+  // The atrium: landings on both sides, escalators climbing to the right between them.
+  const a = left + 0.55, b = right - 0.55, top = kit.deck - 1.5, floor = z[1] - 0.3, e0 = a + (b - a) * 0.26, e1 = a + (b - a) * 0.72;
+  f.rect(a, b, floor, top, 0.06, inner);
+  for (const t of [0.1, 0.225, 0.69, 0.81]) for (let k = 1; k < 5; k++) f.rect(a + (b - a) * t, a + (b - a) * t + 0.75, z[k] + 0.1, z[k] + 1.9, 0.07, dark);
+  for (let k = 1; k < 5; k++) {
+    for (const [u0, u1] of [[a, e0], [e1, b]]) {
+      f.block(u0, u1, z[k] - slab, z[k] + 0.08, 0.06, 0.34, white);
+      f.rect(u0, u1, z[k] + 0.08, z[k] + 0.8, 0.3, rail);
+    }
+    if (k > 1) f.bar(e0, z[k - 1] - 0.35, e1, z[k] - 0.35, 0.75, 0.06, 0.32, white);
+    if (k > 1) f.bar(e0, z[k - 1] + 0.4, e1, z[k] + 0.4, 0.5, 0.06, 0.26, rail);
+  }
+  joints(a, b, floor, top, V);
+  for (const at of [z[2], z[3], z[4]]) f.rect(a, b, at - 0.02, at + 0.02, V, mullion);
+  // Its white portal, and the doors under it.
+  for (const u of [left, b]) f.block(u, u + 0.55, 0, top, 0.02, V + 0.75, white);
+  f.block(left, right, top, top + 0.5, 0.02, V + 0.75, white);
+  f.block(left, right, top + 0.5, kit.deck - 0.1, back, V, frost);
+  f.block(left, right, floor - 0.45, floor, 0.02, V + 1.3, white);
+  f.glaze({ u: a, w: b - a, lo: 0.12, hi: floor - 0.45, back, sash: { cols: 12, rows: 2, group: 2, shop: true } });
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
   "b-875-howard-st": { floors: 6, build: howard },
   "b-360-spear-st": { floors: 5, build: digital },
+  "b-945-market-st": { floors: 5, build: atrium },
 };
