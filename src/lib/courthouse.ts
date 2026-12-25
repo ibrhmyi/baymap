@@ -59,6 +59,17 @@ function court(g: GeoBuilder) {
   const attic = grow([[-19, 104.4], [-18, 12], [43, 12], [43, 19], [60.6, 19], [60.4, 95.6], [43.6, 95.6], [43.6, 104.4]], -0.6);
   facade(g, f, attic, [20.2, 23.2], 5.5, 1, { color: shade(granite, 0.92), wide: 0.5, tall: 0.5, lit: 0.1 });
   band(g, f, attic, 0.4, 23.2, 23.8, shade(granite, 0.86));
-  // The court in the middle, roofed over in glass low down.
-  g.box(f, 18.5, 59.8, 45, 53, 23.8, 24.5, shade(granite, 0.9), MAT_STONE, [0.17, 0.175, 0.18], MAT_STONE);
+  // The court in the middle, under five ridges of glass on steel ribs.
+  g.box(f, 18.5, 59.8, 45, 53, 23.8, 24.4, shade(granite, 0.9), MAT_STONE, shade(granite, 0.5), MAT_STONE);
+  const glass: RGB = [0.2, 0.235, 0.25], glow: RGB = [0.27, 0.26, 0.22], steel: RGB = [0.13, 0.135, 0.14];
+  for (let i = 0; i < 5; i++) {
+    const [x0, xm, x1] = [0, 0.5, 1].map((t) => -3 + 8.6 * (i + t));
+    for (let k = 0; k < 10; k++) {
+      const [y0, y1] = [34.8 + 5 * k, 39.55 + 5 * k], lit = (i * 3 + k * 7) % 5 < 2 ? glow : glass;
+      g.panel(f, [x0 + 0.3, y0, 24.55], [xm, y0, 26.9], [xm, y1, 26.9], [x0 + 0.3, y1, 24.55], lit, MAT_STONE);
+      g.panel(f, [xm, y0, 26.9], [x1 - 0.3, y0, 24.55], [x1 - 0.3, y1, 24.55], [xm, y1, 26.9], shade(lit, 0.8), MAT_STONE);
+    }
+    for (const y of [34.6, 84.8]) g.panel(f, [x0 + 0.3, y, 24.42], [x1 - 0.3, y, 24.42], [xm, y, 26.9], [xm, y, 26.9], shade(granite, 0.8), MAT_STONE);
+    g.box(f, xm, 59.7, 0.35, 50.4, 26.85, 27.1, steel, MAT_STONE);
+  }
 }
