@@ -321,8 +321,13 @@ export function TopDock({
           {searchOpen ? (
             <button
               className="dock-search-clear"
-              aria-label="Close search"
-              onClick={() => show(null)}
+              aria-label={query ? "Clear search" : "Close search"}
+              onClick={() => {
+                if (!query) return show(null);
+                setQuery("");
+                setActive(0);
+                input.current?.focus();
+              }}
             >
               <X />
             </button>

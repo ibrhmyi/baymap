@@ -505,6 +505,18 @@ test("hiring filters never lead to an empty list", async ({ page }) => {
   await expect(jobs.locator(".posting-row").first()).toBeVisible();
 });
 
+test("the cross in search clears the words first, then closes", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByRole("combobox", { name: "Search BayMap" });
+  await field.fill("zzqx");
+  await expect(page.locator("#matches")).toContainText("Nothing in San Francisco");
+  await page.getByRole("button", { name: "Clear search" }).evaluate((e: HTMLElement) => e.click());
+  await expect(field).toHaveValue("");
+  await expect(field).toBeFocused();
+  await page.getByRole("button", { name: "Close search" }).evaluate((e: HTMLElement) => e.click());
+  await expect(page.locator("#matches")).toHaveCount(0);
+});
+
 test("the hiring directory counts what each filter leaves and offers a way out", async ({ page }) => {
   const list = directory(page);
   const press = (e: HTMLElement) => e.click();
