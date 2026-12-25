@@ -22,6 +22,7 @@ import { telegraphs } from "./postalTelegraph";
 import { brannan270 } from "./brannan270";
 import { schwabacherDesign } from "./schwabacher";
 import { greyhoundDesign } from "./greyhound";
+import { southParkDesign } from "./southParkBrick";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
 
@@ -877,6 +878,7 @@ export const designs: Record<string, Design> = {
   ...exchangeDesign,
   ...schwabacherDesign,
   ...brannan270,
+  ...southParkDesign,
   ...greyhoundDesign,
   ...chinaBasinDesign,
   ...towers,
