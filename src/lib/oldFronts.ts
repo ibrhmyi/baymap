@@ -19,7 +19,11 @@ const skins: Skin[] = ["glass", "brick", "carved", "stone", "metal", "cast"];
 const LEVEL = 7, UNDER = 8;
 
 /** Panes across and up; `group` puts a heavier bar at every so many panes. */
-export type Sash = { cols: number; rows: number; group?: number; white?: boolean; shop?: boolean };
+export type Sash = {
+  cols: number; rows: number; group?: number; white?: boolean; shop?: boolean;
+  /** Which room lies behind, 0 to 255: the same for panes that share one. */
+  seed?: number;
+};
 export type Hole = {
   u: number; w: number; lo: number; hi: number;
   /** Where the glass or the door stands. */
@@ -31,6 +35,8 @@ export type Hole = {
   sash?: Sash;
   /** A door, a grille or a panel in place of glass. */
   fill?: Paint;
+  /** Which rooms lie behind, 0 to 255: the same for panes that share one. */
+  seed?: number;
 };
 
 const steps = 10;
@@ -52,6 +58,12 @@ export class Front {
   part(from: number, to: number) {
     const [x, y] = this.at(from, 0, 0);
     return new Front(this.kit, [x, y], this.dir, this.n, to - from, this.left, this.right);
+  }
+  /** A narrow front of its own between two points of the plan: one side of a bow. */
+  facet(from: Point, to: Point) {
+    const [x0, y0] = this.at(...from, 0), [x1, y1] = this.at(...to, 0), long = Math.hypot(x1 - x0, y1 - y0);
+    const dir: Point = [(x1 - x0) / long, (y1 - y0) / long];
+    return new Front(this.kit, [x0, y0], dir, [-dir[1], dir[0]], long, 0, 0);
   }
   /** How far out this front turns each corner; past that, a course stops square. */
   stop: Point = [Infinity, Infinity];
@@ -191,8 +203,7 @@ export class Front {
     }
     // An opened office has rooms behind its walls, and glass of its own.
     if (this.kit.bare || !sash) return;
-    const { cols, rows, group = 0, white, shop } = sash;
-    const seed = Math.floor(this.kit.random() * 256);
+    const { cols, rows, group = 0, white, shop, seed = Math.floor(this.kit.random() * 256) } = sash;
     const hex = rows + 32 * cols + 1024 * seed + 262144 * group + (white ? 2097152 : 0) + (shop ? 4194304 : 0);
     const uv = ([x, z]: Point): Point => [((x - u) / w) * cols, ((z - lo) / (hi - lo)) * rows];
     for (let i = 1; i < curve.length; i++) {

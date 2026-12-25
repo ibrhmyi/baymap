@@ -8,6 +8,7 @@ import { warehouses } from "./oldWarehouses";
 import { layers } from "./layersFront";
 import { visa } from "./visaFront";
 import { jackson } from "./oldJackson";
+import { corners } from "./oldCorners";
 import { offices } from "./oldOffices";
 import { skyline } from "./oldSkyline";
 import { towers } from "./oldTowers";
@@ -877,6 +878,7 @@ export const designs: Record<string, Design> = {
   ...towers,
   ...jackson,
   ...centers,
+  ...corners,
   "b-1090-dr-maya-angelou-ln": { floors: 9, build: layers },
   "b-2-henry-adams-st": { floors: 4, build: dunham },
   "b-101-townsend-st": { floors: 3, build: townsend },
