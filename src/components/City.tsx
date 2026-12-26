@@ -376,8 +376,15 @@ export function City({
     const open = new Set(immersive ? selected.map((b) => b.id) : []);
     let district: string | undefined;
     let frame = 0;
-    function reset() {
-      cancelAnimationFrame(frame);
+    let lastCursor = "";
+    let lastX = -999;
+    let lastY = -999;
+    const setCursor = (value: string) => {
+      if (lastCursor === value) return;
+      lastCursor = value;
+      map!.getCanvas().style.cursor = value;
+    };
+    function clearHover() {
       setHover(undefined);
       if (district)
         map!.setFeatureState(
@@ -385,7 +392,13 @@ export function City({
           { hover: false },
         );
       district = undefined;
-      map!.getCanvas().style.cursor = "";
+      setCursor("");
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      lastX = -999;
+      lastY = -999;
+      clearHover();
     }
     function hit(e: MapMouseEvent) {
       const city = e.target;
@@ -430,14 +443,17 @@ export function City({
     }
     function move(e: MapMouseEvent) {
       if (e.target.isMoving()) return;
+      if (Math.abs(e.point.x - lastX) < 2 && Math.abs(e.point.y - lastY) < 2) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        lastX = e.point.x;
+        lastY = e.point.y;
         const result = hit(e);
         if (!result) {
-          reset();
+          clearHover();
           return;
         }
-        e.target.getCanvas().style.cursor = "pointer";
+        setCursor("pointer");
         if (district !== result.district) {
           if (district)
             e.target.setFeatureState(

@@ -22,33 +22,13 @@ import type { facades } from "./facades";
 import { slabs } from "./xray";
 
 /**
- * Non-company buildings stay slightly translucent so streets and company
- * buildings read clearly through the city mass, then fade further back while
- * a company or building is selected.
+ * Non-company buildings stay quiet dark obsidian so streets and company
+ * buildings read clearly through the city mass, then step further back while
+ * a company or building is selected. Premultiplied over #1b1b1d at opacity 1
+ * so MapLibre renders context buildings in a single depth-tested pass instead
+ * of a two-pass translucent extrusion.
  */
-const CITY_PLAIN: ExpressionSpecification = [
-  "interpolate",
-  ["linear"],
-  ["zoom"],
-  12,
-  0.72,
-  15.5,
-  0.7,
-  17,
-  0.66,
-];
-
-const CITY_DIMMED: ExpressionSpecification = [
-  "interpolate",
-  ["linear"],
-  ["zoom"],
-  12,
-  0.6,
-  15.5,
-  0.58,
-  17,
-  0.52,
-];
+const selectedMaps = new WeakMap<CityMap, boolean>();
 
 // Each extruded piece carries its own base and top: a whole building, or one
 // OSM part (podium, setback, tower) of a building with real massing.
@@ -112,9 +92,18 @@ const isVacant: FilterSpecification = [
 ];
 // Plain grey a few shades off the ground, the same at every zoom: the city
 // gives the street grid its shape and then steps back, so the companies'
-// buildings are what the eye finds.
-const plainGrey = (h: string): ExpressionSpecification => [
-  "interpolate", ["linear"], ["get", h], 0, "#222224", 40, "#28282a", 150, "#313133",
+// buildings are what the eye finds. Tones are premultiplied over #1b1b1d so
+// opacity stays 1.0 (single-pass fill-extrusion).
+const plainGrey = (h: string, d = false): ExpressionSpecification => [
+  "interpolate",
+  ["linear"],
+  ["get", h],
+  0,
+  d ? "#1f1f21" : "#202022",
+  40,
+  d ? "#222224" : "#242426",
+  150,
+  d ? "#28282a" : "#2b2b2d",
 ];
 /** Measured blocks not to draw, by height and place: the Dewey Monument's
  *  stand-in (unionSquare.ts), Sinbad's, pulled down for the ferry gates, the
@@ -148,7 +137,6 @@ export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468]
   [22, -122.411, 37.78, 15], [9.9, -122.4227, 37.8057, 15], [30.4, -122.4136, 37.7919, 15], [20.2, -122.4104, 37.7916, 15],
 ];
 
-const PLAIN_LAYERS = ["context-buildings", "vacant-buildings"];
 const exclude = (ids: string[]): FilterSpecification => [
   "all",
   isOrgSite,
@@ -163,6 +151,14 @@ const include = (ids: string[]): FilterSpecification => [
 ];
 
 export function addLayers(map: CityMap, data: Catalog) {
+  selectedMaps.set(map, false);
+  // Keep all 2D draped layers in one contiguous stack before symbol and 3D
+  // layers so MapLibre's terrain RTT pool caches the entire draped basemap
+  // instead of evicting and re-rasterizing hillshade + roads every frame.
+  const beforeSymbols = map.getLayer("street-names-major")
+    ? "street-names-major"
+    : undefined;
+
   // Neutral studio architectural key light so brand glass hues stay pure
   map.setLight({
     anchor: "map",
@@ -177,30 +173,36 @@ export function addLayers(map: CityMap, data: Catalog) {
     promoteId: "id",
   });
 
-  map.addLayer({
-    id: "districts-fill",
-    source: "districts",
-    type: "fill",
-    minzoom: 11.5,
-    maxzoom: 14.5,
-    paint: {
-      "fill-color": "#FFFFFF",
-      "fill-opacity": ["case", hovered, 0.025, 0],
+  map.addLayer(
+    {
+      id: "districts-fill",
+      source: "districts",
+      type: "fill",
+      minzoom: 11.5,
+      maxzoom: 14.5,
+      paint: {
+        "fill-color": "#FFFFFF",
+        "fill-opacity": ["case", hovered, 0.025, 0],
+      },
     },
-  });
+    beforeSymbols,
+  );
 
-  map.addLayer({
-    id: "districts-line",
-    source: "districts",
-    type: "line",
-    minzoom: 11.5,
-    maxzoom: 14.5,
-    paint: {
-      "line-color": "#FFFFFF",
-      "line-opacity": 0.045,
-      "line-width": 0.75,
+  map.addLayer(
+    {
+      id: "districts-line",
+      source: "districts",
+      type: "line",
+      minzoom: 11.5,
+      maxzoom: 14.5,
+      paint: {
+        "line-color": "#FFFFFF",
+        "line-opacity": 0.045,
+        "line-width": 0.75,
+      },
     },
-  });
+    beforeSymbols,
+  );
 
   // The rest of the city, building by building at its measured height:
   // DataSF footprints with the 2010 LiDAR roof heights, towers and newer
@@ -218,18 +220,42 @@ export function addLayers(map: CityMap, data: Catalog) {
     bounds: [-122.56, 37.68, -122.33, 37.84],
     attribution: "Buildings: DataSF LiDAR, OpenStreetMap",
   });
+  // Group HIDDEN exclusions by integer decimetres so MapLibre's match expression
+  // uses valid integer labels and ~99% of city buildings pass in one O(1) lookup.
+  const hiddenByDeci = new Map<number, [number, number, number, number][]>();
+  for (const [h, lng, lat, zoom = 0] of HIDDEN) {
+    const key = Math.round(h * 10);
+    let list = hiddenByDeci.get(key);
+    if (!list) hiddenByDeci.set(key, (list = []));
+    list.push([h, lng, lat, zoom]);
+  }
+  const hiddenCases: unknown[] = [];
+  for (const [key, entries] of hiddenByDeci) {
+    const clauses = entries.map(([h, lng, lat, zoom]) => [
+      "any",
+      ["<", ["zoom"], zoom],
+      ["!=", ["get", "h"], h],
+      [">", ["distance", { type: "Point", coordinates: [lng, lat] }], 4],
+    ]);
+    hiddenCases.push(key, clauses.length === 1 ? clauses[0] : ["all", ...clauses]);
+  }
   map.addLayer({
     id: "context-buildings",
     source: "city",
     "source-layer": "city",
     type: "fill-extrusion",
-    filter: ["all", ...HIDDEN.map(([h, lng, lat, zoom = 0]) => ["any", ["<", ["zoom"], zoom], ["!=", ["get", "h"], h], [">", ["distance", { type: "Point", coordinates: [lng, lat] }], 4]])] as never,
+    filter: [
+      "match",
+      ["round", ["*", ["number", ["get", "h"], -1], 10]],
+      ...hiddenCases,
+      true,
+    ] as never,
     paint: {
       "fill-extrusion-height": ["get", "h"],
       "fill-extrusion-base": ["coalesce", ["get", "b"], 0],
       "fill-extrusion-color": plainGrey("h"),
       "fill-extrusion-vertical-gradient": true,
-      "fill-extrusion-opacity": CITY_PLAIN,
+      "fill-extrusion-opacity": 1,
     },
   });
 
@@ -351,47 +377,51 @@ export function addLayers(map: CityMap, data: Catalog) {
     },
   });
 
-  // Keep the footprint visible when pointing to a company.
-  map.addLayer({
-    id: "org-glow",
-    type: "line",
-    source: "buildings",
-    filter: all(isOrgSite, flat),
-    minzoom: 11.5,
-    paint: {
-      "line-color": ["get", "glowHex"],
-      "line-width": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        11.5,
-        4,
-        14.5,
-        11,
-        17,
-        16,
-      ],
-      "line-blur": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        11.5,
-        4,
-        14.5,
-        12,
-        17,
-        18,
-      ],
-      "line-opacity": [
-        "case",
-        selectedState,
-        0.48,
-        hovered,
-        0.34,
-        0,
-      ],
+  // Keep the footprint visible when pointing to a company. Placed before
+  // symbols so all 2D draped layers share one cached terrain RTT stack.
+  map.addLayer(
+    {
+      id: "org-glow",
+      type: "line",
+      source: "buildings",
+      filter: all(isOrgSite, flat),
+      minzoom: 11.5,
+      paint: {
+        "line-color": ["get", "glowHex"],
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          11.5,
+          4,
+          14.5,
+          11,
+          17,
+          16,
+        ],
+        "line-blur": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          11.5,
+          4,
+          14.5,
+          12,
+          17,
+          18,
+        ],
+        "line-opacity": [
+          "case",
+          selectedState,
+          0.48,
+          hovered,
+          0.34,
+          0,
+        ],
+      },
     },
-  });
+    beforeSymbols,
+  );
 
   const officeColor = (finish: ExpressionSpecification | string): ExpressionSpecification => [
     "case",
@@ -430,7 +460,7 @@ export function addLayers(map: CityMap, data: Catalog) {
       "fill-extrusion-base": base,
       "fill-extrusion-color": plainGrey("topM"),
       "fill-extrusion-vertical-gradient": true,
-      "fill-extrusion-opacity": CITY_PLAIN,
+      "fill-extrusion-opacity": 1,
     },
   });
 
@@ -448,7 +478,7 @@ export function addLayers(map: CityMap, data: Catalog) {
         14.5, ["case", hiring, "#30D158", hovered, ["get", "crownHex"], ["get", "roofHex"]],
         16.5, ["case", hiring, "#30D158", hovered, ["get", "crownHex"], ["get", "roofHex"]],
       ],
-      "fill-extrusion-opacity": 0.95,
+      "fill-extrusion-opacity": 1,
     },
   });
 
@@ -470,7 +500,7 @@ export function addLayers(map: CityMap, data: Catalog) {
         ["get", "selectedHex"],
       ],
       "fill-extrusion-vertical-gradient": true,
-      "fill-extrusion-opacity": 0.96,
+      "fill-extrusion-opacity": 1,
     },
   });
 
@@ -498,15 +528,18 @@ export function addLayers(map: CityMap, data: Catalog) {
   }
 
   // Invisible hit-target footprint for sculpted monuments (e.g. Transamerica Pyramid)
-  // so clicking the pyramid selects its tenants (Coatue, etc.) cleanly without drawing a flat box!
+  // so clicking the pyramid selects its tenants (Coatue, etc.) cleanly without drawing
+  // a flat box or creating an extra 2D terrain render-to-texture stack.
   map.addLayer({
     id: "sculpted-hit",
-    type: "fill",
+    type: "fill-extrusion",
     source: "buildings",
     filter: all(isSculpted, flat),
     paint: {
-      "fill-color": "#000000",
-      "fill-opacity": 0.01,
+      "fill-extrusion-base": 0,
+      "fill-extrusion-height": 1,
+      "fill-extrusion-color": "#000000",
+      "fill-extrusion-opacity": 0,
     },
   });
 
@@ -534,17 +567,24 @@ export function addLayers(map: CityMap, data: Catalog) {
   });
 
   // Crisp #FFFFFF architectural base frame around selected building (works on sculpted monuments too!)
-  map.addLayer({
-    id: "selected-outline",
-    source: "buildings",
-    type: "line",
-    filter: all(flat, ["in", ["get", "id"], ["literal", []]]),
-    paint: {
-      "line-color": "#FFFFFF",
-      "line-width": 2.4,
-      "line-opacity": outlineOpacity(map.getPitch()),
+  // Placed in Stack 0 before symbols and hidden whenever nothing is selected or pitched into 3D.
+  map.addLayer(
+    {
+      id: "selected-outline",
+      source: "buildings",
+      type: "line",
+      filter: all(flat, ["in", ["get", "id"], ["literal", []]]),
+      layout: {
+        visibility: "none",
+      },
+      paint: {
+        "line-color": "#FFFFFF",
+        "line-width": 2.4,
+        "line-opacity": outlineOpacity(map.getPitch()),
+      },
     },
-  });
+    beforeSymbols,
+  );
   // A line on the ground draws through the buildings in front of it, so in
   // 3D it showed as a stray rectangle on their walls. The lit shell marks
   // the selection there; the outline is for the flat 2D view.
@@ -554,11 +594,22 @@ export function addLayers(map: CityMap, data: Catalog) {
     if (next === last || !map.getLayer("selected-outline")) return;
     last = next;
     map.setPaintProperty("selected-outline", "line-opacity", next);
+    syncOutline(map, next);
   });
 }
 
 function outlineOpacity(pitch: number) {
   return +(0.96 * Math.max(0, 1 - pitch / 24)).toFixed(2);
+}
+
+function syncOutline(map: CityMap, opacity = outlineOpacity(map.getPitch())) {
+  if (map.getLayer("selected-outline")) {
+    map.setLayoutProperty(
+      "selected-outline",
+      "visibility",
+      selectedMaps.get(map) && opacity > 0 ? "visible" : "none",
+    );
+  }
 }
 
 export function display(
@@ -577,6 +628,7 @@ export function display(
   const multiFloorSelected = selected.some(
     (b) => b.tenants.length > 1 && b.tenants.some((t) => t.floors.length > 0),
   );
+  selectedMaps.set(map, ids.length > 0);
 
   for (const b of sites) {
     const { org, hire } = rank(b, lens);
@@ -605,28 +657,26 @@ export function display(
     "visibility",
     landmarkView || ids.length ? "none" : "visible",
   );
+  syncOutline(map);
 
-  if (ids.length) {
-    map.moveLayer("selected-outline", "org-buildings");
+  const hasIds = ids.length > 0;
+  if (hasIds) {
     if (multiFloorSelected && !landmarkView) {
       // Draw the slabs before translucent buildings write depth. A slab
       // behind the shell would otherwise be queryable but invisible.
       map.moveLayer("selected-floors", "context-buildings");
       map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.42);
     } else {
-      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.96);
+      map.moveLayer("selected-floors");
+      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 1);
     }
-    map.setPaintProperty("org-buildings", "fill-extrusion-opacity", 0.65);
-    for (const id of PLAIN_LAYERS)
-      map.setPaintProperty(id, "fill-extrusion-opacity", CITY_DIMMED);
   } else {
-    map.moveLayer("context-buildings", "org-glow");
+    map.moveLayer("context-buildings", "org-buildings");
     map.moveLayer("selected-floors");
-    map.moveLayer("selected-outline");
-    // Keep company buildings solid while non-company buildings stay slightly translucent.
-    map.setPaintProperty("org-buildings", "fill-extrusion-opacity", 1);
-    for (const id of PLAIN_LAYERS) map.setPaintProperty(id, "fill-extrusion-opacity", CITY_PLAIN);
   }
+  map.setPaintProperty("org-buildings", "fill-extrusion-opacity", hasIds ? 0.65 : 1);
+  map.setPaintProperty("context-buildings", "fill-extrusion-color", plainGrey("h", hasIds));
+  map.setPaintProperty("vacant-buildings", "fill-extrusion-color", plainGrey("topM", hasIds));
 
   if (map.getLayer("sf-3d-landmarks")) map.moveLayer("sf-3d-landmarks");
   if (map.getLayer("facades")) map.moveLayer("facades");

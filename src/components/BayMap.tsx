@@ -425,66 +425,70 @@ export function BayMap({ initial }: { initial?: Details }) {
     visit(lm);
   }
 
+  const keyRef = useRef<(e: KeyboardEvent) => void>(undefined);
+  keyRef.current = (e: KeyboardEvent) => {
+    // Escape belongs to the native dialog until it closes.
+    if (e.target instanceof Element && e.target.closest("dialog")) return;
+    if (landmark || fullScreen) {
+      if (e.key === "Escape") back();
+      return;
+    }
+    if (e.target instanceof HTMLSelectElement) return;
+    const input = e.target instanceof HTMLInputElement;
+    if (
+      ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
+      (!input && e.key === "/")
+    ) {
+      e.preventDefault();
+      show("search");
+      document.getElementById("search")?.focus();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (menu) show(null);
+      else if (selection) back();
+      else if (input) (e.target as HTMLInputElement).blur();
+      return;
+    }
+    if (input || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "[") toggle();
+    if (e.key.toLowerCase() === "h") {
+      collapse(false);
+      changeFilters({ ...filters, hiringOnly: !filters.hiringOnly });
+    }
+    if (map && (e.key.toLowerCase() === "q" || e.key.toLowerCase() === "e")) {
+      const delta = e.key.toLowerCase() === "q" ? -35 : 35;
+      const target = office && view?.site && data ? data.buildings.get(view.site.id) : undefined;
+      let center: [number, number] | undefined;
+      const detailView = new URLSearchParams(location.search).get("detail") === "1";
+      if (target && !detailView && target.id !== "b-111-minna-st" && target.id !== "b-235-2nd-st") {
+        const anchor = buildingAnchor(target).orbitCenter;
+        const { lng, lat } = map.getCenter();
+        if (Math.hypot((lng - anchor[0]) * 87900, (lat - anchor[1]) * 111195) <= 160) {
+          center = anchor;
+        }
+      }
+      map.easeTo({
+        ...(center ? { center } : {}),
+        bearing: map.getBearing() + delta,
+        duration: 420,
+      });
+    }
+    if (
+      e.key === "ArrowDown" &&
+      !pane.current?.contains(e.target as Node) &&
+      !menu
+    ) {
+      e.preventDefault();
+      pane.current?.querySelector<HTMLButtonElement>(".row")?.focus();
+    }
+  };
   useEffect(() => {
     function dismiss(e: PointerEvent) {
       if (!(e.target as HTMLElement).closest("[data-menu]")) show(null);
     }
     function key(e: KeyboardEvent) {
-      // Escape belongs to the native dialog until it closes.
-      if (e.target instanceof Element && e.target.closest("dialog")) return;
-      if (landmark || fullScreen) {
-        if (e.key === "Escape") back();
-        return;
-      }
-      if (e.target instanceof HTMLSelectElement) return;
-      const input = e.target instanceof HTMLInputElement;
-      if (
-        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
-        (!input && e.key === "/")
-      ) {
-        e.preventDefault();
-        show("search");
-        document.getElementById("search")?.focus();
-        return;
-      }
-      if (e.key === "Escape") {
-        if (menu) show(null);
-        else if (selection) back();
-        else if (input) (e.target as HTMLInputElement).blur();
-        return;
-      }
-      if (input || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "[") toggle();
-      if (e.key.toLowerCase() === "h") {
-        collapse(false);
-        changeFilters({ ...filters, hiringOnly: !filters.hiringOnly });
-      }
-      if (map && (e.key.toLowerCase() === "q" || e.key.toLowerCase() === "e")) {
-        const delta = e.key.toLowerCase() === "q" ? -35 : 35;
-        const target = office && view?.site && data ? data.buildings.get(view.site.id) : undefined;
-        let center: [number, number] | undefined;
-        const detailView = new URLSearchParams(location.search).get("detail") === "1";
-        if (target && !detailView && target.id !== "b-111-minna-st" && target.id !== "b-235-2nd-st") {
-          const anchor = buildingAnchor(target).orbitCenter;
-          const { lng, lat } = map.getCenter();
-          if (Math.hypot((lng - anchor[0]) * 87900, (lat - anchor[1]) * 111195) <= 160) {
-            center = anchor;
-          }
-        }
-        map.easeTo({
-          ...(center ? { center } : {}),
-          bearing: map.getBearing() + delta,
-          duration: 420,
-        });
-      }
-      if (
-        e.key === "ArrowDown" &&
-        !pane.current?.contains(e.target as Node) &&
-        !menu
-      ) {
-        e.preventDefault();
-        pane.current?.querySelector<HTMLButtonElement>(".row")?.focus();
-      }
+      keyRef.current?.(e);
     }
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", key);
@@ -492,13 +496,24 @@ export function BayMap({ initial }: { initial?: Details }) {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", key);
     };
-  });
+  }, []);
 
   const menus = { menu, show };
-  const checked = [...jobs.values()]
-    .map((j) => j.checkedAt)
-    .sort()
-    .at(-1);
+  const checked = useMemo(
+    () =>
+      [...jobs.values()]
+        .map((j) => j.checkedAt)
+        .sort()
+        .at(-1),
+    [jobs],
+  );
+  const hiringCount = useMemo(
+    () =>
+      filters.hiringOnly
+        ? rows.length
+        : categoryRows.filter((t) => t.org.hire).length,
+    [filters.hiringOnly, rows.length, categoryRows],
+  );
 
   const infoOpen = menu === "info";
   const status = (
@@ -749,7 +764,7 @@ export function BayMap({ initial }: { initial?: Details }) {
                 filters={filters}
                 setFilters={changeFilters}
                 pool={categoryRows}
-                hiringCount={filters.hiringOnly ? rows.length : categoryRows.filter(t => t.org.hire).length}
+                hiringCount={hiringCount}
                 sort={sort}
                 setSort={(mode) => {
                   setSort(mode);

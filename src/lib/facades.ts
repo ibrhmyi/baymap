@@ -1,5 +1,5 @@
 import type { landmarks3d } from "./landmarks3d";
-import { sunVertex, sunFragment } from "./sun";
+import { bindSunUniforms, sunVertex, sunFragment } from "./sun";
 import type {
   CustomLayerInterface,
   Map as CityMap,
@@ -239,6 +239,7 @@ function createProgram(gl: GL, vert: string, frag: string, label: string) {
     gl.deleteProgram(program);
     return undefined;
   }
+  bindSunUniforms(gl, program);
   return program;
 }
 

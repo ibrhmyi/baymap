@@ -9,6 +9,18 @@ import type { Map as CityMap, LngLat } from "maplibre-gl";
  */
 export const TERRAIN_SOURCE = "terrain";
 
+const DEG2RAD = Math.PI / 180;
+const RAD2DEG = 180 / Math.PI;
+const PI_4 = Math.PI / 4;
+
+/** Inline Web Mercator [0..1] coordinates without allocating a MercatorCoordinate object. */
+export function mercXY(lng: number, lat: number): [number, number] {
+  return [
+    (180 + lng) / 360,
+    (180 - RAD2DEG * Math.log(Math.tan(PI_4 + lat * DEG2RAD * 0.5))) / 360,
+  ];
+}
+
 type Elevation = {
   getElevationForLngLatZoom(lnglat: LngLat, zoom: number): number;
 };
@@ -26,8 +38,12 @@ export function groundOf(map: CityMap) {
     lat: number,
   ) => LngLat;
   const zoom = Math.max(10, Math.min(15, Math.floor(map.getZoom())));
-  return (lng: number, lat: number) =>
-    terrain.getElevationForLngLatZoom(new LL(lng, lat), zoom);
+  const scratch = new LL(0, 0);
+  return (lng: number, lat: number) => {
+    scratch.lng = lng;
+    scratch.lat = lat;
+    return terrain.getElevationForLngLatZoom(scratch, zoom);
+  };
 }
 
 /**
@@ -42,8 +58,8 @@ export function onGroundChange(map: CityMap, callback: () => void) {
     clearTimeout(timer);
     timer = setTimeout(callback, 120);
   };
-  const onData = (e: { sourceId?: string }) => {
-    if (e.sourceId === TERRAIN_SOURCE) soon();
+  const onData = (e: { sourceId?: string; sourceDataType?: string }) => {
+    if (e.sourceId === TERRAIN_SOURCE && e.sourceDataType !== "metadata") soon();
   };
   const onZoom = () => {
     const z = Math.floor(map.getZoom());
