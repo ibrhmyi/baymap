@@ -71,6 +71,8 @@ export const closeUps = (builder: GeoBuilder, replaceOutline: (name: string, mod
   [...closest, ...cityIcons].map(([west, north, east, south, high, zoom, load, outline]) => ({
     min: builder.merc(west, north, 0),
     max: builder.merc(east, south, high),
+    minZoom: zoom,
+    outline,
     nearby: (map: CityMap) => map.getZoom() >= zoom,
     load: async () => (outline ? replaceOutline(outline, await load()) : load()),
     requested: false,

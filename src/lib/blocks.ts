@@ -1,17 +1,44 @@
 import { HIDDEN } from "./mapStyle";
-import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
-import { facadeGrid, monumentHeight, ROOF_CAP_M } from "./colors";
-import type { officeGlass } from "./glass";
-import type { oldFronts } from "./oldFronts";
-import type { roofMesh } from "./roofs";
-import type { sidewalks } from "./sidewalks";
+import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { monumentHeight, ROOF_CAP_M } from "./colors";
 import type { RoofPlan } from "./rooftops";
 import { shadowMap, SHADOW_SPAN_M } from "./shadowMap";
-import { sunVertex, sunFragment, type SunMesh, type Sunlight } from "./sun";
+import {
+  sunContactFragment,
+  sunFragment,
+  sunSoftFragment,
+  sunVertex,
+  type SunMesh,
+  type Sunlight,
+} from "./sun";
 import type { Map as CityMap, MercatorCoordinate } from "maplibre-gl";
-import { groundOf, onGroundChange, polygonCentroid } from "./terrain";
+import { groundOf, mercXY, onGroundChange, polygonCentroid } from "./terrain";
 import { addGround, addRoof, addShell, clampRing } from "./shell";
 import type { Site, Point } from "./catalog";
+
+// Pre-index HIDDEN by building height so 99%+ of city buildings reject in O(1) with zero allocations.
+const HIDDEN_BY_HEIGHT = new Map<number, [number, number, number][]>();
+for (const [h, lng, lat, from = 0] of HIDDEN) {
+  const list = HIDDEN_BY_HEIGHT.get(h);
+  if (list) list.push([lng, lat, from]);
+  else HIDDEN_BY_HEIGHT.set(h, [[lng, lat, from]]);
+}
+
+function isHiddenBlock(top: number, z: number, outer: number[][] | undefined): boolean {
+  const entries = HIDDEN_BY_HEIGHT.get(top);
+  if (!entries || !outer?.length) return false;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of outer) {
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  return entries.some(
+    ([lng, lat, from]) =>
+      z >= from && x0 - 5e-5 < lng && lng < x1 + 5e-5 && y0 - 5e-5 < lat && lat < y1 + 5e-5,
+  );
+}
 
 const blockVertex = `#version 300 es
 layout(location=0) in vec3 position;
@@ -42,45 +69,39 @@ void main() {
 const cityShadowFragment = `#version 300 es
 precision highp float;
 ${sunFragment}
+${sunSoftFragment}
+${sunContactFragment}
 in vec2 uv;
 flat in vec3 style;
 uniform float opacity;
 uniform float daylight;
 out vec4 color;
-float softShade() {
-  vec2 pixel = .9/vec2(textureSize(sunDepth,0));
-  return .25*(shadeAt(ray.xy+pixel*vec2(1.,.4))+shadeAt(ray.xy+pixel*vec2(-.4,1.))+
-              shadeAt(ray.xy-pixel*vec2(1.,.4))+shadeAt(ray.xy-pixel*vec2(-.4,1.)));
-}
-float contact() {
-  vec2 edge = abs(ray.xy-.5);
-  float coverage = 1.-smoothstep(.37,.49,max(edge.x,edge.y));
-  if (coverage <= 0.) return 1.;
-  vec2 pixel = 1./vec2(textureSize(sunDepth,0));
-  float occlusion = 0.;
-  for (int i = 0; i < 8; ++i) {
-    float a = float(i)*2.3562;
-    vec2 stepXY = vec2(cos(a),sin(a))*(1.4+float(i)*.62);
-    float gap = ray.z - texture(sunDepth,ray.xy+stepXY*pixel).r;
-    occlusion += smoothstep(.00015,.0016,gap)*(1.-smoothstep(.006,.018,gap));
-  }
-  return 1.-.54*coverage*occlusion/8.;
-}
 void main() {
   bool wall = style.y == -11.;
   bool ground = style.y == -12.;
-  float shadow = softShade();
+  float px = fwidth(uv.y);
+  float rim = wall
+    ? (1. - smoothstep(.2, .2 + max(px, .12), uv.y)) * (1. - smoothstep(1.2, 6.5, px))
+    : 0.;
+  if (wall && style.z <= 0.) {
+    if (rim <= .001) discard;
+    color = vec4(vec3(1., .95, .89) * (rim * .12 * opacity), 0.);
+    return;
+  }
+  vec2 reach = abs(ray.xy - .5);
+  float far = max(reach.x, reach.y);
+  if (far >= .5 && !wall) discard;
+  float shadow = far < .5 ? softShade() : 0.;
+  if (ground) {
+    if (shadow <= .001) discard;
+    color = vec4(0., 0., 0., .68 * shadow * opacity);
+    return;
+  }
   float dark = wall
     ? .62 * shadow * smoothstep(0., .25, style.z)
-    : ground
-      ? .68 * shadow
-      : 1. - contact() * (1. - .66 * shadow);
-  float px = fwidth(uv.y);
-  float rim = wall ? (1. - smoothstep(.2, .2 + max(px, .12), uv.y)) * (1. - smoothstep(1.2, 6.5, px)) : 0.;
-  vec2 reach = abs(ray.xy - .5);
-  float sun = daylight * (1. - shadow) * (1. - smoothstep(.32, .5, max(reach.x, reach.y)));
-  float lit = sun * (wall ? .21 * max(0., style.z) : ground ? 0. : .11);
-  lit += rim * (.12 + .18 * max(0., style.z) * sun);
+    : 1. - contact() * (1. - .66 * shadow);
+  float sun = daylight * (1. - shadow) * (1. - smoothstep(.32, .5, far));
+  float lit = sun * (wall ? .21 * style.z : .11) + rim * (.12 + .18 * style.z * sun);
   color = vec4(vec3(1., .95, .89) * lit * opacity, dark * opacity);
 }`;
 
@@ -101,48 +122,31 @@ export function neighborhood(
     name: string,
   ) => WebGLProgram | undefined,
 ) {
-  const cityProg = compile(gl, blockVertex, cityShadowFragment, "neighborhood-city");
-  if (!cityProg) return;
-  let program: WebGLProgram = cityProg;
-  let detailProg: WebGLProgram | undefined;
+  const compiledCity = compile(gl, blockVertex, cityShadowFragment, "neighborhood-city");
+  if (!compiledCity) return;
+  const cityProg = {
+    p: compiledCity,
+    m: gl.getUniformLocation(compiledCity, "projection"),
+    u: gl.getUniformLocation(compiledCity, "unit"),
+    o: gl.getUniformLocation(compiledCity, "opacity"),
+    d: gl.getUniformLocation(compiledCity, "daylight"),
+  };
   const vao = gl.createVertexArray();
   const buffer = gl.createBuffer();
-  let projection = gl.getUniformLocation(program, "projection");
-  let unitLocation = gl.getUniformLocation(program, "unit");
-  let opacity = gl.getUniformLocation(program, "opacity");
-  let daylight = gl.getUniformLocation(program, "daylight");
-  let floorLamps = gl.getUniformLocation(program, "floorLamps[0]");
-  let storeys = gl.getUniformLocation(program, "storeys");
-  const bindProgram = (next: WebGLProgram) => {
-    program = next;
-    projection = gl.getUniformLocation(program, "projection");
-    unitLocation = gl.getUniformLocation(program, "unit");
-    opacity = gl.getUniformLocation(program, "opacity");
-    daylight = gl.getUniformLocation(program, "daylight");
-    floorLamps = gl.getUniformLocation(program, "floorLamps[0]");
-    storeys = gl.getUniformLocation(program, "storeys");
-  };
   const unit = origin.meterInMercatorCoordinateUnits();
+  const invUnit = 1 / unit;
   const shadows = shadowMap(gl, unit, compile);
-  let glass: ReturnType<typeof officeGlass>;
-  let detail: typeof import("./officeDetail") | undefined;
-  let closeUpTools: typeof import("./blocksCloseUp") | undefined;
+  let closeUpCtrl: ReturnType<typeof import("./blocksCloseUp").createCloseUp> | undefined;
   let closeUpLoading = false;
-  let pavement: ReturnType<typeof sidewalks> | undefined;
-  let old: ReturnType<typeof oldFronts>;
-  let oldLoading = false;
-  let loading = false;
   let disposed = false;
-  let ready: Site | undefined;
   let count = 0;
   let office: Site | undefined;
   let detailCount = 0;
   let groundCount = 0;
-  let shadowVertices = 0;
+  let shadowVersion = -1;
   let dirty = true;
   let focused = false;
   let quiet = new Set<string>();
-  const meshes = new Map<Site, ReturnType<typeof roofMesh>>();
   let centerX = Infinity;
   let centerY = Infinity;
   let coverage = 0;
@@ -152,34 +156,45 @@ export function neighborhood(
   const markDirty = () => {
     dirty = true;
   };
-  function ensureCloseUp() {
-    if (closeUpTools || closeUpLoading || disposed) return;
-    closeUpLoading = true;
-    import("./blocksCloseUp").then((mod) => {
-      if (disposed) return;
-      closeUpTools = mod;
-      const compiled = compile(gl, blockVertex, mod.blockDetailFragment, "neighborhood");
-      if (compiled) {
-        detailProg = compiled;
-        bindProgram(compiled);
-      }
-      pavement = mod.sidewalks(() => {
-        markDirty();
-        map.triggerRepaint();
-      });
-      markDirty();
-      map.triggerRepaint();
-    }, () => {
-      closeUpLoading = false;
-    });
+  const refresh = () => {
+    if (disposed) return;
+    markDirty();
+    map.triggerRepaint();
+  };
+
+  function localXY(lng: number, lat: number): Point {
+    const [mx, my] = mercXY(lng, lat);
+    return [(mx - origin.x) * invUnit, (my - origin.y) * invUnit];
   }
-  const sourceChanged = (event: { sourceId?: string }) => {
-    if (event.sourceId !== "city") return;
+  function local([lng, lat]: number[]): Point {
+    return localXY(lng, lat);
+  }
+
+  function ensureCloseUp() {
+    if (closeUpCtrl || closeUpLoading || disposed) return;
+    closeUpLoading = true;
+    import("./blocksCloseUp").then(
+      ({ createCloseUp }) => {
+        if (disposed) return;
+        closeUpCtrl = createCloseUp(
+          gl, map, origin, unit, sun, sites, plan,
+          local, localXY, blockVertex, compile, refresh,
+        );
+        if (office) closeUpCtrl.setOffice(office);
+        refresh();
+      },
+      () => {
+        closeUpLoading = false;
+      },
+    );
+  }
+  const sourceChanged = (event: { sourceId?: string; sourceDataType?: string }) => {
+    if (event.sourceId !== "city" || event.sourceDataType === "metadata") return;
     markDirty();
     clearTimeout(sourceTimer);
     sourceTimer = setTimeout(() => {
       if (!disposed) map.triggerRepaint();
-    }, 120);
+    }, 150);
   };
   const stop = onGroundChange(map, () => {
     markDirty();
@@ -187,7 +202,8 @@ export function neighborhood(
   });
   // Rotating around a landmark keeps the same footprint set.
   const moved = () => {
-    const [x, y] = local(map.getCenter().toArray());
+    const c = map.getCenter();
+    const [x, y] = localXY(c.lng, c.lat);
     const closeUp = map.getZoom() > 16;
     if (
       closeUp !== wasCloseUp ||
@@ -195,45 +211,11 @@ export function neighborhood(
       Math.abs(radius() - coverage) > coverage * 0.2 ||
       Math.abs(shadowSpan() - lastSpan) > 1
     ) {
-      markDirty();
-      map.triggerRepaint();
+      refresh();
     }
   };
   map.on("moveend", moved);
   map.on("sourcedata", sourceChanged);
-
-  function local([lng, lat]: number[]): Point {
-    const p = Mercator.fromLngLat([lng, lat]);
-    return [(p.x - origin.x) / unit, (p.y - origin.y) / unit];
-  }
-
-  /** Old fronts built in the round (oldFronts.ts), once one comes near. */
-  function dress(ground: ReturnType<typeof groundOf>) {
-    if (!closeUpTools) return;
-    const { DRESSED, isDrawn } = closeUpTools;
-    const near = sites.filter((site) => {
-      if (!DRESSED.has(site.id) || quiet.has(site.id)) return false;
-      // Some have their own drawing once opened (brannanDetail.ts).
-      if (site === office && isDrawn(site.id)) return false;
-      const [x, y] = local(site.center);
-      return site === office || Math.abs(x - centerX) < coverage && Math.abs(y - centerY) < coverage;
-    });
-    if (old) {
-      old.place(near.map((site) => {
-        const ring = (site.massing?.reduce((a, b) => (b.top > a.top ? b : a)).polygon ??
-          (site.footprint.type === "Polygon" ? site.footprint.coordinates : site.footprint.coordinates[0]));
-        return { site, lift: ground?.(...polygonCentroid(ring)) ?? 0, open: site === office };
-      }));
-    } else if (near.length && !oldLoading) {
-      oldLoading = true;
-      import("./oldFronts").then((module) => {
-        if (disposed) return;
-        old = module.oldFronts(gl, origin, unit, local, compile);
-        markDirty();
-        map.triggerRepaint();
-      }, () => { oldLoading = false; });
-    }
-  }
 
   function shadowSpan() {
     const zoom = map.getZoom();
@@ -261,16 +243,11 @@ export function neighborhood(
     wasCloseUp = closeUp;
     lastSpan = shadowSpan();
     const ground = groundOf(map);
-    [centerX, centerY] = local(map.getCenter().toArray());
+    const center = map.getCenter();
+    [centerX, centerY] = localXY(center.lng, center.lat);
     coverage = radius();
-    if (closeUp && office && detail) {
-      glass ??= detail.officeGlass(gl, sun, sites, compile);
-      glass?.begin(office, local, ground);
-    }
+    if (closeUp) closeUpCtrl?.beginRebuild(ground);
     const vertices: number[] = [];
-    // Plain buildings stay the quiet grey extrusion up close too: no window
-    // bays or roof textures. They do stand in the same light as the offices,
-    // so they cast and catch shadows, and reflect in an inspected office.
     // At city scale, skip low 1-2 story sheds whose sub-pixel shadows add vertex
     // load without visual benefit; include them progressively on zoom-in.
     const minHeight = closeUp ? 3 : zoom < 13.5 ? 12 : zoom < 15 ? 8 : 5;
@@ -279,54 +256,55 @@ export function neighborhood(
       filter: [">=", ["get", "h"], minHeight],
     });
     const edges = new Map<string, number[]>();
-    for (const { geometry, properties, _x, _y, _z } of features) {
-      if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon")
-        continue;
-      const tile = `${_z}/${_x}/${_y}`;
-      let edge = edges.get(tile);
-      if (!edge) {
-        const at = (x: number, y: number): Point =>
-          [(x / 2 ** _z - origin.x) / unit, (y / 2 ** _z - origin.y) / unit];
-        edges.set(tile, (edge = [...at(_x, _y), ...at(_x + 1, _y + 1)]));
-      }
-      const polygons =
-        geometry.type === "Polygon"
-          ? [geometry.coordinates]
-          : geometry.coordinates;
+    const tri = closeUp ? closeUpCtrl?.tri : undefined;
+    for (let f = 0; f < features.length; f++) {
+      const { geometry, properties, _x, _y, _z } = features[f];
+      if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") continue;
       const top = Number(properties.h);
       const height = top - Number(properties.b ?? 0);
       if (height < minHeight) continue;
-      for (const polygon of polygons) {
+      const tile = `${_z}/${_x}/${_y}`;
+      let edge = edges.get(tile);
+      if (!edge) {
+        const invScale = 1 / 2 ** _z;
+        edge = [
+          (_x * invScale - origin.x) * invUnit,
+          (_y * invScale - origin.y) * invUnit,
+          ((_x + 1) * invScale - origin.x) * invUnit,
+          ((_y + 1) * invScale - origin.y) * invUnit,
+        ];
+        edges.set(tile, edge);
+      }
+      const polygons =
+        geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+      for (let p = 0; p < polygons.length; p++) {
+        const polygon = polygons[p];
+        if (!polygon.length || !polygon[0]?.length) continue;
+        if (isHiddenBlock(top, _z, polygon[0])) continue;
         const at = polygonCentroid(polygon);
-        if (HIDDEN.some(([h, lng, lat, from = 0]) => h === top && _z >= from && [lng, lat].every((v, k) => {
-          // A tile may hold only part of the block, so its middle says little.
-          const side = polygon[0].map((p) => p[k]);
-          return Math.min(...side) - 5e-5 < v && v < Math.max(...side) + 5e-5;
-        }))) continue;
-        const [x, y] = local(at);
+        const [x, y] = localXY(at[0], at[1]);
         if (Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
-        const z = (ground?.(...at) ?? 0) + top;
-        const rings = polygon.map((ring) => ring.map(local));
-        if (closeUp && office && height >= 4) glass?.add(rings[0], z - height, z);
-        const tri = closeUp ? closeUpTools?.earcut : undefined;
-        addShell(vertices, rings.map((ring) => clampRing(ring, edge)), z - height, z, tri);
+        const z = (ground?.(at[0], at[1]) ?? 0) + top;
+        const rings = polygon.map((r) => r.map(local));
+        if (closeUp && height >= 4) closeUpCtrl?.addGlass(rings[0], z - height, z);
+        addShell(vertices, rings.map((r) => clampRing(r, edge)), z - height, z, tri);
       }
     }
     if (!office || !closeUp) {
       // Vacant buildings need full shadow shells; at city scale, company
       // buildings also get flat roof caps so their roofs catch and cast shade.
       for (const site of sites) {
-        const [x, y] = local(site.center);
-        if (SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) ||
-            Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
+        if (SCULPTED_MONUMENT_BUILDING_IDS.has(site.id)) continue;
+        const [x, y] = localXY(site.center[0], site.center[1]);
+        if (Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
         const parts = site.massing
           ? site.massing.map((p) => ({ rings: p.polygon, base: p.base, top: Math.max(p.top, p.base + 3, 6) }))
           : (site.footprint.type === "Polygon" ? [site.footprint.coordinates] : site.footprint.coordinates)
               .map((rings) => ({ rings, base: 0, top: Math.max(6, site.displayHeightM ?? monumentHeight(site)) }));
         for (const { rings, base, top } of parts) {
-          const lift = ground?.(...polygonCentroid(rings)) ?? 0;
+          const centroid = polygonCentroid(rings);
+          const lift = ground?.(centroid[0], centroid[1]) ?? 0;
           const mapped = rings.map((ring) => ring.map(local));
-          const tri = closeUp ? closeUpTools?.earcut : undefined;
           if (!site.tenants.length) {
             addShell(vertices, mapped, lift + base, lift + top, tri);
           } else if (!closeUp) {
@@ -337,53 +315,18 @@ export function neighborhood(
     }
     const terrain = (x: number, y: number) => {
       if (!ground) return 0;
-      const p = new Mercator(origin.x + x * unit, origin.y + y * unit, 0).toLngLat();
-      return ground(p.lng, p.lat);
-    };
-    const stand = (mesh: number[], lift: number, near = 0) => {
-      for (let i = 0; i < mesh.length; i++)
-        vertices.push(i % 8 === 2 ? mesh[i] + lift : i % 8 === 7 ? mesh[i] + near : mesh[i]);
+      const { lng, lat } = new Mercator(origin.x + x * unit, origin.y + y * unit, 0).toLngLat();
+      return ground(lng, lat);
     };
     if (closeUp) {
-      if (!closeUpTools) {
+      if (!closeUpCtrl) {
         ensureCloseUp();
         count = vertices.length / 8;
         detailCount = 0;
       } else {
-        const { foundrySquare, thirdStreet, roofMesh, roofParts, isDrawn } = closeUpTools;
-        // Next to one of its own, a campus building is drawn in full below.
-        const campus = office && [foundrySquare, thirdStreet].find((group) => group.has(office!.id));
-        const roofs = sites.filter((site) => {
-          const [x, y] = local(site.center);
-          return site !== office && !campus?.has(site.id) && site.tenants.length && !quiet.has(site.id) &&
-            !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) &&
-            Math.abs(x - centerX) < coverage && Math.abs(y - centerY) < coverage;
-        }).flatMap((site) => {
-          let mesh = meshes.get(site);
-          if (!mesh) {
-            mesh = roofMesh(site, roofParts(site, local), plan?.roofs[site.id]?.marks ?? []);
-            meshes.set(site, mesh);
-          }
-          return mesh.map((part) => ({ mesh: part, lift: ground?.(...part.at) ?? 0 }));
-        });
-        for (const { mesh, lift } of roofs) stand(mesh.light, lift);
-        pavement?.draw(vertices, centerX, centerY, coverage, terrain);
-        count = vertices.length / 8;
-        for (const { mesh, lift } of roofs) stand(mesh.solid, lift);
-        if (office && detail) {
-          if (!OFFICE_TOWERS.has(office.id))
-            detail.addOfficeDetail(vertices, office, local, ground);
-          if (!OFFICE_TOWERS.has(office.id) && !SCULPTED_MONUMENT_BUILDING_IDS.has(office.id) && !isDrawn(office.id))
-            for (const { solid, at } of roofMesh(office, roofParts(office, local), plan?.roofs[office.id]?.marks ?? [], true))
-              stand(solid, ground?.(...at) ?? 0, 1);
-          if (campus) {
-            for (const neighbor of sites) {
-              if (neighbor !== office && campus.has(neighbor.id))
-                detail.addOfficeDetail(vertices, neighbor, local, ground, false);
-            }
-          }
-        }
-        detailCount = vertices.length / 8 - count;
+        ({ count, detailCount } = closeUpCtrl.append(
+          vertices, centerX, centerY, coverage, ground, terrain, quiet,
+        ));
       }
     } else {
       count = vertices.length / 8;
@@ -400,33 +343,14 @@ export function neighborhood(
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
     gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
     for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
-    if (closeUp && office) glass?.finish();
-    if (closeUp) dress(ground);
-    ready = closeUp ? office : undefined;
+    if (closeUp) closeUpCtrl?.finishRebuild(ground, centerX, centerY, coverage, quiet);
+    else closeUpCtrl?.clearReady();
     dirty = false;
-  }
-
-  // Landmark close-ups need the nearby buildings and shadows, but only
-  // a selected tenant or office needs the interior and custom facade meshes.
-  function loadOffice() {
-    if (!office || loading || detail || disposed) return;
-    loading = true;
-    import("./officeDetail").then((module) => {
-      if (disposed) return;
-      detail = module;
-      if (office) {
-        markDirty();
-        map.triggerRepaint();
-      }
-    }, () => {
-      loading = false;
-      if (!disposed) map.once("moveend", loadOffice);
-    });
   }
 
   return {
     get reflections() {
-      return ready && ready === office ? glass : undefined;
+      return closeUpCtrl?.reflections;
     },
     /** One building is the subject; the rest of the block steps back. */
     setFocused(on: boolean) {
@@ -436,19 +360,19 @@ export function neighborhood(
     setQuiet(ids: Set<string>) {
       if (ids.size === quiet.size && [...ids].every((id) => quiet.has(id))) return;
       quiet = new Set(ids);
-      markDirty();
+      if (wasCloseUp || map.getZoom() > 16) markDirty();
     },
     setOffice(site: Site | undefined) {
       if (site === office) return;
       office = site;
-      loadOffice();
+      closeUpCtrl?.setOffice(site);
       detailCount = 0;
-      markDirty();
+      if (wasCloseUp || map.getZoom() > 16) markDirty();
     },
     prepare(walls: SunMesh) {
       if (map.getZoom() < 11.8 || map.isMoving()) return;
-      const landmarks = sun.landmark();
-      if (!dirty && (!shadows || landmarks.count === shadowVertices)) return;
+      const lmVersion = sun.landmarkVersion ? sun.landmarkVersion() : sun.landmark().count;
+      if (!dirty && (!shadows || lmVersion === shadowVersion)) return;
       if (!map.isSourceLoaded("city")) return;
       if (dirty) {
         gl.bindVertexArray(vao);
@@ -456,17 +380,19 @@ export function neighborhood(
         gl.bindVertexArray(null);
       }
       if (shadows) {
+        const landmarkMeshes = sun.landmarks ? sun.landmarks() : [sun.landmark()];
+        const oldMesh = wasCloseUp ? closeUpCtrl?.oldMesh : undefined;
         shadows.render(
           Mercator.fromLngLat(map.getCenter()),
           [
-            landmarks,
+            ...landmarkMeshes,
             walls,
             { vao, count: count + detailCount, origin, scale: 1 },
-            ...(old && wasCloseUp ? [old.mesh] : []),
+            ...(oldMesh ? [oldMesh] : []),
           ],
           lastSpan,
         );
-        shadowVertices = landmarks.count;
+        shadowVersion = lmVersion;
         sun.bind = shadows.bind;
       }
     },
@@ -476,45 +402,33 @@ export function neighborhood(
       gl.bindVertexArray(vao);
 
       if (count || detailCount || groundCount) {
-        gl.useProgram(program);
-        sun.bind?.(program, { vao, count, origin, scale: 1 });
-        gl.uniformMatrix4fv(projection, false, matrix);
-        gl.uniform1f(unitLocation, unit);
+        const detailProg = closeUpCtrl?.prog;
+        const a = zoom > 16 && detailProg ? detailProg : cityProg;
+        gl.useProgram(a.p);
+        sun.bind?.(a.p, { vao, count, origin, scale: 1 });
+        gl.uniformMatrix4fv(a.m, false, matrix);
+        gl.uniform1f(a.u, unit);
         const zoomFade = Math.max(0, Math.min(1, (zoom - 11.8) / 0.7));
         const baseOpacity =
           zoom > 16
             ? 0.84
             : 0.80 + 0.04 * Math.max(0, Math.min(1, (zoom - 14) / 2));
-        gl.uniform1f(opacity, baseOpacity * zoomFade);
-        // Around an inspected office the neighbours keep their shadows but
-        // lose the sun, so the office is the brightest thing in view.
-        gl.uniform1f(daylight, focused ? 0.18 : 1);
+        gl.uniform1f(a.o, baseOpacity * zoomFade);
+        gl.uniform1f(a.d, focused ? 0.18 : 1);
         if (sun.bind && groundCount)
           gl.drawArrays(gl.TRIANGLES, count + detailCount, groundCount);
         if (count) gl.drawArrays(gl.TRIANGLES, 0, count);
-        if (detailCount && zoom > 16) {
-          const grid = lamps && ready && facadeGrid(ready);
-          if (grid) gl.uniform4fv(floorLamps, lamps);
-          gl.uniform2f(storeys, grid ? grid.storey : 0, grid ? grid.floors : 0);
-          gl.depthMask(true);
-          gl.drawArrays(gl.TRIANGLES, count, detailCount);
-          gl.depthMask(false);
+        if (detailCount && zoom > 16 && a === detailProg) {
+          closeUpCtrl?.drawDetail(count, detailCount, lamps);
         }
       }
       gl.bindVertexArray(null);
-      if (old && zoom > 16) {
-        const camera = map.transform;
-        old.draw(matrix, [...local(camera.getCameraLngLat().toArray()), camera.getCameraAltitude()],
-          Math.min(1, (zoom - 16) * 2), focused ? 0.18 : 1, sun);
-      }
+      if (zoom > 16) closeUpCtrl?.drawOld(matrix, zoom, focused);
     },
     destroy() {
       clearTimeout(sourceTimer);
-      old?.destroy();
+      closeUpCtrl?.destroy();
       disposed = true;
-      map.off("moveend", loadOffice);
-      pavement?.destroy();
-      glass?.destroy();
       shadows?.destroy();
       if (sun.bind === shadows?.bind) sun.bind = undefined;
       stop();
@@ -522,8 +436,7 @@ export function neighborhood(
       map.off("sourcedata", sourceChanged);
       gl.deleteVertexArray(vao);
       gl.deleteBuffer(buffer);
-      gl.deleteProgram(cityProg);
-      if (detailProg) gl.deleteProgram(detailProg);
+      gl.deleteProgram(cityProg.p);
     },
   };
 }

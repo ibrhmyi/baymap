@@ -1,4 +1,10 @@
-import { sunVertex, type SunMesh } from "./sun";
+import {
+  ensureSunUnits,
+  SUN_DEPTH_UNIT,
+  SUN_RAW_UNIT,
+  sunVertex,
+  type SunMesh,
+} from "./sun";
 
 const depthVertex = `#version 300 es
 layout(location=0) in vec3 position;
@@ -30,6 +36,7 @@ export function shadowMap(
 ) {
   const depth = compile(gl, depthVertex, depthFragment, "sunlight");
   if (!depth) return;
+  const units = ensureSunUnits(gl);
   const buffer = gl.createFramebuffer();
   const texture = gl.createTexture();
   if (!texture || !buffer) {
@@ -38,11 +45,18 @@ export function shadowMap(
     gl.deleteProgram(depth);
     return;
   }
-  gl.activeTexture(gl.TEXTURE7);
+  const bindBoth = (tex: WebGLTexture | null, samplers = false) => {
+    gl.activeTexture(gl.TEXTURE0 + SUN_DEPTH_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (samplers) gl.bindSampler(SUN_DEPTH_UNIT, units.pcf);
+    gl.activeTexture(gl.TEXTURE0 + SUN_RAW_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (samplers) gl.bindSampler(SUN_RAW_UNIT, units.raw);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+  gl.activeTexture(gl.TEXTURE0 + SUN_DEPTH_UNIT);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, pixels, pixels);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
   gl.framebufferTexture2D(
     gl.FRAMEBUFFER,
@@ -60,7 +74,7 @@ export function shadowMap(
     gl.FRAMEBUFFER,
   );
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.activeTexture(gl.TEXTURE0);
+  bindBoth(units.fb);
   if (status !== gl.FRAMEBUFFER_COMPLETE) {
     gl.deleteTexture(texture);
     gl.deleteFramebuffer(buffer);
@@ -72,13 +86,13 @@ export function shadowMap(
     y = 0,
     span = SHADOW_SPAN_M;
   function frame(program: WebGLProgram, mesh: SunMesh) {
-    if (!locations.has(program)) {
-      locations.set(program, gl.getUniformLocation(program, "sunFrame"));
-      if (program !== depth)
-        gl.uniform1i(gl.getUniformLocation(program, "sunDepth"), 7);
+    let loc = locations.get(program);
+    if (loc === undefined) {
+      loc = gl.getUniformLocation(program, "sunFrame");
+      locations.set(program, loc);
     }
     gl.uniform3f(
-      locations.get(program)!,
+      loc,
       0.5 + (mesh.origin.x - x) / (span * unit),
       0.5 + (mesh.origin.y - y) / (span * unit),
       mesh.scale / span,
@@ -90,6 +104,9 @@ export function shadowMap(
       const step = (span * unit) / pixels;
       x = Math.round(center.x / step) * step;
       y = Math.round(center.y / step) * step;
+      // Unbind shadow texture from sampling units before attaching as depth target.
+      bindBoth(units.fb);
+
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
       gl.viewport(0, 0, pixels, pixels);
       gl.disable(gl.SCISSOR_TEST);
@@ -104,7 +121,7 @@ export function shadowMap(
       gl.polygonOffset(1.4, 4);
       gl.useProgram(depth);
       for (const mesh of meshes) {
-        if (!mesh.vao) continue;
+        if (!mesh.vao || !mesh.count) continue;
         frame(depth, mesh);
         gl.bindVertexArray(mesh.vao);
         if (!mesh.ranges) {
@@ -114,15 +131,28 @@ export function shadowMap(
         const half = span / (2 * mesh.scale);
         const cx = (x - mesh.origin.x) / (unit * mesh.scale);
         const cy = (y - mesh.origin.y) / (unit * mesh.scale);
-        for (const { start, end, min, max, lift } of mesh.ranges) {
-          // Same slant as projectSun. X increases with height, Y decreases.
-          const low = min[2] + lift;
-          const high = max[2] + lift;
-          if (min[0] + 0.8 * low > cx + half || max[0] + 0.8 * high < cx - half ||
-              min[1] - 0.63 * high > cy + half || max[1] - 0.63 * low < cy - half)
+        let runStart = -1;
+        let runEnd = -1;
+        for (const r of mesh.ranges) {
+          if (r.visible === false || r.end <= r.start) continue;
+          const low = r.min[2] + r.lift;
+          const high = r.max[2] + r.lift;
+          if (
+            r.min[0] + 0.8 * low > cx + half ||
+            r.max[0] + 0.8 * high < cx - half ||
+            r.min[1] - 0.63 * high > cy + half ||
+            r.max[1] - 0.63 * low < cy - half
+          ) {
             continue;
-          gl.drawArrays(gl.TRIANGLES, start, end - start);
+          }
+          if (runStart >= 0 && r.start !== runEnd) {
+            gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
+            runStart = -1;
+          }
+          if (runStart < 0) runStart = r.start;
+          runEnd = r.end;
         }
+        if (runStart >= 0) gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
       }
       gl.bindVertexArray(null);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -131,11 +161,10 @@ export function shadowMap(
     },
     bind(program: WebGLProgram, mesh: SunMesh) {
       frame(program, mesh);
-      gl.activeTexture(gl.TEXTURE7);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.activeTexture(gl.TEXTURE0);
+      bindBoth(texture, true);
     },
     destroy() {
+      bindBoth(units.fb);
       gl.deleteTexture(texture);
       gl.deleteFramebuffer(buffer);
       gl.deleteProgram(depth);

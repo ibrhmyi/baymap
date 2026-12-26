@@ -31,8 +31,25 @@ export function overlaps(a: PinBox, b: PinBox, padX = 0, padY = padX) {
 export function anchorer(map: CityMap, ceiling: number) {
   const toScreen = projector(map);
   const known = new Map<string, Point>();
+  const camera = map.transform.getCameraLngLat();
+  const camLng = camera.lng;
+  const camLat = camera.lat;
+  const camAlt = map.transform.getCameraAltitude();
+  const bearing = (map.getBearing() * Math.PI) / 180;
+  const pitch = (map.getPitch() * Math.PI) / 180;
+  const latScale = 111195 * Math.cos((camLat * Math.PI) / 180);
+  const sinB = Math.sin(bearing);
+  const cosB = Math.cos(bearing);
+  const sinP = Math.sin(pitch);
+  const invCosP = 1 / Math.cos(pitch);
+
+  function reachAt([lng, lat]: Point) {
+    const distAhead = (lng - camLng) * latScale * sinB + (lat - camLat) * 111195 * cosB;
+    return camAlt + (distAhead * sinP - 1) * invCosP;
+  }
+
   function find({ center, heightM }: Foot): Point {
-    const clear = reach(map, center) - 5;
+    const clear = reachAt(center) - 5;
     if (clear < 0) return [NaN, NaN];
     const top = projectHeight(map, center, Math.min(heightM, clear), toScreen);
     if (top[1] >= ceiling) return top;

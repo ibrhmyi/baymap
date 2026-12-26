@@ -80,15 +80,29 @@ export function mountOfficeSign(map: CityMap, tenant: Tenant, center: Point, hei
     logo.src = base + tenant.org.logo;
   }
   map.getContainer().append(sign);
+  let lastKey = "";
+  let lastHidden: boolean | undefined;
+  let lastTransform = "";
   function position() {
-    const project = projector(map);
     const { width, height: screenHeight } = map.transform;
+    const c = map.getCenter();
+    const z = map.getZoom();
+    const p = map.getPitch();
+    const b = map.getBearing();
+    const elev = map.getCenterElevation();
+    const key = `${c.lng},${c.lat},${z},${p},${b},${elev},${width}x${screenHeight}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    const project = projector(map);
     if (!inFront(map, { center, heightM: height })) {
-      sign.hidden = true;
+      if (lastHidden !== true) {
+        sign.hidden = true;
+        lastHidden = true;
+      }
       return;
     }
     let [x, y] = projectHeight(map, center, height, project);
-    const zoomScale = Math.max(0.68, Math.min(1, 0.68 + (map.getZoom() - 13) * 0.14));
+    const zoomScale = Math.max(0.68, Math.min(1, 0.68 + (z - 13) * 0.14));
     const scale = (width < 768 ? 0.8 : 1) * zoomScale;
     // Up close, a roof can reach behind the toolbar. Slide the sign down the
     // same vertical axis until it clears the camera buttons.
@@ -100,9 +114,17 @@ export function mountOfficeSign(map: CityMap, tenant: Tenant, center: Point, hei
         y = ceiling;
       }
     }
-    sign.hidden = !Number.isFinite(x + y) || x < 0 || x > width || y < 0 || y > screenHeight;
-    if (sign.hidden) return;
-    sign.style.transform = `translate3d(${x - 52 * scale}px, ${y - 94 * scale}px, 0) scale(${scale})`;
+    const hidden = !Number.isFinite(x + y) || x < 0 || x > width || y < 0 || y > screenHeight;
+    if (hidden !== lastHidden) {
+      sign.hidden = hidden;
+      lastHidden = hidden;
+    }
+    if (hidden) return;
+    const nextTransform = `translate3d(${x - 52 * scale}px, ${y - 94 * scale}px, 0) scale(${scale})`;
+    if (nextTransform !== lastTransform) {
+      sign.style.transform = nextTransform;
+      lastTransform = nextTransform;
+    }
   }
   position();
   map.on("render", position);

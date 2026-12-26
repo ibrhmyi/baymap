@@ -1,15 +1,284 @@
-import { sunFragment } from "./sun";
-export { default as earcut } from "earcut";
+import type { Map as CityMap, MercatorCoordinate } from "maplibre-gl";
+import earcut from "earcut";
+import type { Point, Site } from "./catalog";
+import { facadeGrid } from "./colors";
+import { foundrySquare } from "./foundrySquare";
+import type { officeGlass } from "./glass";
+import type { oldFronts } from "./oldFronts";
+import { roofMesh, roofParts } from "./roofs";
+import type { RoofPlan } from "./rooftops";
+import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { sidewalks } from "./sidewalks";
+import {
+  sunContactFragment,
+  sunFragment,
+  sunSoftFragment,
+  type Sunlight,
+  type SunMesh,
+} from "./sun";
+import { polygonCentroid, type groundOf } from "./terrain";
+import { thirdStreet } from "./thirdStreet";
+import { DRESSED, isDrawn } from "./character";
 
-export { sidewalks } from "./sidewalks";
-export { foundrySquare } from "./foundrySquare";
-export { thirdStreet } from "./thirdStreet";
-export { DRESSED, isDrawn } from "./character";
-export { roofMesh, roofParts } from "./roofs";
+export type BlockProgram = {
+  p: WebGLProgram;
+  m: WebGLUniformLocation | null;
+  u: WebGLUniformLocation | null;
+  o: WebGLUniformLocation | null;
+  d: WebGLUniformLocation | null;
+  l: WebGLUniformLocation | null;
+  s: WebGLUniformLocation | null;
+};
+
+export function bindBlockProgram(gl: WebGL2RenderingContext, p: WebGLProgram): BlockProgram {
+  return {
+    p,
+    m: gl.getUniformLocation(p, "projection"),
+    u: gl.getUniformLocation(p, "unit"),
+    o: gl.getUniformLocation(p, "opacity"),
+    d: gl.getUniformLocation(p, "daylight"),
+    l: gl.getUniformLocation(p, "floorLamps[0]"),
+    s: gl.getUniformLocation(p, "storeys"),
+  };
+}
+
+export function createCloseUp(
+  gl: WebGL2RenderingContext,
+  map: CityMap,
+  origin: MercatorCoordinate,
+  unit: number,
+  sun: Sunlight,
+  sites: Site[],
+  plan: RoofPlan | undefined,
+  local: (p: number[]) => Point,
+  localXY: (lng: number, lat: number) => Point,
+  blockVertex: string,
+  compile: (
+    gl: WebGL2RenderingContext,
+    vs: string,
+    fs: string,
+    name: string,
+  ) => WebGLProgram | undefined,
+  onDirty: () => void,
+) {
+  const compiled = compile(gl, blockVertex, blockDetailFragment, "neighborhood");
+  const prog = compiled ? bindBlockProgram(gl, compiled) : undefined;
+  const pavement = sidewalks(onDirty);
+  const meshes = new Map<Site, ReturnType<typeof roofMesh>>();
+  let office: Site | undefined;
+  let ready: Site | undefined;
+  let detail: typeof import("./officeDetail") | undefined;
+  let glass: ReturnType<typeof officeGlass>;
+  let old: ReturnType<typeof oldFronts>;
+  let loading = false;
+  let oldLoading = false;
+  let disposed = false;
+
+  function loadOffice() {
+    if (!office || loading || detail || disposed) return;
+    loading = true;
+    import("./officeDetail").then(
+      (module) => {
+        if (disposed) return;
+        detail = module;
+        if (office) onDirty();
+      },
+      () => {
+        loading = false;
+        if (!disposed) map.once("moveend", loadOffice);
+      },
+    );
+  }
+
+  function dress(
+    ground: ReturnType<typeof groundOf>,
+    centerX: number,
+    centerY: number,
+    coverage: number,
+    quiet: Set<string>,
+  ) {
+    const near = sites.filter((site) => {
+      if (!DRESSED.has(site.id) || quiet.has(site.id)) return false;
+      if (site === office && isDrawn(site.id)) return false;
+      const [x, y] = localXY(site.center[0], site.center[1]);
+      return (
+        site === office ||
+        (Math.abs(x - centerX) < coverage && Math.abs(y - centerY) < coverage)
+      );
+    });
+    if (old) {
+      old.place(
+        near.map((site) => {
+          const ring =
+            site.massing?.reduce((a, b) => (b.top > a.top ? b : a)).polygon ??
+            (site.footprint.type === "Polygon"
+              ? site.footprint.coordinates
+              : site.footprint.coordinates[0]);
+          return {
+            site,
+            lift: ground?.(...polygonCentroid(ring)) ?? 0,
+            open: site === office,
+          };
+        }),
+      );
+    } else if (near.length && !oldLoading) {
+      oldLoading = true;
+      import("./oldFronts").then(
+        (module) => {
+          if (disposed) return;
+          old = module.oldFronts(gl, origin, unit, local, compile);
+          onDirty();
+        },
+        () => {
+          oldLoading = false;
+        },
+      );
+    }
+  }
+
+  return {
+    tri: earcut,
+    prog,
+    get reflections() {
+      return ready && ready === office ? glass : undefined;
+    },
+    get oldMesh(): SunMesh | undefined {
+      return old?.mesh;
+    },
+    setOffice(site: Site | undefined) {
+      office = site;
+      loadOffice();
+    },
+    beginRebuild(ground: ReturnType<typeof groundOf>) {
+      if (office && detail) {
+        glass ??= detail.officeGlass(gl, sun, sites, compile);
+        glass?.begin(office, local, ground);
+      }
+    },
+    addGlass(ring: Point[], bottom: number, top: number) {
+      if (office) glass?.add(ring, bottom, top);
+    },
+    append(
+      vertices: number[],
+      centerX: number,
+      centerY: number,
+      coverage: number,
+      ground: ReturnType<typeof groundOf>,
+      terrain: (x: number, y: number) => number,
+      quiet: Set<string>,
+    ) {
+      const stand = (mesh: number[], lift: number, near = 0) => {
+        for (let i = 0; i < mesh.length; i += 8) {
+          vertices.push(
+            mesh[i], mesh[i + 1], mesh[i + 2] + lift,
+            mesh[i + 3], mesh[i + 4],
+            mesh[i + 5], mesh[i + 6], mesh[i + 7] + near,
+          );
+        }
+      };
+      const campus =
+        office && [foundrySquare, thirdStreet].find((group) => group.has(office!.id));
+      const roofs = sites
+        .filter((site) => {
+          const [x, y] = localXY(site.center[0], site.center[1]);
+          return (
+            site !== office &&
+            !campus?.has(site.id) &&
+            site.tenants.length &&
+            !quiet.has(site.id) &&
+            !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) &&
+            Math.abs(x - centerX) < coverage &&
+            Math.abs(y - centerY) < coverage
+          );
+        })
+        .flatMap((site) => {
+          let mesh = meshes.get(site);
+          if (!mesh) {
+            mesh = roofMesh(site, roofParts(site, local), plan?.roofs[site.id]?.marks ?? []);
+            meshes.set(site, mesh);
+          }
+          return mesh.map((part) => ({ mesh: part, lift: ground?.(...part.at) ?? 0 }));
+        });
+      for (const { mesh, lift } of roofs) stand(mesh.light, lift);
+      pavement.draw(vertices, centerX, centerY, coverage, terrain);
+      const count = vertices.length / 8;
+      for (const { mesh, lift } of roofs) stand(mesh.solid, lift);
+      if (office && detail) {
+        if (!OFFICE_TOWERS.has(office.id))
+          detail.addOfficeDetail(vertices, office, local, ground);
+        if (
+          !OFFICE_TOWERS.has(office.id) &&
+          !SCULPTED_MONUMENT_BUILDING_IDS.has(office.id) &&
+          !isDrawn(office.id)
+        ) {
+          for (const { solid, at } of roofMesh(
+            office,
+            roofParts(office, local),
+            plan?.roofs[office.id]?.marks ?? [],
+            true,
+          )) {
+            stand(solid, ground?.(...at) ?? 0, 1);
+          }
+        }
+        if (campus) {
+          for (const neighbor of sites) {
+            if (neighbor !== office && campus.has(neighbor.id))
+              detail.addOfficeDetail(vertices, neighbor, local, ground, false);
+          }
+        }
+      }
+      return { count, detailCount: vertices.length / 8 - count };
+    },
+    finishRebuild(
+      ground: ReturnType<typeof groundOf>,
+      centerX: number,
+      centerY: number,
+      coverage: number,
+      quiet: Set<string>,
+    ) {
+      if (office) glass?.finish();
+      dress(ground, centerX, centerY, coverage, quiet);
+      ready = office;
+    },
+    clearReady() {
+      ready = undefined;
+    },
+    drawDetail(count: number, detailCount: number, lamps?: Float32Array) {
+      if (!prog) return;
+      const grid = lamps && ready && facadeGrid(ready);
+      if (grid) gl.uniform4fv(prog.l, lamps);
+      gl.uniform2f(prog.s, grid ? grid.storey : 0, grid ? grid.floors : 0);
+      gl.depthMask(true);
+      gl.drawArrays(gl.TRIANGLES, count, detailCount);
+      gl.depthMask(false);
+    },
+    drawOld(matrix: Float32Array, zoom: number, focused: boolean) {
+      if (!old) return;
+      const camera = map.transform;
+      old.draw(
+        matrix,
+        [...local(camera.getCameraLngLat().toArray()), camera.getCameraAltitude()],
+        Math.min(1, (zoom - 16) * 2),
+        focused ? 0.18 : 1,
+        sun,
+      );
+    },
+    destroy() {
+      disposed = true;
+      map.off("moveend", loadOffice);
+      old?.destroy();
+      pavement.destroy();
+      glass?.destroy();
+      if (prog) gl.deleteProgram(prog.p);
+    },
+  };
+}
 
 export const blockDetailFragment = `#version 300 es
 precision highp float;
 ${sunFragment}
+${sunSoftFragment}
+${sunContactFragment}
 in vec2 uv;
 in vec2 masonry;
 flat in vec3 style;
@@ -28,32 +297,6 @@ float hash(vec2 p) {
 float rect(vec2 p, vec2 halfSize, vec2 delta) {
   vec2 mask = 1. - smoothstep(halfSize - delta, halfSize + delta, abs(p));
   return mask.x * mask.y;
-}
-
-// A penumbra about a metre wide for large plain faces, where a hard
-// shadow edge would show the steps of the depth texture.
-float softShade() {
-  vec2 pixel = .9/vec2(textureSize(sunDepth,0));
-  return .25*(shadeAt(ray.xy+pixel*vec2(1.,.4))+shadeAt(ray.xy+pixel*vec2(-.4,1.))+
-              shadeAt(ray.xy-pixel*vec2(1.,.4))+shadeAt(ray.xy-pixel*vec2(-.4,1.)));
-}
-
-// Project the depth above a flat roof back to its neighbourhood. Fade
-// distant shadows out of this contact term so a distant high-rise does
-// not darken an entire terrace. A texel spans about 42 cm.
-float contact() {
-  vec2 edge = abs(ray.xy-.5);
-  float coverage = 1.-smoothstep(.37,.49,max(edge.x,edge.y));
-  if (coverage <= 0.) return 1.;
-  vec2 pixel = 1./vec2(textureSize(sunDepth,0));
-  float occlusion = 0.;
-  for (int i = 0; i < 8; ++i) {
-    float a = float(i)*2.3562;
-    vec2 stepXY = vec2(cos(a),sin(a))*(1.4+float(i)*.62);
-    float gap = ray.z - texture(sunDepth,ray.xy+stepXY*pixel).r;
-    occlusion += smoothstep(.00015,.0016,gap)*(1.-smoothstep(.006,.018,gap));
-  }
-  return 1.-.54*coverage*occlusion/8.;
 }
 
 // A lit floor washes its own piers, sills and frames, and a little of the
@@ -180,20 +423,31 @@ void main() {
     // Walls turned from the sun are dark from MapLibre's own lamp.
     bool wall = style.y == -11.;
     bool ground = style.y == -12.;
-    float shadow = softShade();
+    float px = fwidth(uv.y);
+    if (wall && style.z <= 0.) {
+      float rim = (1. - smoothstep(.2, .2 + max(px, .12), uv.y)) * (1. - smoothstep(1.2, 6.5, px));
+      if (rim <= .001) discard;
+      color = vec4(vec3(1., .95, .89) * (rim * .12 * opacity), 0.);
+      return;
+    }
+    vec2 reach = abs(ray.xy - .5);
+    float far = max(reach.x, reach.y);
+    if (far >= .5 && !wall) discard;
+    float shadow = far < .5 ? softShade() : 0.;
+    if (ground) {
+      if (shadow <= .001) discard;
+      color = vec4(0., 0., 0., .68 * shadow * opacity);
+      return;
+    }
     float dark = wall
       ? .62 * shadow * smoothstep(0., .25, style.z)
-      : ground
-        ? .68 * shadow
-        : 1. - contact() * (1. - .66 * shadow);
+      : 1. - contact() * (1. - .66 * shadow);
     // A roof edge catches the last light: a hairline that stays crisp at city scale too.
-    float px = fwidth(uv.y);
     float rim = wall ? (1. - smoothstep(.2, .2 + max(px, .12), uv.y)) * (1. - smoothstep(1.2, 6.5, px)) : 0.;
     // Low sun on whatever faces it, fading out with the shadow map's edge.
-    vec2 reach = abs(ray.xy - .5);
-    float sun = daylight * (1. - shadow) * (1. - smoothstep(.32, .5, max(reach.x, reach.y)));
-    float lit = sun * (wall ? .21 * max(0., style.z) : ground ? 0. : .11);
-    lit += rim * (.12 + .18 * max(0., style.z) * sun);
+    float sun = daylight * (1. - shadow) * (1. - smoothstep(.32, .5, far));
+    float lit = sun * (wall ? .21 * style.z : .11);
+    lit += rim * (.12 + .18 * style.z * sun);
     color = vec4(vec3(1., .95, .89) * lit * opacity, dark * opacity);
     return;
   }

@@ -1,54 +1,7 @@
 import type { Point } from "./catalog";
+import { clipRing } from "./landmarks3d";
 
 export type Triangulate = (coords: number[], holes?: number[]) => number[];
-
-/** Lightweight ear-clipper for simple city-scale roofs (avoids loading earcut on `/`). */
-function clipSimple(pts: Point[]): number[] {
-  const n = pts.length;
-  if (n < 3) return [];
-  if (n === 3) return [0, 1, 2];
-  let area = 0;
-  for (let i = 0; i < n; i++) {
-    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % n];
-    area += ax * by - bx * ay;
-  }
-  const idx = Array.from({ length: n }, (_, i) => i);
-  if (area < 0) idx.reverse();
-  const out: number[] = [];
-  let guard = n * n;
-  while (idx.length > 3 && guard-- > 0) {
-    let clipped = false;
-    for (let i = 0; i < idx.length; i++) {
-      const a = idx[(i + idx.length - 1) % idx.length];
-      const b = idx[i];
-      const c = idx[(i + 1) % idx.length];
-      const [ax, ay] = pts[a], [bx, by] = pts[b], [cx, cy] = pts[c];
-      if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) <= 0) continue;
-      let hit = false;
-      for (let j = 0; j < idx.length; j++) {
-        const p = idx[j];
-        if (p === a || p === b || p === c) continue;
-        const [px, py] = pts[p];
-        if (
-          (bx - ax) * (py - ay) - (by - ay) * (px - ax) >= 0 &&
-          (cx - bx) * (py - by) - (cy - by) * (px - bx) >= 0 &&
-          (ax - cx) * (py - cy) - (ay - cy) * (px - cx) >= 0
-        ) {
-          hit = true;
-          break;
-        }
-      }
-      if (hit) continue;
-      out.push(a, b, c);
-      idx.splice(i, 1);
-      clipped = true;
-      break;
-    }
-    if (!clipped) break;
-  }
-  for (let i = 1; i + 1 < idx.length; i++) out.push(idx[0], idx[i], idx[i + 1]);
-  return out;
-}
 
 /**
  * Light on the plain city. MapLibre extrudes these buildings and the ground
@@ -68,10 +21,14 @@ const SUN: Point = [-0.8, 0.63];
 /** Pull a building's few metres of tile overlap back to the tile edge, so
  * one that spans two tiles is not shaded twice along the seam. */
 export function clampRing(ring: Point[], [w, n, e, s]: number[]): Point[] {
-  return ring.map(([x, y]) => [
-    Math.max(w, Math.min(e, x)),
-    Math.max(n, Math.min(s, y)),
-  ]);
+  const out = new Array<Point>(ring.length);
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i];
+    const x = p[0] < w ? w : p[0] > e ? e : p[0];
+    const y = p[1] < n ? n : p[1] > s ? s : p[1];
+    out[i] = x === p[0] && y === p[1] ? p : [x, y];
+  }
+  return out;
 }
 
 /** Roof triangles of one flat polygon with holes. */
@@ -83,20 +40,29 @@ export function addRoof(
 ) {
   if (!triangulate) {
     const outer = rings[0].slice(0, -1);
-    for (const i of clipSimple(outer)) {
-      const [x, y] = outer[i];
-      vertices.push(x, y, z, x, y, 0, SHELL_ROOF, 1);
+    const tris = clipRing(outer);
+    for (let t = 0; t < tris.length; t++) {
+      const p = outer[tris[t]];
+      vertices.push(p[0], p[1], z, p[0], p[1], 0, SHELL_ROOF, 1);
     }
     return;
   }
   const holes: number[] = [];
-  const points: Point[] = [];
-  rings.forEach((ring, i) => {
-    if (i) holes.push(points.length);
-    points.push(...ring.slice(0, -1));
-  });
-  for (const i of triangulate(points.flat(), holes)) {
-    const [x, y] = points[i];
+  const flat: number[] = [];
+  let pointCount = 0;
+  for (let r = 0; r < rings.length; r++) {
+    if (r) holes.push(pointCount);
+    const ring = rings[r];
+    const end = ring.length - 1;
+    for (let i = 0; i < end; i++) {
+      flat.push(ring[i][0], ring[i][1]);
+    }
+    pointCount += Math.max(0, end);
+  }
+  const tris = triangulate(flat, holes);
+  for (let t = 0; t < tris.length; t++) {
+    const k = tris[t] * 2;
+    const x = flat[k], y = flat[k + 1];
     vertices.push(x, y, z, x, y, 0, SHELL_ROOF, 1);
   }
 }
@@ -108,26 +74,32 @@ export function addShell(
   top: number,
   triangulate?: Triangulate,
 ) {
-  for (const ring of rings) {
+  const wallH = top - bottom;
+  for (let r = 0; r < rings.length; r++) {
+    const ring = rings[r];
     // East-south coordinates: a positive area runs clockwise on the map.
     let area = 0;
     for (let i = 1; i < ring.length; i++)
       area += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1];
     // Courtyard walls face into the hole.
-    const out = Math.sign(area) * (ring === rings[0] ? 1 : -1);
+    const out = Math.sign(area) * (r === 0 ? 1 : -1);
     for (let i = 1; i < ring.length; i++) {
-      const [ax, ay] = ring[i - 1];
-      const [bx, by] = ring[i];
-      const length = Math.hypot(bx - ax, by - ay);
+      const ax = ring[i - 1][0], ay = ring[i - 1][1];
+      const bx = ring[i][0], by = ring[i][1];
+      const dx = bx - ax, dy = by - ay;
+      const length = Math.hypot(dx, dy);
       if (length < 0.05) continue;
-      const facing = (out * ((by - ay) * SUN[0] - (bx - ax) * SUN[1])) / length;
-      const normal = Math.atan2(-out * (bx - ax), out * (by - ay));
+      const facing = (out * (dy * SUN[0] - dx * SUN[1])) / length;
+      const normal = Math.atan2(-out * dx, out * dy);
+      const push = (x: number, y: number, z: number, v: number) =>
+        vertices.push(x, y, z, normal, v, 0, SHELL_WALL, facing);
       // u is the wall's heading; v counts metres down from the roof.
-      const corner = (x: number, y: number, z: number) =>
-        [x, y, z, normal, top - z, 0, SHELL_WALL, facing];
-      const a = corner(ax, ay, bottom), b = corner(bx, by, bottom);
-      const c = corner(bx, by, top), d = corner(ax, ay, top);
-      vertices.push(...a, ...b, ...c, ...c, ...d, ...a);
+      push(ax, ay, bottom, wallH);
+      push(bx, by, bottom, wallH);
+      push(bx, by, top, 0);
+      push(bx, by, top, 0);
+      push(ax, ay, top, 0);
+      push(ax, ay, bottom, wallH);
     }
   }
   addRoof(vertices, rings, top, triangulate);
@@ -143,18 +115,23 @@ export function addGround(
   height: (x: number, y: number) => number,
 ) {
   const n = Math.ceil((2 * reach) / step);
-  const at = (i: number, j: number) => {
-    const x = cx - reach + i * step, y = cy - reach + j * step;
-    return [x, y, height(x, y) + 0.12, x, y, 0, SHELL_GROUND, 1];
-  };
-  let row = Array.from({ length: n + 1 }, (_, i) => at(i, 0));
+  const xs = Array.from({ length: n + 1 }, (_, i) => cx - reach + i * step);
+  let y0 = cy - reach;
+  let prev = xs.map((x) => height(x, y0) + 0.12);
+  const push = (x: number, y: number, z: number) =>
+    vertices.push(x, y, z, x, y, 0, SHELL_GROUND, 1);
   for (let j = 1; j <= n; j++) {
-    const next = Array.from({ length: n + 1 }, (_, i) => at(i, j));
-    for (let i = 1; i <= n; i++)
-      vertices.push(
-        ...row[i - 1], ...row[i], ...next[i],
-        ...next[i], ...next[i - 1], ...row[i - 1],
-      );
-    row = next;
+    const y1 = cy - reach + j * step;
+    const next = xs.map((x) => height(x, y1) + 0.12);
+    for (let i = 1; i <= n; i++) {
+      push(xs[i - 1], y0, prev[i - 1]);
+      push(xs[i], y0, prev[i]);
+      push(xs[i], y1, next[i]);
+      push(xs[i], y1, next[i]);
+      push(xs[i - 1], y1, next[i - 1]);
+      push(xs[i - 1], y0, prev[i - 1]);
+    }
+    prev = next;
+    y0 = y1;
   }
 }

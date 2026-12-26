@@ -1372,7 +1372,7 @@ footer {
   flex: none;
 }
 .compass-dial svg g {
-  transition: transform 80ms linear;
+  will-change: transform;
 }
 .compass-label {
   font-size: 10px;
@@ -1900,6 +1900,8 @@ dt,
 }
 .badge.landmark {
   background: #141414f5;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid var(--line-strong);
   box-shadow: none;
   font-family: var(--font-sans);

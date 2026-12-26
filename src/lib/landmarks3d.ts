@@ -21,13 +21,21 @@ import {
 } from "./materials";
 import { piers } from "./harbor";
 import { viaduct } from "./viaduct";
-import { sunVertex, sunFragment, type Sunlight } from "./sun";
+import {
+  bindSunUniforms,
+  releaseSunUnits,
+  sunFragment,
+  sunVertex,
+  type Sunlight,
+  type SunMesh,
+  type SunRange,
+} from "./sun";
 import type {
   CustomLayerInterface,
   Map as CityMap,
   MercatorCoordinate,
 } from "maplibre-gl";
-import { groundOf, onGroundChange } from "./terrain";
+import { groundOf, mercXY, onGroundChange } from "./terrain";
 import { bayFragment, bayVertex, LANDMARK_ORIGIN } from "./bay";
 import type { Point, Site } from "./catalog";
 import { glow } from "./glow";
@@ -499,41 +507,63 @@ export type LocalFrame = {
 // The authored landmarks use small simple outlines without holes. Clip one
 // convex ear at a time so these can be drawn before the neighborhood layer
 // loads the general polygon tessellator for tiled buildings and courtyards.
-function counterClockwise(ring: Point[]) {
+function ringArea(pts: Point[]): number {
   let area = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const [ax, ay] = ring[i];
-    const [bx, by] = ring[(i + 1) % ring.length];
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[(i + 1) % pts.length];
     area += ax * by - bx * ay;
   }
-  return area > 0 ? ring : [...ring].reverse();
+  return area;
 }
 
-function triangles(ring: Point[]) {
-  const indices = ring.map((_, i) => i);
-  const result: number[] = [];
-  function side(a: number, b: number, c: number) {
-    const [x, y] = ring[a];
-    return (ring[b][0] - x) * (ring[c][1] - y) -
-      (ring[b][1] - y) * (ring[c][0] - x);
+export function clipRing(pts: Point[], strict = false): number[] {
+  const n = pts.length;
+  if (n < 3) return [];
+  const ccw = ringArea(pts) > 0;
+  const idx = Array.from({ length: n }, (_, i) => (ccw ? i : n - 1 - i));
+  const out: number[] = [];
+  const cross = (a: number, b: number, c: number) => {
+    const [x, y] = pts[a];
+    return (pts[b][0] - x) * (pts[c][1] - y) - (pts[b][1] - y) * (pts[c][0] - x);
+  };
+  while (idx.length > (strict ? 2 : 3)) {
+    const m = idx.length;
+    let ear = -1;
+    for (let i = 0; i < m; i++) {
+      const a = idx[(i + m - 1) % m];
+      const b = idx[i];
+      const c = idx[(i + 1) % m];
+      if (cross(a, b, c) <= 0) continue;
+      let inside = false;
+      for (let j = 0; j < m; j++) {
+        const p = idx[j];
+        if (
+          p !== a && p !== b && p !== c &&
+          cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0
+        ) {
+          inside = true;
+          break;
+        }
+      }
+      if (!inside) {
+        ear = i;
+        break;
+      }
+    }
+    if (ear < 0) {
+      if (strict) throw Error("Invalid landmark outline");
+      break;
+    }
+    out.push(idx[(ear + m - 1) % m], idx[ear], idx[(ear + 1) % m]);
+    idx.splice(ear, 1);
   }
-  while (indices.length >= 3) {
-    const n = indices.length;
-    const ear = indices.findIndex((b, i) => {
-      const a = indices[(i + n - 1) % n];
-      const c = indices[(i + 1) % n];
-      if (side(a, b, c) <= 0) return false;
-      return !indices.some((p) =>
-        p !== a && p !== b && p !== c &&
-        side(a, b, p) >= 0 && side(b, c, p) >= 0 && side(c, a, p) >= 0
-      );
-    });
-    if (ear < 0) throw Error("Invalid landmark outline");
-    result.push(indices[(ear + n - 1) % n], indices[ear], indices[(ear + 1) % n]);
-    indices.splice(ear, 1);
-  }
-  return result;
+  for (let i = 1; i + 1 < idx.length; i++) out.push(idx[0], idx[i], idx[i + 1]);
+  return out;
 }
+
+const DEG2RAD = Math.PI / 180;
+const INV_EARTH_CIRC = 1 / (2 * Math.PI * 6371008.8);
 
 export class GeoBuilder {
   private used = 0;
@@ -562,8 +592,9 @@ export class GeoBuilder {
 
   /** Origin-relative Mercator position for a lng/lat/altitude point */
   merc(lng: number, lat: number, z: number): Vec3 {
-    const m = this.MC.fromLngLat([lng, lat], z);
-    return [m.x - this.origin.x, m.y - this.origin.y, m.z];
+    const [mx, my] = mercXY(lng, lat);
+    const mz = z === 0 ? 0 : (z * INV_EARTH_CIRC) / Math.cos(lat * DEG2RAD);
+    return [mx - this.origin.x, my - this.origin.y, mz];
   }
 
   /** Geographic position of local (lx, ly) meters inside a LocalFrame */
@@ -634,30 +665,22 @@ export class GeoBuilder {
     // the offline polygon and overlap checks, which compare nearby edges.
     const triangleSize = 3 * 14;
     if (this.used + triangleSize > this.storage.length) {
-      const size = Math.max(4096, this.storage.length * 1.5);
+      const size = Math.max(4096, Math.ceil(this.storage.length * 1.5));
       const larger = this.storage instanceof Float32Array
         ? new Float32Array(size)
         : new Float64Array(size);
       larger.set(this.storage);
       this.storage = larger;
     }
-    const vertices = this.storage;
+    const v = this.storage;
+    const r = col[0], g = col[1], bl = col[2];
     let i = this.used;
-    for (const p of [a, b, c]) {
-      vertices[i++] = p.mc[0];
-      vertices[i++] = p.mc[1];
-      vertices[i++] = p.mc[2];
-      vertices[i++] = nx;
-      vertices[i++] = ny;
-      vertices[i++] = nz;
-      vertices[i++] = col[0];
-      vertices[i++] = col[1];
-      vertices[i++] = col[2];
-      vertices[i++] = alpha;
-      vertices[i++] = p.loc[0];
-      vertices[i++] = p.loc[1];
-      vertices[i++] = p.loc[2];
-      vertices[i++] = mat;
+    for (let k = 0; k < 3; k++) {
+      const p = k === 0 ? a : k === 1 ? b : c;
+      v[i++] = p.mc[0]; v[i++] = p.mc[1]; v[i++] = p.mc[2];
+      v[i++] = nx; v[i++] = ny; v[i++] = nz;
+      v[i++] = r; v[i++] = g; v[i++] = bl; v[i++] = alpha;
+      v[i++] = p.loc[0]; v[i++] = p.loc[1]; v[i++] = p.loc[2]; v[i++] = mat;
     }
     this.used = i;
   }
@@ -743,13 +766,7 @@ export class GeoBuilder {
 
   /** A flat roof over a counter-clockwise outline. */
   deck(f: LocalFrame, ring: Point[], z: number, col: RGB, mat: number) {
-    const tris = triangles(counterClockwise(ring));
-    const pts = counterClockwise(ring);
-    for (let i = 0; i < tris.length; i += 3) {
-      const [a, b, c] = [tris[i], tris[i + 1], tris[i + 2]].map((k) =>
-        this.toWorld(f, ...pts[k], z));
-      this.pushTri(a, b, c, col, mat, 1, [0, 0, 1]);
-    }
+    this.flatPoly(f, ring, z, col, mat);
   }
 
   // Use distance along the curve and lateral offset for the lane markings.
@@ -1025,9 +1042,8 @@ export class GeoBuilder {
     alpha = 1.0,
   ) {
     // A fan from the centre crosses the banks of concave lagoons.
-    const ring = counterClockwise(pts);
-    const vertices = ring.map(([x, y]) => this.toWorld(f, x, y, z));
-    const indices = triangles(ring);
+    const vertices = pts.map(([x, y]) => this.toWorld(f, x, y, z));
+    const indices = clipRing(pts, true);
     for (let i = 0; i < indices.length; i += 3) {
       this.pushTri(vertices[indices[i]], vertices[indices[i + 1]],
         vertices[indices[i + 2]], col, mat, alpha, [0, 0, 1]);
@@ -1213,7 +1229,7 @@ export class GeoBuilder {
   ) {
     const at = ([x, y]: Point, z: number) => this.toWorld(f, x, y, z);
     // Walls face outward when the ring runs counter-clockwise.
-    const pts = counterClockwise(ring);
+    const pts = ringArea(ring) > 0 ? ring : [...ring].reverse();
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i],
         b = pts[(i + 1) % pts.length];
@@ -1226,13 +1242,7 @@ export class GeoBuilder {
         wallMat,
       );
     }
-    const tris = triangles(pts);
-    for (let i = 0; i < tris.length; i += 3) {
-      const [a, b, c] = [tris[i], tris[i + 1], tris[i + 2]].map((k) =>
-        at(pts[k], z1),
-      );
-      this.pushTri(a, b, c, roofCol, roofMat, 1, [0, 0, 1]);
-    }
+    this.flatPoly(f, pts, z1, roofCol, roofMat);
   }
 
   /** Thin GL_LINES segment (for fine suspender cables) */
@@ -1954,34 +1964,82 @@ export const SKYLINE: typeof LANDMARK_BUILDERS = [
   ...piers,
 ];
 
-export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
-  // Reserve space for the park and island models when they enter view.
-  const { builder, ranges } = buildLandmarkGeometry(MC, SKYLINE, new Float32Array(300000 * 14));
+type GroundRange = SunRange & {
+  name: string;
+  min: Vec3;
+  max: Vec3;
+  lineStart: number;
+  lineEnd: number;
+  at: { lng: number; lat: number };
+  unit: number;
+  seaLevel: boolean;
+};
 
-  let solidData = builder.solid;
-  let solidCount = solidData.length / 14;
-  let lineData = new Float32Array(builder.lines);
-  let lineCount = lineData.length / 7;
+type ChunkMesh = {
+  sv: WebGLVertexArrayObject | null;
+  sb: WebGLBuffer | null;
+  slb: WebGLBuffer | null;
+  sn: number;
+  sl: Float32Array;
+  lv: WebGLVertexArrayObject | null;
+  lb: WebGLBuffer | null;
+  llb: WebGLBuffer | null;
+  ln: number;
+  ll: Float32Array;
+  r: GroundRange[];
+  b0: Vec3;
+  b1: Vec3;
+  mz: number;
+  out?: string;
+  on: boolean;
+  dirty: boolean;
+  pd?: Float32Array;
+};
+
+type OutskirtGroup = {
+  min: Vec3;
+  max: Vec3;
+  minZoom?: number;
+  outline?: string;
+  nearby?: (map: CityMap) => boolean;
+  load: () => Promise<typeof LANDMARK_BUILDERS>;
+  requested?: boolean;
+};
+
+const LOD_HYSTERESIS = 0.35;
+
+export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
+  // Size tightly to SKYLINE (~49k verts); streamed chunks own their own VBOs.
+  const { builder, ranges } = buildLandmarkGeometry(MC, SKYLINE, new Float32Array(55000 * 14));
+
+  const baseSolidData = new Float32Array(builder.solid);
+  const baseLineData = new Float32Array(builder.lines);
 
   // Alcatraz and the bridges use elevations above sea level.
   // Other landmarks stand on the ground under their centre.
-  function groundRange(r: typeof ranges[number]) {
+  function groundRange(
+    r: typeof ranges[number],
+    sData: Float32Array | Float64Array,
+    lData: Float32Array | number[],
+  ): GroundRange {
     const min: Vec3 = [Infinity, Infinity, Infinity];
     const max: Vec3 = [-Infinity, -Infinity, -Infinity];
-    function extend(data: ArrayLike<number>, index: number) {
-      for (let axis = 0; axis < 3; axis++) {
-        min[axis] = Math.min(min[axis], data[index + axis]);
-        max[axis] = Math.max(max[axis], data[index + axis]);
+    const expand = (arr: Float32Array | Float64Array | number[], k: number) => {
+      for (let d = 0; d < 3; d++) {
+        const v = arr[k + d];
+        if (v < min[d]) min[d] = v;
+        if (v > max[d]) max[d] = v;
       }
-    }
+    };
     let x = 0,
       y = 0;
     for (let i = r.start; i < r.end; i++) {
-      extend(solidData, i * 14);
-      x += solidData[i * 14];
-      y += solidData[i * 14 + 1];
+      const k = i * 14;
+      expand(sData, k);
+      x += sData[k];
+      y += sData[k + 1];
     }
-    for (let i = r.lineStart; i < r.lineEnd; i++) extend(lineData, i * 7);
+    for (let i = r.lineStart; i < r.lineEnd; i++) expand(lData, i * 7);
     const n = Math.max(1, r.end - r.start);
     const at = new MC(builder.origin.x + x / n, builder.origin.y + y / n, 0);
     return {
@@ -1991,62 +2049,164 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       at: at.toLngLat(),
       unit: at.meterInMercatorCoordinateUnits(),
       lift: 0,
+      visible: true,
       seaLevel: /bridge|Alcatraz I|Pioneer|Giannini/i.test(r.name),
     };
   }
-  const grounds = ranges.map(groundRange);
-  let solidLift = new Float32Array(solidCount);
-  let lineLift = new Float32Array(lineCount);
-  let liftDirty = true;
-  let solidLiftBuf: WebGLBuffer | null = null;
-  let lineLiftBuf: WebGLBuffer | null = null;
-  let stopGround: (() => void) | undefined;
-  function relift() {
-    const ground = mapRef && groundOf(mapRef);
-    for (const g of grounds) {
+
+  function makeChunk(
+    r: GroundRange[],
+    sn: number,
+    ln: number,
+    mz: number,
+    out?: string,
+    pd?: Float32Array,
+  ): ChunkMesh {
+    const b0: Vec3 = [Infinity, Infinity, Infinity];
+    const b1: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (const g of r) {
+      for (let k = 0; k < 3; k++) {
+        if (g.min[k] < b0[k]) b0[k] = g.min[k];
+        if (g.max[k] > b1[k]) b1[k] = g.max[k];
+      }
+    }
+    return {
+      sv: null, sb: null, slb: null, sn, sl: new Float32Array(sn),
+      lv: null, lb: null, llb: null, ln, ll: new Float32Array(ln),
+      r, b0, b1, mz, out, on: mz <= 0, dirty: true, pd,
+    };
+  }
+
+  const baseChunk = makeChunk(
+    ranges.map((r) => groundRange(r, baseSolidData, baseLineData)),
+    baseSolidData.length / 14,
+    baseLineData.length / 7,
+    0,
+  );
+  const chunks: ChunkMesh[] = [baseChunk];
+
+  function makeVao(
+    gl: WebGL2RenderingContext,
+    data: Float32Array,
+    lift: Float32Array,
+    sizes: number[],
+  ) {
+    const vao = gl.createVertexArray();
+    const buf = gl.createBuffer();
+    const liftBuf = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const stride = sizes.reduce((a, b) => a + b, 0) * 4;
+    let off = 0;
+    for (let i = 0; i < sizes.length; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, sizes[i], gl.FLOAT, false, stride, off);
+      off += sizes[i] * 4;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, lift, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(sizes.length);
+    gl.vertexAttribPointer(sizes.length, 1, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return [vao, buf, liftBuf] as const;
+  }
+
+  function uploadChunkGl(
+    gl: WebGL2RenderingContext,
+    c: ChunkMesh,
+    sData: Float32Array,
+    lData: Float32Array,
+  ) {
+    if (c.sn > 0) [c.sv, c.sb, c.slb] = makeVao(gl, sData, c.sl, [3, 3, 4, 4]);
+    if (c.ln > 0) [c.lv, c.lb, c.llb] = makeVao(gl, lData, c.ll, [3, 4]);
+    c.dirty = false;
+  }
+
+  function destroyChunkGl(gl: WebGL2RenderingContext, c: ChunkMesh) {
+    for (const b of [c.slb, c.sb, c.llb, c.lb]) gl.deleteBuffer(b);
+    for (const v of [c.sv, c.lv]) gl.deleteVertexArray(v);
+    c.slb = c.sb = c.sv = c.llb = c.lb = c.lv = null;
+  }
+
+  function reliftChunk(c: ChunkMesh, ground: ReturnType<typeof groundOf>): boolean {
+    let changed = false;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (const g of c.r) {
       // The west plaza rises over the old excavation in the DEM.
       // Its 4.55 m deck clears Third Street (4.25 m at the high point).
       const elevation = g.seaLevel ? 0 : g.name === "Chase Center" ? 3 : ground?.(g.at.lng, g.at.lat);
       const v = (elevation ?? 0) * g.unit;
-      g.lift = v;
-      solidLift.fill(v, g.start, g.end);
-      lineLift.fill(v, g.lineStart, g.lineEnd);
+      if (g.min[2] + v < minZ) minZ = g.min[2] + v;
+      if (g.max[2] + v > maxZ) maxZ = g.max[2] + v;
+      if (Math.abs(v - g.lift) > 1e-9) {
+        g.lift = v;
+        if (g.end > g.start) c.sl.fill(v, g.start, g.end);
+        if (g.lineEnd > g.lineStart) c.ll.fill(v, g.lineStart, g.lineEnd);
+        changed = true;
+      }
     }
-    liftDirty = true;
-    mapRef?.triggerRepaint();
+    if (Number.isFinite(minZ)) c.b0[2] = minZ;
+    if (Number.isFinite(maxZ)) c.b1[2] = maxZ;
+    if (changed) c.dirty = true;
+    return changed;
+  }
+
+  let stopGround: (() => void) | undefined;
+  let shadowVersion = 1;
+  let lastShadowBump = 0;
+  let shadowTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function bumpShadow(immediate = false) {
+    const bump = () => {
+      shadowTimer = undefined;
+      shadowVersion++;
+      lastShadowBump = performance.now();
+      mapRef?.triggerRepaint();
+    };
+    if (immediate || performance.now() - lastShadowBump >= 300) {
+      clearTimeout(shadowTimer);
+      bump();
+    } else if (!shadowTimer) {
+      shadowTimer = setTimeout(bump, 260);
+    }
+  }
+
+  function relift() {
+    const ground = mapRef ? groundOf(mapRef) : undefined;
+    let anyChanged = false;
+    for (const c of chunks) if (reliftChunk(c, ground)) anyChanged = true;
+    if (anyChanged) {
+      bumpShadow();
+      mapRef?.triggerRepaint();
+    }
   }
 
   // Append outlying landmarks once they enter the frustum. Preserve
   // the original offsets used for tenant lighting on downtown towers.
   let reflect: typeof import("./lagoon").lagoonReflection | undefined;
   let lagoon: ReturnType<NonNullable<typeof reflect>> | null;
-  // Replace each distant silhouette only after its chunk has loaded.
-  // The full models append to the buffer, keeping tower offsets stable.
-  function replaceOutline(name: string, models: typeof LANDMARK_BUILDERS) {
-    const index = grounds.findIndex((r) => r.name === name);
-    if (index >= 0) grounds.splice(index, 1);
-    return models;
-  }
-  const outskirts = [
+  const noopOutline = (_name: string, models: typeof LANDMARK_BUILDERS) => models;
+
+  const makeOutskirts = (): OutskirtGroup[] => [
     {
       min: builder.merc(-122.394, 37.823, 0),
       max: builder.merc(-122.329, 37.784, 165),
+      outline: "Bay Bridge",
       // Not for the opening view, where the outline is all one can see of it.
       nearby: (map: CityMap) => map.getZoom() >= 14.5 || map.getCenter().lng > -122.391,
-      load: async () => replaceOutline("Bay Bridge", (await import("./bayBridge")).bayBridge),
-      requested: false,
+      load: async () => (await import("./bayBridge")).bayBridge,
     },
     {
       min: builder.merc(-122.481, 37.833, 0),
       max: builder.merc(-122.476, 37.804, 235),
       load: async () => (await import("./goldenGate")).goldenGate,
-      requested: false,
     },
     {
       min: builder.merc(-122.4331, 37.77655, 0),
       max: builder.merc(-122.4324, 37.77598, 110),
       load: async () => (await import("./steiner")).paintedLadies,
-      requested: false,
     },
     {
       min: builder.merc(-122.472, 37.805, 0),
@@ -2056,7 +2216,6 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
         reflect = west.lagoonReflection;
         return west.westernLandmarks;
       },
-      requested: false,
     },
     {
       min: builder.merc(-122.427, 37.829, 0),
@@ -2069,7 +2228,6 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
         return Math.abs(lng + 122.423) < 0.028 && Math.abs(lat - 37.8267) < 0.022;
       },
       load: async () => (await import("./alcatraz")).islandLandmarks,
-      requested: false,
     },
     {
       // The models seen only near street level keep their own list.
@@ -2077,24 +2235,93 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       max: builder.merc(-122.38, 37.76, 330),
       nearby: (map: CityMap) => map.getZoom() >= 14.4,
       load: async () => {
-        outskirts.push(...(await import("./closeUps")).closeUps(builder, replaceOutline));
+        outskirts.push(...(await import("./closeUps")).closeUps(builder, noopOutline));
         return [];
       },
-      requested: false,
     },
   ];
-  let modelsDirty = false;
-  function addModels(models: typeof LANDMARK_BUILDERS) {
-    const extra = appendModels(builder, models);
-    solidData = builder.solid;
-    solidCount = solidData.length / 14;
-    lineData = new Float32Array(builder.lines);
-    lineCount = lineData.length / 7;
-    solidLift = new Float32Array(solidCount);
-    lineLift = new Float32Array(lineCount);
-    grounds.push(...extra.map(groundRange));
-    modelsDirty = true;
-    relift();
+  let outskirts: OutskirtGroup[] = [];
+
+  type PendingBuild = {
+    models: typeof LANDMARK_BUILDERS;
+    minZoom: number;
+    outline?: string;
+    cx: number;
+    cy: number;
+  };
+  const pendingBuilds: PendingBuild[] = [];
+  let lastMoveBuild = 0;
+
+  // Perspective-corrected effective zoom at a bounding box's closest point to
+  // the camera eye so distant horizon landmarks stay on skyline outlines.
+  function cameraMetrics(map: CityMap) {
+    const c = map.transform;
+    const ll = c.getCameraLngLat();
+    const [ex, ey] = builder.merc(ll.lng, ll.lat, 0);
+    return {
+      z: c.zoom,
+      e: [ex, ey, c.getCameraAltitude() * unit] as Vec3,
+      d: unit * Math.max(1, c.cameraToCenterDistance / Math.max(0.01, c.pixelsPerMeter)),
+    };
+  }
+
+  function effectiveZoom(cam: ReturnType<typeof cameraMetrics>, a: Vec3, b: Vec3): number {
+    let d2 = 0;
+    for (let k = 0; k < 3; k++) {
+      const lo = a[k] < b[k] ? a[k] : b[k];
+      const hi = a[k] < b[k] ? b[k] : a[k];
+      const v = cam.e[k];
+      const g = v < lo ? lo - v : v > hi ? v - hi : 0;
+      d2 += g * g;
+    }
+    const ratio = Math.sqrt(d2) / cam.d;
+    return ratio <= 1 ? cam.z : cam.z - Math.log2(ratio);
+  }
+
+  function syncLod(map: CityMap): boolean {
+    const cam = cameraMetrics(map);
+    let changed = false;
+    const hidden = new Set<string>();
+    for (let i = 1; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (c.mz > 0) {
+        const zl = effectiveZoom(cam, c.b0, c.b1);
+        const next = c.on ? zl >= c.mz - LOD_HYSTERESIS : zl >= c.mz;
+        if (next !== c.on) {
+          c.on = next;
+          changed = true;
+        }
+      }
+      if (c.on && c.out) hidden.add(c.out);
+    }
+    for (const r of baseChunk.r) {
+      const next = !hidden.has(r.name);
+      if (r.visible !== next) {
+        r.visible = next;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function buildNextChunk(gl: WebGL2RenderingContext, item: PendingBuild) {
+    const cb = new GeoBuilder(MC, new Float32Array(16384 * 14));
+    const cr = appendModels(cb, item.models);
+    const sData = cb.solid as Float32Array;
+    const sn = sData.length / 14;
+    const lData = new Float32Array(cb.lines);
+    const ln = lData.length / 7;
+    if (sn === 0 && ln === 0) return;
+
+    const gr = cr.map((r) => groundRange(r, sData, lData));
+    const pd = gr.some((r) => r.name === "Palace of Fine Arts")
+      ? new Float32Array(sData)
+      : undefined;
+    const chunk = makeChunk(gr, sn, ln, item.minZoom, item.outline, pd);
+    reliftChunk(chunk, mapRef ? groundOf(mapRef) : undefined);
+    uploadChunkGl(gl, chunk, sData, lData);
+    chunks.push(chunk);
+    if (mapRef) syncLod(mapRef);
   }
 
   let mapRef: CityMap | null = null;
@@ -2138,31 +2365,39 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     const [x, y] = builder.merc(...point, 0);
     return [x / unit, -y / unit];
   }
-  let solidVao: WebGLVertexArrayObject | null = null;
-  let solidBuf: WebGLBuffer | null = null;
   let uSolidProj: WebGLUniformLocation | null = null;
   let uSolidColorMix: WebGLUniformLocation | null = null;
 
   let lineProg: WebGLProgram | null = null;
-  let lineVao: WebGLVertexArrayObject | null = null;
-  let lineBuf: WebGLBuffer | null = null;
   let uLineProj: WebGLUniformLocation | null = null;
   let uLineColorMix: WebGLUniformLocation | null = null;
 
+  const toSunMesh = (c: ChunkMesh): SunMesh => ({
+    vao: c.sv,
+    count: c.sn,
+    ranges: c.r,
+    origin: builder.origin,
+    scale: 1 / unit,
+  });
+
   const sun: Sunlight = {
-    landmark: () => ({
-      vao: solidVao,
-      count: solidCount,
-      ranges: grounds,
-      origin: builder.origin,
-      scale: 1 / unit,
-    }),
+    // Base skyline VAO holds all sculpted office towers (Salesforce, 181 Fremont, Transamerica, 535 Mission, 555 Cal)
+    // so glass.ts reflections keep stable vertex offsets.
+    landmark: () => toSunMesh(baseChunk),
+    landmarks: () =>
+      chunks.filter((c) => c.on && c.sv && c.sn > 0).map(toSunMesh),
+    landmarkVersion: () => shadowVersion,
   };
   let context: WebGL2RenderingContext | undefined;
   /** Draw the models with this program from now on. */
   function wear(gl: WebGL2RenderingContext, program: WebGLProgram) {
     if (solidProg) gl.deleteProgram(solidProg);
+    if (lagoon) {
+      lagoon.destroy();
+      lagoon = undefined;
+    }
     solidProg = program;
+    bindSunUniforms(gl, program);
     gl.useProgram(program);
     storeyHeight = gl.getUniformLocation(program, "storeyHeight");
     uGlow = gl.getUniformLocation(program, "glow");
@@ -2192,6 +2427,56 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     enriching = undefined;
     throw error;
   }));
+
+  function drawSolidChunk(
+    gl: WebGL2RenderingContext,
+    c: ChunkMesh,
+    zoom: number,
+    lit: { on: string; level: number }[],
+  ) {
+    if (!c.on || !c.sv || !c.sn || !inFrame(matrix, c.b0, c.b1, 0)) return;
+    gl.bindVertexArray(c.sv);
+    let runStart = -1;
+    let runEnd = -1;
+    const flush = () => {
+      if (runStart >= 0) {
+        gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
+        runStart = runEnd = -1;
+      }
+    };
+    for (const range of c.r) {
+      if (range.visible === false || range.end <= range.start) continue;
+      if (!inFrame(matrix, range.min, range.max, range.lift)) continue;
+      if (reflect && range.name === "Palace of Fine Arts" && zoom >= 15 && c.pd) {
+        flush();
+        if (lagoon === undefined)
+          lagoon = reflect(gl, solidProg!, c.pd, range) ?? null;
+        if (lagoon) {
+          lagoon.draw(matrix);
+          continue;
+        }
+      }
+      const tower = towers.get(range.name);
+      const under = lit.length ? lit.find((l) => l.on === range.name) : undefined;
+      if (!tower && !under) {
+        if (runStart >= 0 && range.start !== runEnd) flush();
+        if (runStart < 0) runStart = range.start;
+        runEnd = range.end;
+        continue;
+      }
+      flush();
+      if (tower) {
+        gl.uniform1f(storeyHeight, tower.height);
+        gl.uniform4fv(floorLights, tower.lights);
+      }
+      if (under) gl.uniform1f(uGlow, under.level);
+      gl.drawArrays(gl.TRIANGLES, range.start, range.end - range.start);
+      if (under) gl.uniform1f(uGlow, 0);
+      if (tower) gl.uniform1f(storeyHeight, 0);
+    }
+    flush();
+  }
+
   const layer: CustomLayerInterface = {
     id: "sf-3d-landmarks",
     type: "custom",
@@ -2200,6 +2485,15 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     onAdd(map, glRaw) {
       mapRef = map;
       const gl = glRaw as WebGL2RenderingContext;
+
+      // Reset any chunks/requests left over from a lost WebGL context.
+      chunks.length = 1;
+      pendingBuilds.length = 0;
+      outskirts = makeOutskirts();
+      for (const r of baseChunk.r) r.visible = true;
+      lagoon = undefined;
+      richer = undefined;
+      enriching = undefined;
 
       bayProg = createProgram(gl, bayVertex, bayFragment);
       gl.useProgram(bayProg);
@@ -2222,48 +2516,12 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
 
       context = gl;
       wear(gl, createProgram(gl, solidVert, solidFrag()));
-
-      solidVao = gl.createVertexArray();
-      gl.bindVertexArray(solidVao);
-      solidBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, solidBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, solidData, gl.STATIC_DRAW);
-      const stride = 14 * 4;
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 3 * 4);
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 6 * 4);
-      gl.enableVertexAttribArray(3);
-      gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 10 * 4);
-      solidLiftBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, solidLiftBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, solidLift, gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(4);
-      gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
-      gl.bindVertexArray(null);
+      uploadChunkGl(gl, baseChunk, baseSolidData, baseLineData);
 
       lineProg = createProgram(gl, lineVert, lineFrag);
       uLineProj = gl.getUniformLocation(lineProg, "projection");
       uLineColorMix = gl.getUniformLocation(lineProg, "uColorMix");
 
-      lineVao = gl.createVertexArray();
-      gl.bindVertexArray(lineVao);
-      lineBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, lineData, gl.STATIC_DRAW);
-      const lStride = 7 * 4;
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, lStride, 0);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, lStride, 3 * 4);
-      lineLiftBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, lineLiftBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, lineLift, gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
-      gl.bindVertexArray(null);
       stopGround = onGroundChange(map, relift);
     },
 
@@ -2273,23 +2531,50 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
         wear(gl, richer);
         richer = undefined;
       }
-      if (modelsDirty) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, solidBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, solidData, gl.STATIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, lineData, gl.STATIC_DRAW);
-        modelsDirty = false;
+      if (mapRef && syncLod(mapRef)) {
+        bumpShadow(!mapRef.isMoving());
       }
-      if (liftDirty) {
-        if (solidLiftBuf) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, solidLiftBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, solidLift, gl.DYNAMIC_DRAW);
+      if (pendingBuilds.length > 0 && mapRef) {
+        const now = performance.now();
+        const moving = mapRef.isMoving();
+        if (!moving || now - lastMoveBuild >= 48) {
+          const center = mapRef.getCenter();
+          const [cx, cy] = builder.merc(center.lng, center.lat, 0);
+          const budgetMs = moving ? 4 : 10;
+          const start = performance.now();
+          let built = 0;
+          while (pendingBuilds.length > 0) {
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            for (let i = 0; i < pendingBuilds.length; i++) {
+              const p = pendingBuilds[i];
+              const d = (p.cx - cx) ** 2 + (p.cy - cy) ** 2;
+              if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i;
+              }
+            }
+            buildNextChunk(gl, pendingBuilds.splice(bestIdx, 1)[0]);
+            built++;
+            if (moving || performance.now() - start >= budgetMs) break;
+          }
+          if (built > 0) {
+            if (moving) lastMoveBuild = performance.now();
+            bumpShadow(pendingBuilds.length === 0 && !moving);
+            if (pendingBuilds.length > 0) mapRef.triggerRepaint();
+          }
+        } else {
+          mapRef.triggerRepaint();
         }
-        if (lineLiftBuf) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, lineLiftBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, lineLift, gl.DYNAMIC_DRAW);
+      }
+      for (const c of chunks) {
+        if (!c.dirty) continue;
+        for (const [b, d] of [[c.slb, c.sl], [c.llb, c.ll]] as const) {
+          if (!b) continue;
+          gl.bindBuffer(gl.ARRAY_BUFFER, b);
+          gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
         }
-        liftDirty = false;
+        c.dirty = false;
       }
     },
 
@@ -2303,26 +2588,39 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       for (let i = 0; i < 4; i++)
         matrix[12 + i] = m[12 + i] + ox * m[i] + oy * m[4 + i];
 
+      const camera = mapRef!.transform;
+      const cam = cameraMetrics(mapRef!);
+
       for (const group of outskirts) {
         if (group.requested || !inFrame(matrix, group.min, group.max, 0)) continue;
-        if (group.nearby && !group.nearby(mapRef!)) continue;
+        const minZoom = group.minZoom ?? 0;
+        if (minZoom > 0) {
+          if (effectiveZoom(cam, group.min, group.max) < minZoom) continue;
+        } else if (group.nearby && !group.nearby(mapRef!)) {
+          continue;
+        }
         group.requested = true;
-        Promise.all([group.load(), enrich()]).then(([models]) => addModels(models), () => {
+        const cx = (group.min[0] + group.max[0]) * 0.5;
+        const cy = (group.min[1] + group.max[1]) * 0.5;
+        Promise.all([group.load(), enrich()]).then(([models]) => {
+          if (!mapRef) return;
+          if (models.length > 0) {
+            pendingBuilds.push({ models, minZoom, outline: group.outline, cx, cy });
+          }
+          mapRef.triggerRepaint();
+        }, () => {
           // Retry on movement, without looping on an unavailable chunk.
           mapRef?.once("movestart", () => { group.requested = false; });
         });
       }
+
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.disable(gl.CULL_FACE);
 
-      const camera = mapRef!.transform;
-      const eye: Vec3 = [
-        ...meters(camera.getCameraLngLat().toArray()),
-        camera.getCameraAltitude(),
-      ];
+      const eye: Vec3 = [cam.e[0] / unit, -cam.e[1] / unit, cam.e[2] / unit];
       if (bayProg) {
         gl.useProgram(bayProg);
         gl.depthMask(false);
@@ -2344,48 +2642,35 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
         gl.depthMask(true);
       }
 
-      if (solidProg && solidVao && solidCount > 0) {
+      if (solidProg) {
         gl.useProgram(solidProg);
-        sun.bind?.(solidProg, sun.landmark());
+        sun.bind?.(solidProg, toSunMesh(baseChunk));
         gl.uniform3fv(solidEye, eye);
         const minute = Math.floor(Date.now() / 60000);
         if (clockMinute !== minute) {
           clockMinute = minute;
-          const [h, m] = pacific.format().split(":").map(Number);
-          gl.uniform2f(clockAngles, (h + m / 60) * Math.PI / 6, m * Math.PI / 30);
+          const [h, min] = pacific.format().split(":").map(Number);
+          gl.uniform2f(clockAngles, (h + min / 60) * Math.PI / 6, min * Math.PI / 30);
         }
         gl.uniformMatrix4fv(uSolidProj, false, matrix);
         gl.uniform1f(uSolidColorMix, colorMix);
-        gl.bindVertexArray(solidVao);
         const lit = light.now();
-        for (const range of grounds) {
-          if (!inFrame(matrix, range.min, range.max, solidLift[range.start])) continue;
-          if (reflect && range.name === "Palace of Fine Arts" && camera.zoom >= 15) {
-            if (lagoon === undefined) lagoon = reflect(gl, solidProg, solidData, range) ?? null;
-            if (lagoon) {
-              lagoon.draw(matrix);
-              continue;
-            }
-          }
-          const tower = towers.get(range.name);
-          if (tower) {
-            gl.uniform1f(storeyHeight, tower.height);
-            gl.uniform4fv(floorLights, tower.lights);
-          }
-          const under = lit.find((l) => l.on === range.name);
-          if (under) gl.uniform1f(uGlow, under.level);
-          gl.drawArrays(gl.TRIANGLES, range.start, range.end - range.start);
-          if (under) gl.uniform1f(uGlow, 0);
-          if (tower) gl.uniform1f(storeyHeight, 0);
-        }
+        for (const c of chunks) drawSolidChunk(gl, c, cam.z, lit);
       }
 
-      if (lineProg && lineVao && lineCount > 0) {
-        gl.useProgram(lineProg);
-        gl.uniformMatrix4fv(uLineProj, false, matrix);
-        gl.uniform1f(uLineColorMix, colorMix);
-        gl.bindVertexArray(lineVao);
-        gl.drawArrays(gl.LINES, 0, lineCount);
+      if (lineProg) {
+        let linesBound = false;
+        for (const c of chunks) {
+          if (!c.on || !c.lv || !c.ln || !inFrame(matrix, c.b0, c.b1, 0)) continue;
+          if (!linesBound) {
+            gl.useProgram(lineProg);
+            gl.uniformMatrix4fv(uLineProj, false, matrix);
+            gl.uniform1f(uLineColorMix, colorMix);
+            linesBound = true;
+          }
+          gl.bindVertexArray(c.lv);
+          gl.drawArrays(gl.LINES, 0, c.ln);
+        }
       }
 
       gl.bindVertexArray(null);
@@ -2393,6 +2678,8 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
 
     onRemove(_map, glRaw) {
       const gl = glRaw as WebGL2RenderingContext;
+      clearTimeout(shadowTimer);
+      shadowTimer = undefined;
       stopGround?.();
       context = undefined;
       lagoon?.destroy();
@@ -2400,14 +2687,12 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       if (bayProg) gl.deleteProgram(bayProg);
       if (bayBuffer) gl.deleteBuffer(bayBuffer);
       if (bayVao) gl.deleteVertexArray(bayVao);
-      if (solidLiftBuf) gl.deleteBuffer(solidLiftBuf);
-      if (lineLiftBuf) gl.deleteBuffer(lineLiftBuf);
-      if (solidBuf) gl.deleteBuffer(solidBuf);
-      if (solidVao) gl.deleteVertexArray(solidVao);
+      for (const c of chunks) destroyChunkGl(gl, c);
+      chunks.length = 1;
+      pendingBuilds.length = 0;
       if (solidProg) gl.deleteProgram(solidProg);
-      if (lineBuf) gl.deleteBuffer(lineBuf);
-      if (lineVao) gl.deleteVertexArray(lineVao);
       if (lineProg) gl.deleteProgram(lineProg);
+      releaseSunUnits(gl);
       mapRef = null;
     },
   };

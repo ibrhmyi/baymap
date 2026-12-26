@@ -13,7 +13,6 @@ import {
 } from "../lib/catalog";
 import { buildingAnchor } from "../lib/buildingAnchor";
 import {
-  ahead,
   anchorer,
   givesWay,
   overlaps,
@@ -104,15 +103,37 @@ const ceilingOf = (rects: PinBox[]) =>
       .map((r) => r.bottom),
   ) + 56;
 
+let measureCtx: CanvasRenderingContext2D | null = null;
+const textWidths = new Map<string, number>();
+function textWidth(text: string): number {
+  let w = textWidths.get(text);
+  if (w !== undefined) return w;
+  if (!measureCtx) {
+    measureCtx = document.createElement("canvas").getContext("2d")!;
+    measureCtx.font =
+      '500 12.5px "Geist Variable", "Geist", ui-sans-serif, sans-serif';
+  }
+  w = measureCtx.measureText(text).width;
+  if (textWidths.size > 4000) textWidths.clear();
+  textWidths.set(text, w);
+  return w;
+}
+
+type OcclusionCache = {
+  key: string;
+  results: Map<string, boolean>;
+};
+
 function project(
   map: CityMap,
   data: Catalog,
+  occlusion: OcclusionCache,
   lens: Lens,
   selected: Site[],
   hover?: string,
   activeOrg?: string,
   landmarksMode = false,
-) {
+): { badges: Badge[]; ceiling: number } {
   const zoom = map.getZoom();
   const { width, height } = map.transform;
   const limit = budget(zoom, width < 768);
@@ -125,9 +146,6 @@ function project(
     return { center: pinCenter, heightM: pinHeight };
   };
   const roofOf = (s: Site) => anchor(footOf(s));
-  const measure = document.createElement("canvas").getContext("2d")!;
-  measure.font =
-    '500 12.5px "Geist Variable", "Geist", ui-sans-serif, sans-serif';
   // Generous spacing between pins keeps the city readable.
   const padX = zoom < 13.5 ? 14 : 10;
   const padY = zoom < 13.5 ? 12 : 8;
@@ -165,10 +183,10 @@ function project(
     { force = false, own }: { force?: boolean; own?: string | null } = {},
   ) {
     const half = b.half ??
-      measure.measureText(b.name).width / 2 +
+      textWidth(b.name) / 2 +
       (b.kind === "org" ? 25 : 15) +
       (b.secondLogo ? 11 : 0) +
-      (b.more ? (measure.measureText("+" + b.more).width + 6) / 2 : 0);
+      (b.more ? (textWidth("+" + b.more) + 6) / 2 : 0);
     for (const foot of spots) {
       const [x, y] = anchor(foot);
       // Reserve the dot below the label too, including over the map credit.
@@ -211,18 +229,28 @@ function project(
   const seenOrgs = new Set<string>();
   let used = 0;
   // A company's one pin sits on its primary office whenever that is on screen.
-  const primaryOf = new Map<string, Site>();
-  for (const s of data.sites)
-    for (const t of s.tenants) if (t.primary) primaryOf.set(t.orgId, s);
   // A building in front can hide a roof, whose pin would then point at the
   // wrong building. The hit test is 3D-aware and knows the whole city.
   const tilted = map.getPitch() > 30;
   const camera = map.transform.getCameraLngLat();
-  const byId = new Map(data.sites.map((s) => [s.id, s]));
+  const center = map.getCenter();
+  const occKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(3)},${map.getPitch().toFixed(2)},${map.getBearing().toFixed(2)},${width}x${height},${selected.map((s) => s.id).join(",")}`;
+  if (occlusion.key !== occKey) {
+    occlusion.key = occKey;
+    occlusion.results.clear();
+  }
   const k = Math.cos((camera.lat * Math.PI) / 180);
+  const bearingRad = (map.getBearing() * Math.PI) / 180;
+  const sinB = Math.sin(bearingRad);
+  const cosB = Math.cos(bearingRad);
+  const aheadDist = (p: number[]) =>
+    (p[0] - camera.lng) * 111195 * k * sinB + (p[1] - camera.lat) * 111195 * cosB;
   const distance = ([lng, lat]: number[]) =>
     Math.hypot((lng - camera.lng) * k, lat - camera.lat);
   function hidden(own: string | null, foot: Foot, x: number, y: number) {
+    const cacheKey = `${own ?? ""}|${Math.round(x)}|${Math.round(y)}`;
+    const cached = occlusion.results.get(cacheKey);
+    if (cached !== undefined) return cached;
     // Results come nearest first. Our roof behind another building is
     // hidden; if the ray misses our roof altogether (an odd footprint),
     // compare how far each building is from the camera.
@@ -236,16 +264,23 @@ function project(
       layers: ["org-buildings", "sculpted-occluder", "context-buildings", "vacant-buildings"],
     });
     // Up close, a building at the camera's back seems to cover the whole view.
-    while (hits.length && outline(hits[0].geometry).every((p) => ahead(map, p) < 5)) hits.shift();
+    while (hits.length && outline(hits[0].geometry).every((p) => aheadDist(p) < 5)) hits.shift();
     const isOwn = (f: (typeof hits)[number]) =>
       f.properties.id !== undefined && f.properties.id === own;
-    if (!hits.length || isOwn(hits[0])) return false;
-    if (hits.some(isOwn)) return true;
-    const [front] = hits;
-    const other = byId.get(String(front.properties.id));
-    if (other) return distance(other.center) < distance(foot.center);
-    const ring = outline(front.geometry);
-    return ring.length > 0 && Math.max(...ring.map(distance)) < distance(foot.center);
+    let result: boolean;
+    if (!hits.length || isOwn(hits[0])) result = false;
+    else if (hits.some(isOwn)) result = true;
+    else {
+      const [front] = hits;
+      const other = data.buildings.get(String(front.properties.id));
+      if (other) result = distance(other.center) < distance(foot.center);
+      else {
+        const ring = outline(front.geometry);
+        result = ring.length > 0 && Math.max(...ring.map(distance)) < distance(foot.center);
+      }
+    }
+    occlusion.results.set(cacheKey, result);
+    return result;
   }
   /** Where a pin may stand: mid-roof, else a part of the roof still in view. */
   function spotsOf(site: Site): Foot[] {
@@ -323,7 +358,8 @@ function project(
           )
       ).find((o) => {
         if (seenOrgs.has(o.id)) return false;
-        const home = primaryOf.get(o.id);
+        const first = data.offices.get(o.id)?.[0];
+        const home = first?.tenants.some((t) => t.orgId === o.id && t.primary) ? first : undefined;
         return isSelected || !home || home === site || !onScreen(home);
       });
     if (!org) continue;
@@ -374,7 +410,7 @@ function project(
       ? rest.find(o => o.logo && lens.visible?.has(o.id)) ?? rest.find(o => o.logo)
       : undefined;
     const pair = second && zoom >= 16 && !activeTenant && label + " · " + second.name;
-    const name = pair && measure.measureText(pair).width < 160 ? pair : label;
+    const name = pair && textWidth(pair) < 160 ? pair : label;
     const asked = isSelected || !!previewOrg;
     const placed = place(
       {
@@ -441,7 +477,7 @@ function project(
     const step = 170;
     for (const { name, center } of neighbourhoods(map)) {
       const lines = wrap(name);
-      const widest = Math.max(...lines.map((l) => measure.measureText(l.toUpperCase()).width));
+      const widest = Math.max(...lines.map((l) => textWidth(l.toUpperCase())));
       const letters = Math.max(...lines.map((l) => l.length));
       place(
         {
@@ -465,7 +501,7 @@ function project(
     }
   }
 
-  return badges;
+  return { badges, ceiling };
 }
 
 const PLACE_CLASSES = ["suburb", "quarter", "neighbourhood"];
@@ -533,43 +569,57 @@ export function Labels({
   const ceiling = useRef(0);
   const known = useRef(new WeakSet<Element>());
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const occlusionRef = useRef<OcclusionCache>({ key: "", results: new Map() });
+  const partialRef = useRef(false);
+  const fadeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const latest = useRef({ data, lens, selected, hover, activeOrg, landmarksMode });
+  latest.current = { data, lens, selected, hover, activeOrg, landmarksMode };
+
+  const drawRef = useRef<(invalidateOcclusion?: boolean) => void>(() => {});
+  drawRef.current = (invalidateOcclusion = false) => {
+    if (map.isMoving()) return;
+    if (invalidateOcclusion) occlusionRef.current.key = "";
+    partialRef.current = !map.areTilesLoaded();
+    const cur = latest.current;
+    const { badges: next, ceiling: nextCeiling } = project(
+      map,
+      cur.data,
+      occlusionRef.current,
+      cur.lens,
+      cur.selected,
+      cur.hover,
+      cur.activeOrg,
+      cur.landmarksMode,
+    );
+    ceiling.current = nextCeiling;
+    const stay = new Set(next.map(keyOf));
+    setBadges((now) => [
+      ...next,
+      ...now
+        .filter((b) => !stay.has(keyOf(b)))
+        .map((b) => ({ ...b, leaving: true })),
+    ]);
+    clearTimeout(fadeTimer.current);
+    fadeTimer.current = setTimeout(
+      () =>
+        setBadges((now) =>
+          now.some((b) => b.leaving) ? now.filter((b) => !b.leaving) : now,
+        ),
+      FADE_MS,
+    );
+  };
 
   useEffect(() => {
     if (landmarksMode)
       import("../lib/landmarkNotes").then((m) => setNotes(m.LANDMARK_NOTES), () => {});
   }, [landmarksMode]);
 
-  // The layout is worked out at rest. While the camera moves, each pin only
-  // follows its own roof, in the same frame as the map beneath it.
+  // Keep map & ResizeObserver listeners stable so hovering never tears them down.
   useEffect(() => {
     const root = overlay.current!;
-    let timer: ReturnType<typeof setTimeout>;
-    let partial = false;
-    const draw = () => {
-      if (map.isMoving()) return;
-      partial = !map.areTilesLoaded();
-      const next = project(map, data, lens, selected, hover, activeOrg, landmarksMode);
-      ceiling.current = ceilingOf(blocks());
-      const stay = new Set(next.map(keyOf));
-      setBadges((now) => [
-        ...next,
-        ...now
-          .filter((b) => !stay.has(keyOf(b)))
-          .map((b) => ({ ...b, leaving: true })),
-      ]);
-      clearTimeout(timer);
-      timer = setTimeout(
-        () =>
-          setBadges((now) =>
-            now.some((b) => b.leaving) ? now.filter((b) => !b.leaving) : now,
-          ),
-        FADE_MS,
-      );
-    };
-    // Arriving somewhere new, the city that hides a roof and the names of its
-    // neighbourhoods may still be loading. Look again when they are in.
     const settle = () => {
-      if (partial) draw();
+      if (partialRef.current) drawRef.current(true);
     };
     const follow = () => {
       const { width, height } = map.transform;
@@ -581,45 +631,52 @@ export function Labels({
         return {
           box: pinBox(x, y, b.half ?? 0, b.up, b.down),
           away: "away" in nodes[i].dataset,
-          visible:
-            x >= 0 && x <= width && y >= 0 && y <= height,
+          visible: x >= 0 && x <= width && y >= 0 && y <= height,
         };
       });
-      givesWay(pins).forEach((out, i) => nodes[i].toggleAttribute("data-away", out));
+      givesWay(pins).forEach((out, i) => {
+        if (out !== pins[i].away) nodes[i].toggleAttribute("data-away", out);
+      });
     };
     const start = () => root.classList.add("is-moving");
     const stop = () => {
       if (map.isMoving()) return;
       root.classList.remove("is-moving");
-      draw();
+      drawRef.current(true);
     };
+    const onResize = () => drawRef.current(true);
     // A label is no reason for the map under it not to zoom.
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       map.getCanvasContainer().dispatchEvent(new WheelEvent(e.type, e));
     };
-    const observer = new ResizeObserver(draw);
+    const observer = new ResizeObserver(onResize);
     document
       .querySelectorAll("[data-block]")
       .forEach((n) => observer.observe(n));
     map.on("movestart", start);
     map.on("move", follow);
     map.on("moveend", stop);
-    map.on("resize", draw);
+    map.on("resize", onResize);
     map.on("idle", settle);
     root.addEventListener("wheel", wheel, { passive: false });
-    draw();
     return () => {
-      clearTimeout(timer);
+      clearTimeout(fadeTimer.current);
       observer.disconnect();
       map
         .off("movestart", start)
         .off("move", follow)
         .off("moveend", stop)
         .off("idle", settle)
-        .off("resize", draw);
+        .off("resize", onResize);
       root.removeEventListener("wheel", wheel);
     };
+  }, [map]);
+
+  // Re-project when inputs change; camera-keyed occlusion cache skips redundant
+  // 3D MapLibre raycasts whenever only hover / activeOrg changed at rest.
+  useEffect(() => {
+    drawRef.current(false);
   }, [map, data, lens, selected, hover, activeOrg, landmarksMode]);
 
   useLayoutEffect(() => {
