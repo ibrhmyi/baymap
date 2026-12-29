@@ -19,7 +19,6 @@ import {
 import type { MultiPolygon, Polygon } from "geojson";
 import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
 import type { facades } from "./facades";
-import { slabs } from "./xray";
 
 /**
  * Non-company buildings stay quiet dark obsidian so streets and company
@@ -28,7 +27,7 @@ import { slabs } from "./xray";
  * so MapLibre renders context buildings in a single depth-tested pass instead
  * of a two-pass translucent extrusion.
  */
-const selectedMaps = new WeakMap<CityMap, boolean>();
+const selectedMaps = new WeakMap<CityMap, string>();
 
 // Each extruded piece carries its own base and top: a whole building, or one
 // OSM part (podium, setback, tower) of a building with real massing.
@@ -65,11 +64,6 @@ const dim: ExpressionSpecification = [
 const hiring: ExpressionSpecification = [
   "boolean",
   ["feature-state", "hiring"],
-  false,
-];
-const selectedState: ExpressionSpecification = [
-  "boolean",
-  ["feature-state", "selected"],
   false,
 ];
 const isSculpted: FilterSpecification = [
@@ -151,7 +145,7 @@ const include = (ids: string[]): FilterSpecification => [
 ];
 
 export function addLayers(map: CityMap, data: Catalog) {
-  selectedMaps.set(map, false);
+  selectedMaps.set(map, "");
   // Keep all 2D draped layers in one contiguous stack before symbol and 3D
   // layers so MapLibre's terrain RTT pool caches the entire draped basemap
   // instead of evicting and re-rasterizing hillshade + roads every frame.
@@ -289,7 +283,6 @@ export function addLayers(map: CityMap, data: Catalog) {
                   .padStart(2, "0"),
               )
               .join(""),
-          glowHex: p.glowHex,
           titanium: p.titanium,
         });
         const properties = {
@@ -377,51 +370,9 @@ export function addLayers(map: CityMap, data: Catalog) {
     },
   });
 
-  // Keep the footprint visible when pointing to a company. Placed before
-  // symbols so all 2D draped layers share one cached terrain RTT stack.
-  map.addLayer(
-    {
-      id: "org-glow",
-      type: "line",
-      source: "buildings",
-      filter: all(isOrgSite, flat),
-      minzoom: 11.5,
-      paint: {
-        "line-color": ["get", "glowHex"],
-        "line-width": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          11.5,
-          4,
-          14.5,
-          11,
-          17,
-          16,
-        ],
-        "line-blur": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          11.5,
-          4,
-          14.5,
-          12,
-          17,
-          18,
-        ],
-        "line-opacity": [
-          "case",
-          selectedState,
-          0.48,
-          hovered,
-          0.34,
-          0,
-        ],
-      },
-    },
-    beforeSymbols,
-  );
+  // Footprint hover/selection glow is drawn in facades.ts so building hover
+  // never invalidates MapLibre's cached terrain RTT stack or rasterizes
+  // hundreds of thousands of zero-opacity line vertices.
 
   const officeColor = (finish: ExpressionSpecification | string): ExpressionSpecification => [
     "case",
@@ -507,7 +458,7 @@ export function addLayers(map: CityMap, data: Catalog) {
   map.addSource("floors", {
     type: "geojson",
     tolerance: 0.05,
-    data: slabs([]),
+    data: { type: "FeatureCollection", features: [] },
   });
 
   // The faceted tower lights its own windows. Retain the floor hit areas
@@ -567,13 +518,17 @@ export function addLayers(map: CityMap, data: Catalog) {
   });
 
   // Crisp #FFFFFF architectural base frame around selected building (works on sculpted monuments too!)
-  // Placed in Stack 0 before symbols and hidden whenever nothing is selected or pitched into 3D.
+  // Uses its own tiny GeoJSON source (empty when idle) so hovering buildings via
+  // setFeatureState("buildings") never invalidates MapLibre's terrain RTT stack.
+  map.addSource("selected-outline", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
   map.addLayer(
     {
       id: "selected-outline",
-      source: "buildings",
+      source: "selected-outline",
       type: "line",
-      filter: all(flat, ["in", ["get", "id"], ["literal", []]]),
       layout: {
         visibility: "none",
       },
@@ -621,6 +576,8 @@ export function display(
   landmarkView = false,
 ) {
   const ids = selected.map((b) => b.id);
+  const nextKey = ids.join(",");
+  const prevKey = selectedMaps.get(map) ?? "";
   const selectedSet = new Set(ids);
   const hiddenCaps = [...ids];
   const dimmed = new Set<string>();
@@ -628,7 +585,7 @@ export function display(
   const multiFloorSelected = selected.some(
     (b) => b.tenants.length > 1 && b.tenants.some((t) => t.floors.length > 0),
   );
-  selectedMaps.set(map, ids.length > 0);
+  selectedMaps.set(map, nextKey);
 
   for (const b of sites) {
     const { org, hire } = rank(b, lens);
@@ -643,7 +600,6 @@ export function display(
         muted: landmarkView || ids.length > 0,
         landmarkView,
         hiring: !!lens.hiring && hire,
-        selected: selectedSet.has(b.id),
       },
     );
   }
@@ -685,11 +641,19 @@ export function display(
   map.setFilter("org-buildings", exclude(ids));
   map.setFilter("roof-caps", all(exclude(hiddenCaps), capped));
   map.setFilter("selected-shell", include(ids));
-  map.setFilter(
-    "selected-outline",
-    all(flat, ["in", ["get", "id"], ["literal", ids]]),
-  );
+  if (nextKey !== prevKey) {
+    map.getSource<GeoJSONSource>("selected-outline")?.setData({
+      type: "FeatureCollection",
+      features: selected.map((b) => ({
+        type: "Feature" as const,
+        geometry: b.footprint,
+        properties: {},
+      })),
+    });
+  }
 }
+
+const floorSeqs = new WeakMap<CityMap, number>();
 
 export function updateFloors(
   map: CityMap,
@@ -702,5 +666,17 @@ export function updateFloors(
       b.tenants.length > 1 &&
       b.tenants.some((t) => t.floors.length > 0),
   );
-  map.getSource<GeoJSONSource>("floors")?.setData(slabs(showFloors, highlight));
+  const seq = (floorSeqs.get(map) ?? 0) + 1;
+  floorSeqs.set(map, seq);
+  if (!showFloors.length) {
+    map.getSource<GeoJSONSource>("floors")?.setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+    return;
+  }
+  import("./xray").then(({ slabs }) => {
+    if (floorSeqs.get(map) !== seq) return;
+    map.getSource<GeoJSONSource>("floors")?.setData(slabs(showFloors, highlight));
+  }, () => {});
 }

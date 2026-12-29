@@ -22,7 +22,7 @@ import {
 } from "../lib/pinTrack";
 import { floorLabel } from "../lib/view";
 import { orgBrandPalette } from "../lib/colors";
-import { LANDMARK_PINS, type LandmarkPin } from "../lib/landmarkPins";
+import type { LandmarkPin } from "../lib/landmarkPins";
 import { rank, budget, type Lens } from "../lib/priority";
 
 type Badge = {
@@ -133,6 +133,7 @@ function project(
   hover?: string,
   activeOrg?: string,
   landmarksMode = false,
+  landmarkPins: LandmarkPin[] = [],
 ): { badges: Badge[]; ceiling: number } {
   const zoom = map.getZoom();
   const { width, height } = map.transform;
@@ -450,7 +451,7 @@ function project(
   }
 
   if (landmarksMode) {
-    for (const lm of LANDMARK_PINS) {
+    for (const lm of landmarkPins) {
       const [x, y] = anchor(lm);
       if (!Number.isFinite(x + y) || x < 0 || x > width || y < 0 || y > height)
         continue;
@@ -569,12 +570,13 @@ export function Labels({
   const ceiling = useRef(0);
   const known = useRef(new WeakSet<Element>());
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [landmarkPins, setLandmarkPins] = useState<LandmarkPin[]>([]);
   const occlusionRef = useRef<OcclusionCache>({ key: "", results: new Map() });
   const partialRef = useRef(false);
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const latest = useRef({ data, lens, selected, hover, activeOrg, landmarksMode });
-  latest.current = { data, lens, selected, hover, activeOrg, landmarksMode };
+  const latest = useRef({ data, lens, selected, hover, activeOrg, landmarksMode, landmarkPins });
+  latest.current = { data, lens, selected, hover, activeOrg, landmarksMode, landmarkPins };
 
   const drawRef = useRef<(invalidateOcclusion?: boolean) => void>(() => {});
   drawRef.current = (invalidateOcclusion = false) => {
@@ -591,6 +593,7 @@ export function Labels({
       cur.hover,
       cur.activeOrg,
       cur.landmarksMode,
+      cur.landmarkPins,
     );
     ceiling.current = nextCeiling;
     const stay = new Set(next.map(keyOf));
@@ -611,8 +614,14 @@ export function Labels({
   };
 
   useEffect(() => {
-    if (landmarksMode)
-      import("../lib/landmarkNotes").then((m) => setNotes(m.LANDMARK_NOTES), () => {});
+    if (!landmarksMode) return;
+    Promise.all([import("../lib/landmarkNotes"), import("../lib/landmarkPins")]).then(
+      ([n, p]) => {
+        setNotes(n.LANDMARK_NOTES);
+        setLandmarkPins(p.LANDMARK_PINS);
+      },
+      () => {},
+    );
   }, [landmarksMode]);
 
   // Keep map & ResizeObserver listeners stable so hovering never tears them down.
@@ -677,7 +686,7 @@ export function Labels({
   // 3D MapLibre raycasts whenever only hover / activeOrg changed at rest.
   useEffect(() => {
     drawRef.current(false);
-  }, [map, data, lens, selected, hover, activeOrg, landmarksMode]);
+  }, [map, data, lens, selected, hover, activeOrg, landmarksMode, landmarkPins]);
 
   useLayoutEffect(() => {
     shown.current = badges;

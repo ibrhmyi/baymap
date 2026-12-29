@@ -4,11 +4,13 @@ import { monumentHeight, ROOF_CAP_M } from "./colors";
 import type { RoofPlan } from "./rooftops";
 import { shadowMap, SHADOW_SPAN_M } from "./shadowMap";
 import {
+  drawRanges,
   sunContactFragment,
   sunFragment,
   sunSoftFragment,
   sunVertex,
   type SunMesh,
+  type SunRange,
   type Sunlight,
 } from "./sun";
 import type { Map as CityMap, MercatorCoordinate } from "maplibre-gl";
@@ -105,6 +107,41 @@ void main() {
   color = vec4(vec3(1., .95, .89) * lit * opacity, dark * opacity);
 }`;
 
+const GRID = 6;
+type Cell = { v: number[]; min: [number, number, number]; max: [number, number, number] };
+
+function makeGrid(cx: number, cy: number, cov: number) {
+  const cells: (Cell | undefined)[] = new Array(GRID * GRID);
+  const xMin = cx - cov;
+  const yMin = cy - cov;
+  const inv = GRID / Math.max(1, 2 * cov);
+  const add = (x: number, y: number, fn: (v: number[]) => void) => {
+    const gx = Math.max(0, Math.min(GRID - 1, Math.floor((x - xMin) * inv)));
+    const gy = Math.max(0, Math.min(GRID - 1, Math.floor((y - yMin) * inv)));
+    const idx = gy * GRID + gx;
+    let cell = cells[idx];
+    if (!cell) {
+      cell = { v: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+      cells[idx] = cell;
+    }
+    const from = cell.v.length;
+    fn(cell.v);
+    const v = cell.v;
+    const mn = cell.min;
+    const mx = cell.max;
+    for (let i = from; i < v.length; i += 8) {
+      const vx = v[i], vy = v[i + 1], vz = v[i + 2];
+      if (vx < mn[0]) mn[0] = vx;
+      if (vx > mx[0]) mx[0] = vx;
+      if (vy < mn[1]) mn[1] = vy;
+      if (vy > mx[1]) mx[1] = vy;
+      if (vz < mn[2]) mn[2] = vz;
+      if (vz > mx[2]) mx[2] = vz;
+    }
+  };
+  return { cells, add };
+}
+
 // Reuse MapLibre's resident city tiles. The higher towers already have glass
 // facades in the skyline mesh. These local panels fill in the streets below.
 export function neighborhood(
@@ -143,8 +180,12 @@ export function neighborhood(
   let office: Site | undefined;
   let detailCount = 0;
   let groundCount = 0;
+  let shellRanges: SunRange[] = [];
+  let detailRanges: SunRange[] = [];
+  let shadowRanges: SunRange[] = [];
   let shadowVersion = -1;
   let dirty = true;
+  let shadowDirty = false;
   let focused = false;
   let quiet = new Set<string>();
   let centerX = Infinity;
@@ -152,13 +193,33 @@ export function neighborhood(
   let coverage = 0;
   let lastSpan = SHADOW_SPAN_M;
   let wasCloseUp = false;
-  let sourceTimer: ReturnType<typeof setTimeout> | undefined;
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   const markDirty = () => {
     dirty = true;
   };
   const refresh = () => {
     if (disposed) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = undefined;
     markDirty();
+    map.triggerRepaint();
+  };
+  const scheduleRefresh = (delay = 160) => {
+    if (disposed) return;
+    markDirty();
+    if (!count) {
+      map.triggerRepaint();
+      return;
+    }
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      refreshTimer = undefined;
+      if (!disposed) map.triggerRepaint();
+    }, delay);
+  };
+  const markShadowDirty = () => {
+    if (disposed) return;
+    shadowDirty = true;
     map.triggerRepaint();
   };
 
@@ -178,10 +239,12 @@ export function neighborhood(
         if (disposed) return;
         closeUpCtrl = createCloseUp(
           gl, map, origin, unit, sun, sites, plan,
-          local, localXY, blockVertex, compile, refresh,
+          local, localXY, blockVertex, compile,
+          () => scheduleRefresh(160),
+          markShadowDirty,
         );
         if (office) closeUpCtrl.setOffice(office);
-        refresh();
+        if (map.getZoom() > 16) refresh();
       },
       () => {
         closeUpLoading = false;
@@ -190,21 +253,19 @@ export function neighborhood(
   }
   const sourceChanged = (event: { sourceId?: string; sourceDataType?: string }) => {
     if (event.sourceId !== "city" || event.sourceDataType === "metadata") return;
-    markDirty();
-    clearTimeout(sourceTimer);
-    sourceTimer = setTimeout(() => {
-      if (!disposed) map.triggerRepaint();
-    }, 150);
+    scheduleRefresh(160);
   };
   const stop = onGroundChange(map, () => {
-    markDirty();
-    if (map.getZoom() >= 11.8) map.triggerRepaint();
+    if (map.getZoom() >= 11.8) scheduleRefresh(160);
+    else markDirty();
   });
   // Rotating around a landmark keeps the same footprint set.
   const moved = () => {
+    const zoom = map.getZoom();
+    if (zoom >= 15.6) ensureCloseUp();
     const c = map.getCenter();
     const [x, y] = localXY(c.lng, c.lat);
-    const closeUp = map.getZoom() > 16;
+    const closeUp = zoom > 16;
     if (
       closeUp !== wasCloseUp ||
       Math.hypot(x - centerX, y - centerY) > coverage * 0.2 ||
@@ -232,9 +293,9 @@ export function neighborhood(
     const zoom = map.getZoom();
     if (zoom > 16) {
       const { width, height, pixelsPerMeter } = map.transform;
-      return Math.min(600, Math.max(240, Math.max(width, height) / pixelsPerMeter));
+      return Math.min(440, Math.max(240, Math.max(width, height) / pixelsPerMeter));
     }
-    return Math.min(2400, shadowSpan() * 0.56);
+    return Math.min(1800, shadowSpan() * 0.52);
   }
 
   function rebuild() {
@@ -247,7 +308,8 @@ export function neighborhood(
     [centerX, centerY] = localXY(center.lng, center.lat);
     coverage = radius();
     if (closeUp) closeUpCtrl?.beginRebuild(ground);
-    const vertices: number[] = [];
+    const shells = makeGrid(centerX, centerY, coverage);
+    const details = closeUp ? makeGrid(centerX, centerY, coverage) : undefined;
     // At city scale, skip low 1-2 story sheds whose sub-pixel shadows add vertex
     // load without visual benefit; include them progressively on zoom-in.
     const minHeight = closeUp ? 3 : zoom < 13.5 ? 12 : zoom < 15 ? 8 : 5;
@@ -287,7 +349,8 @@ export function neighborhood(
         const z = (ground?.(at[0], at[1]) ?? 0) + top;
         const rings = polygon.map((r) => r.map(local));
         if (closeUp && height >= 4) closeUpCtrl?.addGlass(rings[0], z - height, z);
-        addShell(vertices, rings.map((r) => clampRing(r, edge)), z - height, z, tri);
+        const clamped = rings.map((r) => clampRing(r, edge));
+        shells.add(x, y, (v) => addShell(v, clamped, z - height, z, tri));
       }
     }
     if (!office || !closeUp) {
@@ -306,9 +369,9 @@ export function neighborhood(
           const lift = ground?.(centroid[0], centroid[1]) ?? 0;
           const mapped = rings.map((ring) => ring.map(local));
           if (!site.tenants.length) {
-            addShell(vertices, mapped, lift + base, lift + top, tri);
+            shells.add(x, y, (v) => addShell(v, mapped, lift + base, lift + top, tri));
           } else if (!closeUp) {
-            addRoof(vertices, mapped, lift + top + ROOF_CAP_M);
+            shells.add(x, y, (v) => addRoof(v, mapped, lift + top + ROOF_CAP_M));
           }
         }
       }
@@ -318,27 +381,60 @@ export function neighborhood(
       const { lng, lat } = new Mercator(origin.x + x * unit, origin.y + y * unit, 0).toLngLat();
       return ground(lng, lat);
     };
+    const paveVerts: number[] = [];
     if (closeUp) {
-      if (!closeUpCtrl) {
-        ensureCloseUp();
-        count = vertices.length / 8;
-        detailCount = 0;
-      } else {
-        ({ count, detailCount } = closeUpCtrl.append(
-          vertices, centerX, centerY, coverage, ground, terrain, quiet,
-        ));
-      }
-    } else {
-      count = vertices.length / 8;
-      detailCount = 0;
+      if (!closeUpCtrl) ensureCloseUp();
+      else closeUpCtrl.append(shells.add, details!.add, paveVerts, centerX, centerY, coverage, ground, terrain, quiet);
     }
     // Last in the buffer: the ground catches shadows and casts none.
+    const groundVerts: number[] = [];
     const halfSpan = lastSpan / 2;
     const step = closeUp ? 10 : Math.max(25, Math.round(halfSpan / 28));
-    addGround(vertices, centerX, centerY, halfSpan, step, terrain);
-    groundCount = vertices.length / 8 - count - detailCount;
+    addGround(groundVerts, centerX, centerY, halfSpan, step, terrain);
+
+    let totalFloats = groundVerts.length + paveVerts.length;
+    for (const c of shells.cells) if (c) totalFloats += c.v.length;
+    if (details) for (const c of details.cells) if (c) totalFloats += c.v.length;
+    const flat = new Float32Array(totalFloats);
+    let offset = 0;
+    shellRanges = [];
+    for (const c of shells.cells) {
+      if (!c || !c.v.length) continue;
+      const start = offset / 8;
+      flat.set(c.v, offset);
+      offset += c.v.length;
+      shellRanges.push({ start, end: offset / 8, min: c.min, max: c.max, lift: 0 });
+    }
+    if (paveVerts.length) {
+      const start = offset / 8;
+      flat.set(paveVerts, offset);
+      offset += paveVerts.length;
+      shellRanges.push({
+        start,
+        end: offset / 8,
+        min: [centerX - coverage, centerY - coverage, -5],
+        max: [centerX + coverage, centerY + coverage, 320],
+        lift: 0,
+      });
+    }
+    count = offset / 8;
+    detailRanges = [];
+    if (details) {
+      for (const c of details.cells) {
+        if (!c || !c.v.length) continue;
+        const start = offset / 8;
+        flat.set(c.v, offset);
+        offset += c.v.length;
+        detailRanges.push({ start, end: offset / 8, min: c.min, max: c.max, lift: 0 });
+      }
+    }
+    detailCount = offset / 8 - count;
+    shadowRanges = [...shellRanges, ...detailRanges];
+    flat.set(groundVerts, offset);
+    groundCount = groundVerts.length / 8;
+
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, flat, gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
     gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
@@ -367,12 +463,13 @@ export function neighborhood(
       office = site;
       closeUpCtrl?.setOffice(site);
       detailCount = 0;
+      detailRanges = [];
       if (wasCloseUp || map.getZoom() > 16) markDirty();
     },
     prepare(walls: SunMesh) {
       if (map.getZoom() < 11.8 || map.isMoving()) return;
       const lmVersion = sun.landmarkVersion ? sun.landmarkVersion() : sun.landmark().count;
-      if (!dirty && (!shadows || lmVersion === shadowVersion)) return;
+      if (!dirty && !shadowDirty && (!shadows || lmVersion === shadowVersion)) return;
       if (!map.isSourceLoaded("city")) return;
       if (dirty) {
         gl.bindVertexArray(vao);
@@ -381,24 +478,26 @@ export function neighborhood(
       }
       if (shadows) {
         const landmarkMeshes = sun.landmarks ? sun.landmarks() : [sun.landmark()];
-        const oldMesh = wasCloseUp ? closeUpCtrl?.oldMesh : undefined;
+        const oldMeshes = wasCloseUp && closeUpCtrl ? closeUpCtrl.oldMeshes() : [];
         shadows.render(
           Mercator.fromLngLat(map.getCenter()),
           [
             ...landmarkMeshes,
             walls,
-            { vao, count: count + detailCount, origin, scale: 1 },
-            ...(oldMesh ? [oldMesh] : []),
+            { vao, count: count + detailCount, ranges: shadowRanges, origin, scale: 1 },
+            ...oldMeshes,
           ],
           lastSpan,
         );
         shadowVersion = lmVersion;
+        shadowDirty = false;
         sun.bind = shadows.bind;
       }
     },
     draw(matrix: Float32Array, lamps?: Float32Array) {
       const zoom = map.getZoom();
       if (zoom < 11.8 || map.getPitch() < 1) return;
+      if (zoom >= 15.6) ensureCloseUp();
       gl.bindVertexArray(vao);
 
       if (count || detailCount || groundCount) {
@@ -417,16 +516,16 @@ export function neighborhood(
         gl.uniform1f(a.d, focused ? 0.18 : 1);
         if (sun.bind && groundCount)
           gl.drawArrays(gl.TRIANGLES, count + detailCount, groundCount);
-        if (count) gl.drawArrays(gl.TRIANGLES, 0, count);
-        if (detailCount && zoom > 16 && a === detailProg) {
-          closeUpCtrl?.drawDetail(count, detailCount, lamps);
+        if (shellRanges.length) drawRanges(gl, matrix, shellRanges, unit);
+        if (detailRanges.length && zoom > 16 && a === detailProg) {
+          closeUpCtrl?.drawDetail(() => drawRanges(gl, matrix, detailRanges, unit), lamps);
         }
       }
       gl.bindVertexArray(null);
       if (zoom > 16) closeUpCtrl?.drawOld(matrix, zoom, focused);
     },
     destroy() {
-      clearTimeout(sourceTimer);
+      clearTimeout(refreshTimer);
       closeUpCtrl?.destroy();
       disposed = true;
       shadows?.destroy();

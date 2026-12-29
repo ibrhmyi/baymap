@@ -23,6 +23,7 @@ import { piers } from "./harbor";
 import { viaduct } from "./viaduct";
 import {
   bindSunUniforms,
+  inFrame,
   releaseSunUnits,
   sunFragment,
   sunVertex,
@@ -40,9 +41,6 @@ import { bayFragment, bayVertex, LANDMARK_ORIGIN } from "./bay";
 import type { Point, Site } from "./catalog";
 import { glow } from "./glow";
 import { MODEL_NAMES, OFFICE_TOWERS } from "./sculpted";
-import { floorLights as tenantLights } from "./xray";
-
-export { LANDMARK_PINS, type LandmarkPin } from "./landmarkPins";
 
 // Multi-material procedural PBR-inspired WebGL2 shader with live color/monochrome toggle
 const solidVert = `#version 300 es
@@ -1927,25 +1925,6 @@ function appendModels(builder: GeoBuilder, models: typeof LANDMARK_BUILDERS) {
   return ranges;
 }
 
-// Test each landmark's box against the four sides of the camera frustum.
-// For each plane, the corner farthest inside is enough to reject a box.
-function inFrame(matrix: Float32Array, min: Vec3, max: Vec3, lift: number) {
-  for (let axis = 0; axis < 2; axis++) {
-    for (let sign = -1; sign <= 1; sign += 2) {
-      const x = matrix[3] + sign * matrix[axis];
-      const y = matrix[7] + sign * matrix[4 + axis];
-      const z = matrix[11] + sign * matrix[8 + axis];
-      const distance =
-        x * (x > 0 ? max[0] : min[0]) +
-        y * (y > 0 ? max[1] : min[1]) +
-        z * ((z > 0 ? max[2] : min[2]) + lift) +
-        matrix[15] + sign * matrix[12 + axis];
-      if (distance < 0) return false;
-    }
-  }
-  return true;
-}
-
 /**
  * What stands from the first frame on, in materials solidFrag has by itself.
  * The city pipeline needs only the landmark footprints: pier roofs sit on the
@@ -1990,6 +1969,7 @@ type ChunkMesh = {
   b0: Vec3;
   b1: Vec3;
   mz: number;
+  lod?: boolean;
   out?: string;
   on: boolean;
   dirty: boolean;
@@ -2000,6 +1980,7 @@ type OutskirtGroup = {
   min: Vec3;
   max: Vec3;
   minZoom?: number;
+  lod?: boolean;
   outline?: string;
   nearby?: (map: CityMap) => boolean;
   load: () => Promise<typeof LANDMARK_BUILDERS>;
@@ -2061,6 +2042,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     mz: number,
     out?: string,
     pd?: Float32Array,
+    lod?: boolean,
   ): ChunkMesh {
     const b0: Vec3 = [Infinity, Infinity, Infinity];
     const b1: Vec3 = [-Infinity, -Infinity, -Infinity];
@@ -2073,7 +2055,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     return {
       sv: null, sb: null, slb: null, sn, sl: new Float32Array(sn),
       lv: null, lb: null, llb: null, ln, ll: new Float32Array(ln),
-      r, b0, b1, mz, out, on: mz <= 0, dirty: true, pd,
+      r, b0, b1, mz, lod, out, on: mz <= 0, dirty: true, pd,
     };
   }
 
@@ -2155,21 +2137,21 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
 
   let stopGround: (() => void) | undefined;
   let shadowVersion = 1;
-  let lastShadowBump = 0;
   let shadowTimer: ReturnType<typeof setTimeout> | undefined;
+  let inFlightLoads = 0;
 
   function bumpShadow(immediate = false) {
     const bump = () => {
       shadowTimer = undefined;
       shadowVersion++;
-      lastShadowBump = performance.now();
       mapRef?.triggerRepaint();
     };
-    if (immediate || performance.now() - lastShadowBump >= 300) {
+    if (immediate && inFlightLoads === 0 && pendingBuilds.length === 0) {
       clearTimeout(shadowTimer);
       bump();
-    } else if (!shadowTimer) {
-      shadowTimer = setTimeout(bump, 260);
+    } else {
+      clearTimeout(shadowTimer);
+      shadowTimer = setTimeout(bump, inFlightLoads > 0 || pendingBuilds.length > 0 ? 320 : 120);
     }
   }
 
@@ -2245,6 +2227,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
   type PendingBuild = {
     models: typeof LANDMARK_BUILDERS;
     minZoom: number;
+    lod?: boolean;
     outline?: string;
     cx: number;
     cy: number;
@@ -2285,8 +2268,9 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     for (let i = 1; i < chunks.length; i++) {
       const c = chunks[i];
       if (c.mz > 0) {
-        const zl = effectiveZoom(cam, c.b0, c.b1);
-        const next = c.on ? zl >= c.mz - LOD_HYSTERESIS : zl >= c.mz;
+        const next = c.lod
+          ? (c.on ? effectiveZoom(cam, c.b0, c.b1) >= c.mz - LOD_HYSTERESIS : effectiveZoom(cam, c.b0, c.b1) >= c.mz)
+          : cam.z >= c.mz;
         if (next !== c.on) {
           c.on = next;
           changed = true;
@@ -2317,7 +2301,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     const pd = gr.some((r) => r.name === "Palace of Fine Arts")
       ? new Float32Array(sData)
       : undefined;
-    const chunk = makeChunk(gr, sn, ln, item.minZoom, item.outline, pd);
+    const chunk = makeChunk(gr, sn, ln, item.minZoom, item.outline, pd, item.lod);
     reliftChunk(chunk, mapRef ? groundOf(mapRef) : undefined);
     uploadChunkGl(gl, chunk, sData, lData);
     chunks.push(chunk);
@@ -2350,15 +2334,31 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
   const setHover = (id?: string) => light.set(id && MODEL_NAMES.get(id));
   let floorLights: WebGLUniformLocation | null = null;
   const towers = new Map<string, { height: number; lights: Float32Array }>();
+  let floorSeq = 0;
   function setFloors(sites: Site[], active?: string) {
-    towers.clear();
-    for (const site of sites) {
-      const tower = OFFICE_TOWERS.get(site.id);
-      if (!tower || !site.tenants.some(t => t.floors.length)) continue;
-      const lights = tenantLights(site, active);
-      towers.set(tower.name, { height: tower.occupiedHeight / site.floors, lights });
+    const seq = ++floorSeq;
+    const matches = sites
+      .map((site) => ({ site, tower: OFFICE_TOWERS.get(site.id) }))
+      .filter((e): e is { site: Site; tower: NonNullable<ReturnType<typeof OFFICE_TOWERS.get>> } =>
+        Boolean(e.tower && e.site.tenants.some((t) => t.floors.length)));
+    if (!matches.length) {
+      if (towers.size) {
+        towers.clear();
+        mapRef?.triggerRepaint();
+      }
+      return;
     }
-    mapRef?.triggerRepaint();
+    import("./xray").then(({ floorLights: tenantLights }) => {
+      if (seq !== floorSeq) return;
+      towers.clear();
+      for (const { site, tower } of matches) {
+        towers.set(tower.name, {
+          height: tower.occupiedHeight / site.floors,
+          lights: tenantLights(site, active),
+        });
+      }
+      mapRef?.triggerRepaint();
+    }, () => {});
   }
   const unit = MC.fromLngLat(LANDMARK_ORIGIN).meterInMercatorCoordinateUnits();
   function meters(point: Point): Point {
@@ -2489,6 +2489,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       // Reset any chunks/requests left over from a lost WebGL context.
       chunks.length = 1;
       pendingBuilds.length = 0;
+      inFlightLoads = 0;
       outskirts = makeOutskirts();
       for (const r of baseChunk.r) r.visible = true;
       lagoon = undefined;
@@ -2595,20 +2596,24 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
         if (group.requested || !inFrame(matrix, group.min, group.max, 0)) continue;
         const minZoom = group.minZoom ?? 0;
         if (minZoom > 0) {
-          if (effectiveZoom(cam, group.min, group.max) < minZoom) continue;
+          const zCheck = group.lod ? effectiveZoom(cam, group.min, group.max) : cam.z;
+          if (zCheck < minZoom) continue;
         } else if (group.nearby && !group.nearby(mapRef!)) {
           continue;
         }
         group.requested = true;
+        inFlightLoads++;
         const cx = (group.min[0] + group.max[0]) * 0.5;
         const cy = (group.min[1] + group.max[1]) * 0.5;
         Promise.all([group.load(), enrich()]).then(([models]) => {
+          inFlightLoads = Math.max(0, inFlightLoads - 1);
           if (!mapRef) return;
           if (models.length > 0) {
-            pendingBuilds.push({ models, minZoom, outline: group.outline, cx, cy });
+            pendingBuilds.push({ models, minZoom, lod: group.lod, outline: group.outline, cx, cy });
           }
           mapRef.triggerRepaint();
         }, () => {
+          inFlightLoads = Math.max(0, inFlightLoads - 1);
           // Retry on movement, without looping on an unavailable chunk.
           mapRef?.once("movestart", () => { group.requested = false; });
         });

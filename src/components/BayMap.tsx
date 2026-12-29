@@ -22,7 +22,8 @@ import {
 import { details, path, selectionAt, type Details } from "@/lib/view";
 import { home } from "@/lib/camera";
 import { buildingAnchor } from "@/lib/buildingAnchor";
-import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
+import type { LandmarkPin } from "@/lib/landmarkPins";
+import { LANDMARK_COUNT } from "@/lib/landmarkCount";
 import { City } from "./City";
 import type { Hiring } from "@/lib/schema";
 import { Age } from "./HiringSummary";
@@ -79,14 +80,24 @@ function matchesLocation(frame: Frame) {
   );
 }
 
-function landmarkHere() {
-  const id = new URLSearchParams(location.search).get("landmark");
-  return LANDMARK_PINS.find((lm) => lm.id === "lm-" + id);
+let cachedPins: LandmarkPin[] | undefined;
+function loadLandmarkPin(id: string | null): Promise<LandmarkPin | undefined> {
+  if (!id) return Promise.resolve(undefined);
+  const full = "lm-" + id;
+  if (cachedPins) return Promise.resolve(cachedPins.find((lm) => lm.id === full));
+  return import("@/lib/landmarkPins").then(
+    ({ LANDMARK_PINS }) => {
+      cachedPins = LANDMARK_PINS;
+      return LANDMARK_PINS.find((lm) => lm.id === full);
+    },
+    () => undefined,
+  );
 }
 
 function useStack(data?: Catalog, initial?: Details) {
   const stack = useRef<Frame[]>([{ selection: initial?.selection, scroll: 0 }]);
   const [frame, setFrame] = useState({ position: 0 });
+  const [landmarkLoading, setLandmarkLoading] = useState(false);
   const { position } = frame;
   function go(position: number) {
     setFrame({ position });
@@ -172,10 +183,14 @@ function useStack(data?: Catalog, initial?: Details) {
     delete document.documentElement.dataset.scene; // see layout.tsx
     window.history.replaceState({ ...window.history.state, bayIndex: 0 }, "");
     const query = new URLSearchParams(location.search);
-    const pin = landmarkHere();
-    if (pin && !initial) {
-      stack.current[0].landmark = pin;
-      go(0);
+    const lmId = !initial ? query.get("landmark") : null;
+    if (lmId) {
+      setLandmarkLoading(true);
+      void loadLandmarkPin(lmId).then((pin) => {
+        if (pin) stack.current[0].landmark = pin;
+        setLandmarkLoading(false);
+        go(0);
+      });
     }
     if (initial?.site && query.get("view") === "3d") {
       stack.current[0].immersive = true;
@@ -206,9 +221,11 @@ function useStack(data?: Catalog, initial?: Details) {
     // it from its address. Reloading would start the city over, and lose a
     // second Back pressed meanwhile.
     const target = data && selectionAt(data, location);
+    const lmId = target ? null : new URLSearchParams(location.search).get("landmark");
+    const cachedLm = lmId && cachedPins ? cachedPins.find((lm) => lm.id === "lm-" + lmId) : undefined;
     const found: Frame = {
       selection: target ?? undefined,
-      landmark: target ? undefined : landmarkHere(),
+      landmark: cachedLm,
       immersive: new URLSearchParams(location.search).get("view") === "3d",
       scroll: 0,
     };
@@ -238,6 +255,7 @@ function useStack(data?: Catalog, initial?: Details) {
   return {
     selection,
     landmark,
+    landmarkLoading,
     immersive,
     inspect,
     visit,
@@ -253,6 +271,7 @@ export function BayMap({ initial }: { initial?: Details }) {
   const [data, setData] = useState<Catalog>();
   const {
     landmark,
+    landmarkLoading,
     immersive,
     inspect,
     visit,
@@ -620,7 +639,7 @@ export function BayMap({ initial }: { initial?: Details }) {
           {landmark || office ? "Loading 3D view…" : "Loading the city…"}
         </div>
       )}
-      {data && (
+      {data && !landmarkLoading && (
         <City
           data={data}
           selection={selection}
@@ -684,7 +703,7 @@ export function BayMap({ initial }: { initial?: Details }) {
         setFilters={changeFilters}
         sidebarOpen={!collapsed}
         onToggleSidebar={toggle}
-        count={landmarksMode ? LANDMARK_PINS.length : rows.length}
+        count={landmarksMode ? LANDMARK_COUNT : rows.length}
       />
       <div
         className={

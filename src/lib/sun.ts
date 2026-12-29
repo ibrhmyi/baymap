@@ -133,10 +133,70 @@ export type SunMesh = {
   origin: { x: number; y: number };
   // Metres per vertex coordinate, including the terrain lift.
   scale: number;
+  // Constant terrain lift for VAOs without a per-vertex lift buffer.
+  lift?: number;
   // Landmarks span the entire city. Only draw a range if its projected
   // bounds intersect the local shadow texture.
   ranges?: SunRange[];
 };
+
+/** 6-plane view-frustum test for an axis-aligned box in local units (optionally scaled). */
+export function inFrame(
+  m: Float32Array,
+  min: readonly number[],
+  max: readonly number[],
+  lift = 0,
+  scale = 1,
+) {
+  for (let a = 0; a < 3; a++) {
+    for (let s = -1; s <= 1; s += 2) {
+      const x = m[3] + s * m[a];
+      const y = m[7] + s * m[4 + a];
+      const z = m[11] + s * m[8 + a];
+      const d =
+        (x * (x > 0 ? max[0] : min[0]) +
+          y * (y > 0 ? max[1] : min[1]) +
+          z * ((z > 0 ? max[2] : min[2]) + lift)) *
+          scale +
+        m[15] +
+        s * m[12 + a];
+      if (d < 0) return false;
+    }
+  }
+  return true;
+}
+
+/** Frustum-cull spatial ranges and batch contiguous visible runs into minimal drawArrays calls. */
+export function drawRanges(
+  gl: WebGL2RenderingContext,
+  m: Float32Array,
+  ranges: SunRange[],
+  scale = 1,
+  skip?: { start: number; end: number },
+) {
+  let runStart = -1;
+  let runEnd = -1;
+  const emit = (s: number, e: number) => {
+    if (e <= s) return;
+    if (runStart >= 0 && s !== runEnd) {
+      gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
+      runStart = -1;
+    }
+    if (runStart < 0) runStart = s;
+    runEnd = e;
+  };
+  for (let i = 0; i < ranges.length; i++) {
+    const r = ranges[i];
+    if (r.end <= r.start || !inFrame(m, r.min, r.max, r.lift, scale)) continue;
+    if (skip && skip.start < r.end && skip.end > r.start) {
+      emit(r.start, skip.start);
+      emit(skip.end, r.end);
+    } else {
+      emit(r.start, r.end);
+    }
+  }
+  if (runStart >= 0) gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
+}
 
 // One shadow texture per map, shared by the three materials. The
 // neighborhood creates it on zoom-in and releases it with the layer.

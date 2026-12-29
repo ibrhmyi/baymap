@@ -3,7 +3,7 @@ import type { Point, Site } from "./catalog";
 import { facadeGrid, ROOF_CAP_M } from "./colors";
 import { designs } from "./oldDesigns";
 import { roofParts } from "./roofs";
-import { sunFragment, sunVertex, type SunMesh, type Sunlight } from "./sun";
+import { inFrame, sunFragment, sunVertex, type SunMesh, type Sunlight } from "./sun";
 
 /**
  * San Francisco's old commercial fronts, built in the round: brick piers,
@@ -360,6 +360,7 @@ const vertex = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec2 grid;
 layout(location=2) in vec3 material; // colour or sash, skin, which way it faces
+layout(location=4) in float lift;
 ${sunVertex}
 uniform mat4 projection;
 uniform float unit;
@@ -371,11 +372,12 @@ flat out vec3 normal;
 void main() {
   float turn = material.z;
   normal = turn > 7.5 ? vec3(0.,0.,-1.) : turn > 6.5 ? vec3(0.,0.,1.) : vec3(cos(turn),sin(turn),0.);
+  vec3 pos = vec3(position.xy, position.z + lift);
   // Look a wall's shadow up a little off its own face, or it speckles itself.
-  ray = projectSun(position+.4*normal);
-  gl_Position = projection*vec4(position*unit,1.);
+  ray = projectSun(pos+.4*normal);
+  gl_Position = projection*vec4(pos*unit,1.);
   gl_Position.z -= .000045*gl_Position.w;
-  toEye = eye-position;
+  toEye = eye-pos;
   uv = grid;
   style = material;
 }`;
@@ -512,6 +514,35 @@ void main() {
 }`;
 
 type Placed = { site: Site; lift: number; open: boolean };
+type FrontEntry = {
+  vao: WebGLVertexArrayObject | null;
+  buffer: WebGLBuffer | null;
+  count: number;
+  min: [number, number, number];
+  max: [number, number, number];
+};
+type ActiveItem = Placed & {
+  key: string;
+  min: [number, number, number];
+  max: [number, number, number];
+};
+
+function siteBounds(site: Site, local: (point: number[]) => Point): [[number, number, number], [number, number, number]] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const ring =
+    site.footprint.type === "Polygon"
+      ? site.footprint.coordinates[0]
+      : site.footprint.coordinates[0][0];
+  for (let i = 0; i < ring.length; i++) {
+    const [x, y] = local(ring[i]);
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  const top = Math.max(site.displayHeightM ?? site.heightM ?? 30, 12) + 8;
+  return [[x0 - 3, y0 - 3, -1], [x1 + 3, y1 + 3, top]];
+}
 
 /** Draws the designed fronts near the camera, each on its own ground. */
 export function oldFronts(
@@ -520,71 +551,151 @@ export function oldFronts(
   unit: number,
   local: (point: number[]) => Point,
   compile: (gl: WebGL2RenderingContext, vs: string, fs: string, name: string) => WebGLProgram | undefined,
+  onBuilt?: () => void,
+  onPending?: () => void,
 ) {
   const program = compile(gl, vertex, fragment, "old fronts");
   if (!program) return;
-  const vao = gl.createVertexArray();
-  const buffer = gl.createBuffer();
   const at = Object.fromEntries(["projection", "unit", "eye", "shown", "daylight"]
     .map((name) => [name, gl.getUniformLocation(program, name)]));
-  const meshes = new Map<string, Float32Array>();
+  const entries = new Map<string, FrontEntry>();
+  const coarse = new Map<string, [[number, number, number], [number, number, number]]>();
+  let active: ActiveItem[] = [];
   let key = "";
-  const mesh: SunMesh = { vao, count: 0, origin, scale: 1 };
-  /** The opened building comes last, and keeps the sun when the rest lose it. */
-  let near = 0;
+  const shadowStub: SunMesh = { vao: null, count: 0, origin, scale: 1 };
 
-  return {
-    mesh,
-    place(sites: Placed[]) {
-      const next = sites.map(({ site, lift, open }) => `${site.id} ${lift.toFixed(2)} ${open}`).join();
-      if (next === key) return;
-      key = next;
-      const parts = [...sites].sort((a, b) => Number(a.open) - Number(b.open)).map(({ site, lift, open }) => {
-        const name = site.id + open;
-        let built = meshes.get(name);
-        if (!built) meshes.set(name, built = frontMesh(site, local, open));
-        return { built, lift, open };
-      });
-      const all = new Float32Array(parts.reduce((n, { built }) => n + built.length, 0));
-      let offset = 0;
-      near = 0;
-      for (const { built, lift, open } of parts) {
-        all.set(built, offset);
-        for (let i = offset + 2; i < offset + built.length; i += 8) all[i] += lift;
-        offset += built.length;
-        if (open) near += built.length / 8;
-      }
-      mesh.count = all.length / 8;
+  function buildEntry(item: ActiveItem): FrontEntry {
+    const data = frontMesh(item.site, local, item.open);
+    const count = data.length / 8;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity;
+    let x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < data.length; i += 8) {
+      const x = data[i], y = data[i + 1], z = data[i + 2];
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (z < z0) z0 = z;
+      if (z > z1) z1 = z;
+    }
+    const vao = count ? gl.createVertexArray() : null;
+    const buffer = count ? gl.createBuffer() : null;
+    if (vao && buffer) {
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, all, gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
       gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
       gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
       for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
       gl.bindVertexArray(null);
+    }
+    const entry: FrontEntry = {
+      vao,
+      buffer,
+      count,
+      min: count ? [x0, y0, z0] : item.min,
+      max: count ? [x1, y1, z1] : item.max,
+    };
+    entries.set(item.key, entry);
+    return entry;
+  }
+
+  return {
+    meshes(): SunMesh[] {
+      const out: SunMesh[] = [];
+      for (const item of active) {
+        const entry = entries.get(item.key);
+        if (!entry?.vao || !entry.count) continue;
+        out.push({
+          vao: entry.vao,
+          count: entry.count,
+          origin,
+          scale: 1,
+          lift: item.lift,
+          ranges: [{ start: 0, end: entry.count, min: entry.min, max: entry.max, lift: item.lift }],
+        });
+      }
+      return out;
+    },
+    place(sites: Placed[]) {
+      const next = sites.map(({ site, lift, open }) => `${site.id} ${lift.toFixed(2)} ${open}`).join();
+      if (next === key) return;
+      key = next;
+      active = [...sites]
+        .sort((a, b) => Number(a.open) - Number(b.open))
+        .map(({ site, lift, open }) => {
+          const itemKey = site.id + (open ? "1" : "0");
+          const entry = entries.get(itemKey);
+          let bounds = coarse.get(site.id);
+          if (!bounds) coarse.set(site.id, (bounds = siteBounds(site, local)));
+          return {
+            site,
+            lift,
+            open,
+            key: itemKey,
+            min: entry ? entry.min : bounds[0],
+            max: entry ? entry.max : bounds[1],
+          };
+        });
     },
     draw(matrix: Float32Array, eye: number[], shown: number, daylight: number, sun: Sunlight) {
-      if (!mesh.count || !shown) return;
-      gl.useProgram(program);
-      sun.bind?.(program, mesh);
-      gl.uniformMatrix4fv(at.projection, false, matrix);
-      gl.uniform1f(at.unit, unit);
-      gl.uniform3fv(at.eye, eye);
-      gl.uniform1f(at.shown, shown);
-      gl.bindVertexArray(vao);
-      gl.depthMask(true);
-      gl.uniform1f(at.daylight, daylight);
-      gl.drawArrays(gl.TRIANGLES, 0, mesh.count - near);
-      gl.uniform1f(at.daylight, 1);
-      if (near) gl.drawArrays(gl.TRIANGLES, mesh.count - near, near);
-      gl.depthMask(false);
-      gl.bindVertexArray(null);
+      if (!active.length || !shown) return;
+      const start = performance.now();
+      let builtAny = false;
+      let deferred = false;
+      let boundProgram = false;
+      let lastDaylight = -1;
+      for (const item of active) {
+        let entry = entries.get(item.key);
+        const min = entry ? entry.min : item.min;
+        const max = entry ? entry.max : item.max;
+        if (!inFrame(matrix, min, max, item.lift, unit)) continue;
+        if (!entry) {
+          if (!item.open && builtAny && performance.now() - start >= 10) {
+            deferred = true;
+            continue;
+          }
+          entry = buildEntry(item);
+          item.min = entry.min;
+          item.max = entry.max;
+          builtAny = true;
+        }
+        if (!entry.vao || !entry.count) continue;
+        if (!boundProgram) {
+          gl.useProgram(program);
+          sun.bind?.(program, shadowStub);
+          gl.uniformMatrix4fv(at.projection, false, matrix);
+          gl.uniform1f(at.unit, unit);
+          gl.uniform3fv(at.eye, eye);
+          gl.uniform1f(at.shown, shown);
+          gl.depthMask(true);
+          boundProgram = true;
+        }
+        const dl = item.open ? 1 : daylight;
+        if (dl !== lastDaylight) {
+          gl.uniform1f(at.daylight, dl);
+          lastDaylight = dl;
+        }
+        gl.bindVertexArray(entry.vao);
+        gl.vertexAttrib1f(4, item.lift);
+        gl.drawArrays(gl.TRIANGLES, 0, entry.count);
+      }
+      if (boundProgram) {
+        gl.vertexAttrib1f(4, 0);
+        gl.depthMask(false);
+        gl.bindVertexArray(null);
+      }
+      if (builtAny) onBuilt?.();
+      if (deferred) onPending?.();
     },
     destroy() {
       gl.deleteProgram(program);
-      gl.deleteVertexArray(vao);
-      gl.deleteBuffer(buffer);
+      for (const entry of entries.values()) {
+        if (entry.vao) gl.deleteVertexArray(entry.vao);
+        if (entry.buffer) gl.deleteBuffer(entry.buffer);
+      }
+      entries.clear();
     },
   };
 }

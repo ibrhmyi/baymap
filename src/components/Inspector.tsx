@@ -2,13 +2,59 @@ import { useState, useEffect, useMemo } from "react";
 import { ArrowUpRight, ChevronRight, MapPin, Search } from "lucide-react";
 import { base, tenancyAt, type Catalog } from "@/lib/catalog";
 import { officePhotos } from "@/lib/officePhotos";
-import { category, floorLabel, occupied, stageOf, UNCONFIRMED, type Details } from "@/lib/view";
+import { category, floorLabel, occupied, stageOf, UNCONFIRMED, type BuildingSummary, type Details } from "@/lib/view";
+import { floorHex } from "@/lib/xray";
 import { Logo, Row, type Select } from "./Explore";
-import { FloorStack, Chip } from "./ui";
+import { Chip } from "./ui";
 import type { Org, Source, Hiring } from "@/lib/schema";
 import { HiringBlock } from "./Hiring";
 import { SUGGEST_EDIT_URL } from "@/lib/brand";
 import { isBigCompany } from "./CommandBar";
+
+function FloorStack({
+  site,
+  active,
+}: {
+  site: BuildingSummary;
+  active?: string;
+}) {
+  const bars = Math.min(40, site.floors);
+  const height = Math.min(7, 104 / bars);
+  return (
+    <svg
+      aria-label={site.floors + " floors"}
+      role="img"
+      width="56"
+      height={Math.max(32, height * bars)}
+      viewBox={"0 0 56 " + height * bars}
+    >
+      {Array.from({ length: bars }, (_, i) => {
+        const levels = Array.from({ length: site.floors }, (_, f) => f + 1).filter(
+          (f) => Math.floor(((f - 1) * bars) / site.floors) === i,
+        );
+        const lit = site.tenants.some(
+          (t) =>
+            t.orgId === active &&
+            levels.some((f) => occupied(t, site.floors).includes(f)),
+        );
+        const fill = lit
+          ? "#fff"
+          : (levels.map((f) => floorHex(site.tenants, f)).find(Boolean) ?? "#4a4a4a");
+        return (
+          <rect
+            key={i}
+            x={lit ? 6 : 1}
+            width="48"
+            y={(bars - i - 1) * height}
+            height={height * 0.68}
+            rx="0.8"
+            fill={fill}
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
 function sourceDate(s: Source) {
   return new Date(s.checkedAt).toLocaleString("en-US", {

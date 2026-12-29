@@ -124,8 +124,10 @@ export function shadowMap(
         if (!mesh.vao || !mesh.count) continue;
         frame(depth, mesh);
         gl.bindVertexArray(mesh.vao);
+        if (mesh.lift !== undefined) gl.vertexAttrib1f(4, mesh.lift);
         if (!mesh.ranges) {
           gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+          if (mesh.lift !== undefined) gl.vertexAttrib1f(4, 0);
           continue;
         }
         const half = span / (2 * mesh.scale);
@@ -153,6 +155,7 @@ export function shadowMap(
           runEnd = r.end;
         }
         if (runStart >= 0) gl.drawArrays(gl.TRIANGLES, runStart, runEnd - runStart);
+        if (mesh.lift !== undefined) gl.vertexAttrib1f(4, 0);
       }
       gl.bindVertexArray(null);
       gl.disable(gl.POLYGON_OFFSET_FILL);

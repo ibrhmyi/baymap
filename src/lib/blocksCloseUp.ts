@@ -16,7 +16,7 @@ import {
   type Sunlight,
   type SunMesh,
 } from "./sun";
-import { polygonCentroid, type groundOf } from "./terrain";
+import { groundOf, polygonCentroid } from "./terrain";
 import { thirdStreet } from "./thirdStreet";
 import { DRESSED, isDrawn } from "./character";
 
@@ -42,6 +42,8 @@ export function bindBlockProgram(gl: WebGL2RenderingContext, p: WebGLProgram): B
   };
 }
 
+export type AddBucket = (x: number, y: number, fn: (v: number[]) => void) => void;
+
 export function createCloseUp(
   gl: WebGL2RenderingContext,
   map: CityMap,
@@ -60,6 +62,7 @@ export function createCloseUp(
     name: string,
   ) => WebGLProgram | undefined,
   onDirty: () => void,
+  onShadowDirty: () => void,
 ) {
   const compiled = compile(gl, blockVertex, blockDetailFragment, "neighborhood");
   const prog = compiled ? bindBlockProgram(gl, compiled) : undefined;
@@ -73,6 +76,18 @@ export function createCloseUp(
   let loading = false;
   let oldLoading = false;
   let disposed = false;
+  let shadowTimer: ReturnType<typeof setTimeout> | undefined;
+  let lastDress:
+    | { centerX: number; centerY: number; coverage: number; quiet: Set<string> }
+    | undefined;
+
+  const scheduleShadow = () => {
+    if (disposed || shadowTimer) return;
+    shadowTimer = setTimeout(() => {
+      shadowTimer = undefined;
+      if (!disposed) onShadowDirty();
+    }, 240);
+  };
 
   function loadOffice() {
     if (!office || loading || detail || disposed) return;
@@ -97,13 +112,15 @@ export function createCloseUp(
     coverage: number,
     quiet: Set<string>,
   ) {
+    lastDress = { centerX, centerY, coverage, quiet };
+    const reach = Math.min(coverage, 420);
     const near = sites.filter((site) => {
       if (!DRESSED.has(site.id) || quiet.has(site.id)) return false;
       if (site === office && isDrawn(site.id)) return false;
       const [x, y] = localXY(site.center[0], site.center[1]);
       return (
         site === office ||
-        (Math.abs(x - centerX) < coverage && Math.abs(y - centerY) < coverage)
+        (Math.abs(x - centerX) < reach && Math.abs(y - centerY) < reach)
       );
     });
     if (old) {
@@ -126,8 +143,26 @@ export function createCloseUp(
       import("./oldFronts").then(
         (module) => {
           if (disposed) return;
-          old = module.oldFronts(gl, origin, unit, local, compile);
-          onDirty();
+          old = module.oldFronts(
+            gl,
+            origin,
+            unit,
+            local,
+            compile,
+            scheduleShadow,
+            () => !disposed && map.triggerRepaint(),
+          );
+          if (lastDress && map.getZoom() > 16) {
+            // Dress directly without forcing a full blocks.ts VBO rebuild.
+            dress(
+              groundOf(map),
+              lastDress.centerX,
+              lastDress.centerY,
+              lastDress.coverage,
+              lastDress.quiet,
+            );
+            map.triggerRepaint();
+          }
         },
         () => {
           oldLoading = false;
@@ -142,8 +177,8 @@ export function createCloseUp(
     get reflections() {
       return ready && ready === office ? glass : undefined;
     },
-    get oldMesh(): SunMesh | undefined {
-      return old?.mesh;
+    oldMeshes(): SunMesh[] {
+      return old ? old.meshes() : [];
     },
     setOffice(site: Site | undefined) {
       office = site;
@@ -159,7 +194,9 @@ export function createCloseUp(
       if (office) glass?.add(ring, bottom, top);
     },
     append(
-      vertices: number[],
+      addShellBucket: AddBucket,
+      addDetailBucket: AddBucket,
+      paveVerts: number[],
       centerX: number,
       centerY: number,
       coverage: number,
@@ -167,7 +204,7 @@ export function createCloseUp(
       terrain: (x: number, y: number) => number,
       quiet: Set<string>,
     ) {
-      const stand = (mesh: number[], lift: number, near = 0) => {
+      const stand = (vertices: number[], mesh: number[], lift: number, near = 0) => {
         for (let i = 0; i < mesh.length; i += 8) {
           vertices.push(
             mesh[i], mesh[i + 1], mesh[i + 2] + lift,
@@ -178,34 +215,34 @@ export function createCloseUp(
       };
       const campus =
         office && [foundrySquare, thirdStreet].find((group) => group.has(office!.id));
-      const roofs = sites
-        .filter((site) => {
-          const [x, y] = localXY(site.center[0], site.center[1]);
-          return (
-            site !== office &&
-            !campus?.has(site.id) &&
-            site.tenants.length &&
-            !quiet.has(site.id) &&
-            !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) &&
-            Math.abs(x - centerX) < coverage &&
-            Math.abs(y - centerY) < coverage
-          );
-        })
-        .flatMap((site) => {
-          let mesh = meshes.get(site);
-          if (!mesh) {
-            mesh = roofMesh(site, roofParts(site, local), plan?.roofs[site.id]?.marks ?? []);
-            meshes.set(site, mesh);
-          }
-          return mesh.map((part) => ({ mesh: part, lift: ground?.(...part.at) ?? 0 }));
-        });
-      for (const { mesh, lift } of roofs) stand(mesh.light, lift);
-      pavement.draw(vertices, centerX, centerY, coverage, terrain);
-      const count = vertices.length / 8;
-      for (const { mesh, lift } of roofs) stand(mesh.solid, lift);
+      const reach = Math.min(coverage, 420);
+      for (const site of sites) {
+        if (
+          site === office ||
+          campus?.has(site.id) ||
+          !site.tenants.length ||
+          quiet.has(site.id) ||
+          SCULPTED_MONUMENT_BUILDING_IDS.has(site.id)
+        ) continue;
+        const [x, y] = localXY(site.center[0], site.center[1]);
+        if (Math.abs(x - centerX) >= reach || Math.abs(y - centerY) >= reach) continue;
+        let mesh = meshes.get(site);
+        if (!mesh) {
+          mesh = roofMesh(site, roofParts(site, local), plan?.roofs[site.id]?.marks ?? []);
+          meshes.set(site, mesh);
+        }
+        for (const part of mesh) {
+          const lift = ground?.(...part.at) ?? 0;
+          if (part.light.length) addShellBucket(x, y, (v) => stand(v, part.light, lift));
+          if (part.solid.length) addDetailBucket(x, y, (v) => stand(v, part.solid, lift));
+        }
+      }
+      pavement.draw(paveVerts, centerX, centerY, coverage, terrain);
       if (office && detail) {
-        if (!OFFICE_TOWERS.has(office.id))
-          detail.addOfficeDetail(vertices, office, local, ground);
+        const [ox, oy] = localXY(office.center[0], office.center[1]);
+        if (!OFFICE_TOWERS.has(office.id)) {
+          addDetailBucket(ox, oy, (v) => detail!.addOfficeDetail(v, office!, local, ground));
+        }
         if (
           !OFFICE_TOWERS.has(office.id) &&
           !SCULPTED_MONUMENT_BUILDING_IDS.has(office.id) &&
@@ -217,17 +254,21 @@ export function createCloseUp(
             plan?.roofs[office.id]?.marks ?? [],
             true,
           )) {
-            stand(solid, ground?.(...at) ?? 0, 1);
+            if (solid.length) {
+              const lift = ground?.(...at) ?? 0;
+              addDetailBucket(ox, oy, (v) => stand(v, solid, lift, 1));
+            }
           }
         }
         if (campus) {
           for (const neighbor of sites) {
-            if (neighbor !== office && campus.has(neighbor.id))
-              detail.addOfficeDetail(vertices, neighbor, local, ground, false);
+            if (neighbor !== office && campus.has(neighbor.id)) {
+              const [nx, ny] = localXY(neighbor.center[0], neighbor.center[1]);
+              addDetailBucket(nx, ny, (v) => detail!.addOfficeDetail(v, neighbor, local, ground, false));
+            }
           }
         }
       }
-      return { count, detailCount: vertices.length / 8 - count };
     },
     finishRebuild(
       ground: ReturnType<typeof groundOf>,
@@ -243,13 +284,13 @@ export function createCloseUp(
     clearReady() {
       ready = undefined;
     },
-    drawDetail(count: number, detailCount: number, lamps?: Float32Array) {
+    drawDetail(drawFn: () => void, lamps?: Float32Array) {
       if (!prog) return;
       const grid = lamps && ready && facadeGrid(ready);
       if (grid) gl.uniform4fv(prog.l, lamps);
       gl.uniform2f(prog.s, grid ? grid.storey : 0, grid ? grid.floors : 0);
       gl.depthMask(true);
-      gl.drawArrays(gl.TRIANGLES, count, detailCount);
+      drawFn();
       gl.depthMask(false);
     },
     drawOld(matrix: Float32Array, zoom: number, focused: boolean) {
@@ -264,6 +305,7 @@ export function createCloseUp(
       );
     },
     destroy() {
+      clearTimeout(shadowTimer);
       disposed = true;
       map.off("moveend", loadOffice);
       old?.destroy();
