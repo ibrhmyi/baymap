@@ -1,12 +1,12 @@
 import type { landmarks3d } from "./landmarks3d";
-import { sunVertex, sunFragment } from "./sun";
+import { bindSunUniforms, drawRanges, sunVertex, sunFragment, type SunRange } from "./sun";
 import type {
   CustomLayerInterface,
   Map as CityMap,
   MercatorCoordinate,
 } from "maplibre-gl";
 import type { Site } from "./catalog";
-import { floorLights } from "./xray";
+import type { createHalo } from "./halo";
 import { foldingPanels, thirdStreet } from "./thirdStreet";
 import { FACADE_ORIGIN, type RoofPlan } from "./rooftops";
 import type { roofLogos } from "./roofLogos";
@@ -23,7 +23,7 @@ import {
 // Buildings rendered as bespoke sculpted 3D monuments in landmarks3d.ts
 import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
 import { glow } from "./glow";
-import { groundOf, onGroundChange, polygonCentroid } from "./terrain";
+import { groundOf, mercXY, onGroundChange, polygonCentroid } from "./terrain";
 export { SCULPTED_MONUMENT_BUILDING_IDS };
 
 // Pass 1: Enhanced Architectural Dusk Glass Curtain Walls
@@ -239,6 +239,7 @@ function createProgram(gl: GL, vert: string, frag: string, label: string) {
     gl.deleteProgram(program);
     return undefined;
   }
+  bindSunUniforms(gl, program);
   return program;
 }
 
@@ -255,11 +256,14 @@ export function facades(
   const wallVerts: number[] = [];
   const wallBays: number[] = [];
   /** Vertex runs that stand on one patch of ground, and where it is. */
-  const wallGround: { start: number; end: number; at: [number, number] }[] = [];
+  const wallGround: { start: number; end: number; at: [number, number]; cell: number }[] = [];
+  type WallCell = SunRange & { baseMinZ: number; baseMaxZ: number };
+  const wallCells: WallCell[] = [];
   const siteRanges: {
     site: Site;
     start: number;
     end: number;
+    glowHex: string;
     bands: {
       start: number;
       end: number;
@@ -267,16 +271,25 @@ export function facades(
     }[];
   }[] = [];
 
-  function addWalls(rings: number[][][], base: number, top: number, storey: number, displayFloors: number, siteId?: string) {
+  function addWalls(
+    rings: number[][][],
+    base: number,
+    top: number,
+    storey: number,
+    displayFloors: number,
+    cellIndex: number,
+    siteId?: string,
+  ) {
     const north = siteId ? thirdStreet.get(siteId)?.north : undefined;
     // The rounded GeoJSON shell can protrude through a long factory
     // window. Set the sash out from the shell, behind the concrete piers.
     const sash = siteId === BATTERY_WORKS || siteId === PLOW_WORKS ||
       siteId === SECOND || siteId === MINNA || siteId === PHELAN || siteId === MONADNOCK ? 0.19 * unit : 0;
     const from = wallVerts.length / 7;
-    const ring = rings[0].map(([lng, lat]) =>
-      Mercator.fromLngLat([lng, lat]),
-    );
+    const ring = rings[0].map(([lng, lat]) => {
+      const [x, y] = mercXY(lng, lat);
+      return { x, y };
+    });
     for (let i = 1; i < ring.length; i++) {
       const a = ring[i - 1],
         b = ring[i];
@@ -339,12 +352,38 @@ export function facades(
       start: from,
       end: wallVerts.length / 7,
       at: polygonCentroid(rings),
+      cell: cellIndex,
     });
   }
 
-  for (const site of sites) {
-    // Without a company a building is part of the plain city: no glass.
-    if (!site.tenants.length || SCULPTED_MONUMENT_BUILDING_IDS.has(site.id)) continue;
+  // Sort sites into ~200 m spatial cells so facades, fronts, and shadowMap
+  // can frustum-cull and shadow-cull contiguous vertex runs.
+  const cellKeyOf = (s: Site) =>
+    Math.floor((s.center[1] + 90) / 0.0018) * 100000 + Math.floor((s.center[0] + 180) / 0.0022);
+  const orderedSites = sites
+    .filter((s) => s.tenants.length > 0 && !SCULPTED_MONUMENT_BUILDING_IDS.has(s.id))
+    .sort((a, b) => cellKeyOf(a) - cellKeyOf(b));
+
+  let activeCellKey = -1;
+  let activeCell: WallCell | undefined;
+
+  for (const site of orderedSites) {
+    const key = cellKeyOf(site);
+    if (key !== activeCellKey) {
+      activeCellKey = key;
+      const start = wallVerts.length / 7;
+      activeCell = {
+        start,
+        end: start,
+        min: [Infinity, Infinity, Infinity],
+        max: [-Infinity, -Infinity, -Infinity],
+        lift: 0,
+        baseMinZ: Infinity,
+        baseMaxZ: -Infinity,
+      };
+      wallCells.push(activeCell);
+    }
+    const cellIdx = wallCells.length - 1;
     const start = wallVerts.length / 7;
     const polygons =
       site.footprint.type === "Polygon"
@@ -373,10 +412,10 @@ export function facades(
         const top = Math.min(piece.top, hi);
         if (top - base < 0.05) continue;
         for (const rings of piece.polygons) {
-          addWalls(rings, base, top, storey, displayFloors, site.id);
+          addWalls(rings, base, top, storey, displayFloors, cellIdx, site.id);
           if (site.id === PHELAN || site.id === MONADNOCK) {
             for (const court of rings.slice(1))
-              addWalls([court], base, top, storey, displayFloors, site.id);
+              addWalls([court], base, top, storey, displayFloors, cellIdx, site.id);
           }
         }
       }
@@ -405,7 +444,30 @@ export function facades(
         });
       }
     }
-    siteRanges.push({ site, start, end: wallVerts.length / 7, bands });
+    const end = wallVerts.length / 7;
+    if (activeCell && end > start) {
+      activeCell.end = end;
+      const mn = activeCell.min;
+      const mx = activeCell.max;
+      for (let i = start * 7; i < end * 7; i += 7) {
+        const vx = wallVerts[i], vy = wallVerts[i + 1], vz = wallVerts[i + 2];
+        if (vx < mn[0]) mn[0] = vx;
+        if (vx > mx[0]) mx[0] = vx;
+        if (vy < mn[1]) mn[1] = vy;
+        if (vy > mx[1]) mx[1] = vy;
+        if (vz < activeCell.baseMinZ) activeCell.baseMinZ = vz;
+        if (vz > activeCell.baseMaxZ) activeCell.baseMaxZ = vz;
+      }
+      mn[2] = activeCell.baseMinZ;
+      mx[2] = activeCell.baseMaxZ;
+    }
+    siteRanges.push({
+      site,
+      start,
+      end,
+      glowHex: pal.glowHex,
+      bands,
+    });
   }
 
   // Only companies' buildings get facades. The rest of the city is a quiet
@@ -420,20 +482,44 @@ export function facades(
   }
 
   const wallLift = new Float32Array(wallVertCount);
-  let liftDirty = true;
+  let liftDirty = false;
+  const cellMinLift = new Float32Array(wallCells.length);
+  const cellMaxLift = new Float32Array(wallCells.length);
   /** Stand every wall and logo on the ground under its building. */
   function relift() {
     const ground = map && groundOf(map);
-    for (const { start, end, at } of wallGround)
-      wallLift.fill(ground ? ground(at[0], at[1]) * unit : 0, start, end);
+    cellMinLift.fill(Infinity);
+    cellMaxLift.fill(-Infinity);
+    let changed = false;
+    for (const { start, end, at, cell } of wallGround) {
+      const val = ground ? ground(at[0], at[1]) * unit : 0;
+      if (val < cellMinLift[cell]) cellMinLift[cell] = val;
+      if (val > cellMaxLift[cell]) cellMaxLift[cell] = val;
+      if (end > start && Math.abs(wallLift[start] - val) > 1e-9) {
+        wallLift.fill(val, start, end);
+        changed = true;
+      }
+    }
+    for (let i = 0; i < wallCells.length; i++) {
+      const c = wallCells[i];
+      if (cellMinLift[i] < Infinity) {
+        c.min[2] = c.baseMinZ + cellMinLift[i];
+        c.max[2] = c.baseMaxZ + cellMaxLift[i];
+      }
+    }
     logos?.relift();
-    liftDirty = true;
-    map?.triggerRepaint();
+    if (changed) {
+      liftDirty = true;
+      map?.triggerRepaint();
+    }
   }
   let stopGround: (() => void) | undefined;
   let wallLiftBuf: WebGLBuffer | null = null;
 
-  let wallsDirty = true;
+  let colDirtyMin = Infinity;
+  let colDirtyMax = -1;
+  let metaDirtyMin = Infinity;
+  let metaDirtyMax = -1;
   let logos: ReturnType<typeof roofLogos>;
   /** How strongly a building's roof logos show. */
   let weigh: (site: Site) => number = () => 0.98;
@@ -484,12 +570,28 @@ export function facades(
           ];
           alpha = 244;
         }
-        for (let i = band.start; i < band.end; i++) {
-          wallColors[4 * i] = rgb[0];
-          wallColors[4 * i + 1] = rgb[1];
-          wallColors[4 * i + 2] = rgb[2];
-          wallColors[4 * i + 3] = alpha;
-          wallMeta[2 * i] = stateVal;
+        const s = band.start;
+        const e = band.end;
+        if (e <= s) continue;
+        if (
+          wallColors[4 * s] !== rgb[0] ||
+          wallColors[4 * s + 1] !== rgb[1] ||
+          wallColors[4 * s + 2] !== rgb[2] ||
+          wallColors[4 * s + 3] !== alpha
+        ) {
+          for (let i = s; i < e; i++) {
+            wallColors[4 * i] = rgb[0];
+            wallColors[4 * i + 1] = rgb[1];
+            wallColors[4 * i + 2] = rgb[2];
+            wallColors[4 * i + 3] = alpha;
+          }
+          if (s < colDirtyMin) colDirtyMin = s;
+          if (e > colDirtyMax) colDirtyMax = e;
+        }
+        if (wallMeta[2 * s] !== stateVal) {
+          for (let i = s; i < e; i++) wallMeta[2 * i] = stateVal;
+          if (s < metaDirtyMin) metaDirtyMin = s;
+          if (e > metaDirtyMax) metaDirtyMax = e;
         }
       }
     }
@@ -497,7 +599,6 @@ export function facades(
     weigh = ({ id }) =>
       selected.has(id) ? 1.45 : dimmed.has(id) || landmarkView || selected.size ? 0 : 0.84;
     logos?.weigh(weigh);
-    wallsDirty = true;
   }
 
   let wallProg: WebGLProgram | undefined;
@@ -510,10 +611,29 @@ export function facades(
   let wallEye: WebGLUniformLocation | null = null;
   let wallLamps: WebGLUniformLocation | null = null;
   let wallGlow: WebGLUniformLocation | null = null;
+  let halo: ReturnType<typeof createHalo>;
+  let haloLoading = false;
+  let glRef: GL | undefined;
+  const ensureHalo = () => {
+    if (halo || haloLoading || !glRef) return;
+    haloLoading = true;
+    const gl = glRef;
+    import("./halo").then(({ createHalo }) => {
+      if (glRef !== gl) return;
+      halo = createHalo(gl, origin, unit, createProgram);
+      map?.triggerRepaint();
+    }, () => {
+      haloLoading = false;
+    });
+  };
   const light = glow<(typeof siteRanges)[number]>(() => map?.triggerRepaint());
-  const setHover = (id?: string) =>
-    light.set(siteRanges.find((range) => range.site.id === id));
+  const setHover = (id?: string) => {
+    const found = siteRanges.find((range) => range.site.id === id);
+    if (found) ensureHalo();
+    light.set(found);
+  };
   let lamps: Float32Array | undefined;
+  let floorSeq = 0;
   let office: Site | undefined;
   let officeRange: (typeof siteRanges)[number] | undefined;
   let tower: ReturnType<typeof towerRange>;
@@ -527,8 +647,17 @@ export function facades(
       office = site;
       updateOffice();
     }
-    lamps = site ? floorLights(site, active) : undefined;
-    map?.triggerRepaint();
+    const seq = ++floorSeq;
+    if (!site) {
+      lamps = undefined;
+      map?.triggerRepaint();
+      return;
+    }
+    import("./xray").then(({ floorLights }) => {
+      if (seq !== floorSeq) return;
+      lamps = floorLights(site, active);
+      map?.triggerRepaint();
+    }, () => {});
   }
 
   let map: CityMap;
@@ -538,6 +667,9 @@ export function facades(
   /** Walls drawn floor by floor: the chosen building's. */
   let chosen: typeof siteRanges = [];
   let stopNeighborhood: (() => void) | undefined;
+  const frameMatrix = new Float32Array(16);
+  const litGlow = new Float32Array(6);
+  const eyeVec = [0, 0, 0];
 
   function loadNeighborhood(city: CityMap, gl: GL) {
     const controller = new AbortController();
@@ -596,7 +728,7 @@ export function facades(
     };
   }
 
-  const walls = () => ({ vao: wallVao, origin, scale: 1 / unit, count: wallVertCount });
+  const walls = () => ({ vao: wallVao, origin, scale: 1 / unit, count: wallVertCount, ranges: wallCells });
   const layer: CustomLayerInterface = {
     id: "facades",
     type: "custom",
@@ -604,6 +736,9 @@ export function facades(
     onAdd(city, gl) {
       map = city;
       if (!("createVertexArray" in gl)) return;
+      glRef = gl;
+      halo = undefined;
+      haloLoading = false;
       stopNeighborhood?.();
       stopNeighborhood = loadNeighborhood(city, gl);
 
@@ -626,11 +761,13 @@ export function facades(
 
         wallColBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, wallColBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, wallColors, gl.DYNAMIC_DRAW);
         gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
         gl.enableVertexAttribArray(2);
 
         wallMetaBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, wallMetaBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, wallMeta, gl.DYNAMIC_DRAW);
         gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
         gl.enableVertexAttribArray(3);
 
@@ -642,7 +779,10 @@ export function facades(
         gl.bindVertexArray(null);
       }
 
-      wallsDirty = true;
+      colDirtyMin = Infinity;
+      colDirtyMax = -1;
+      metaDirtyMin = Infinity;
+      metaDirtyMax = -1;
       stopGround = onGroundChange(city, relift);
     },
 
@@ -662,10 +802,10 @@ export function facades(
       const zoom = map.getZoom();
       const pitch = map.getPitch();
 
-      const matrix = new Float32Array(defaultProjectionData.mainMatrix);
       const m = defaultProjectionData.mainMatrix;
+      frameMatrix.set(m);
       for (let i = 0; i < 4; i++)
-        matrix[12 + i] = m[12 + i] + origin.x * m[i] + origin.y * m[4 + i];
+        frameMatrix[12 + i] = m[12 + i] + origin.x * m[i] + origin.y * m[4 + i];
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -678,26 +818,54 @@ export function facades(
       gl.depthMask(false);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(-2, -2);
-      blocks?.draw(matrix, lamps);
+      const hoverItems = light.now();
+      if (chosen.length || hoverItems.length) {
+        if (halo) halo.draw(frameMatrix, map.transform.pixelsPerMeter, wallLift, chosen, hoverItems);
+        else ensureHalo();
+      }
+      blocks?.draw(frameMatrix, lamps);
 
       if (wallProg && wallVao && pitch > 0) {
-        if (wallsDirty) {
+        if (colDirtyMax > colDirtyMin) {
           gl.bindBuffer(gl.ARRAY_BUFFER, wallColBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, wallColors, gl.DYNAMIC_DRAW);
+          gl.bufferSubData(
+            gl.ARRAY_BUFFER,
+            colDirtyMin * 4,
+            wallColors.subarray(colDirtyMin * 4, colDirtyMax * 4),
+          );
+          colDirtyMin = Infinity;
+          colDirtyMax = -1;
+        }
+        if (metaDirtyMax > metaDirtyMin) {
           gl.bindBuffer(gl.ARRAY_BUFFER, wallMetaBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, wallMeta, gl.DYNAMIC_DRAW);
-          wallsDirty = false;
+          gl.bufferSubData(
+            gl.ARRAY_BUFFER,
+            metaDirtyMin * 8,
+            wallMeta.subarray(metaDirtyMin * 2, metaDirtyMax * 2),
+          );
+          metaDirtyMin = Infinity;
+          metaDirtyMax = -1;
         }
         gl.useProgram(wallProg);
-        sun.bind?.(wallProg, walls());
-        gl.uniformMatrix4fv(wallProjLoc, false, matrix);
-        const eye = Mercator.fromLngLat(map.transform.getCameraLngLat(), map.transform.getCameraAltitude());
+        const wallSunMesh = walls();
+        sun.bind?.(wallProg, wallSunMesh);
+        gl.uniformMatrix4fv(wallProjLoc, false, frameMatrix);
+        const camLl = map.transform.getCameraLngLat();
+        const [ex, ey] = mercXY(camLl.lng, camLl.lat);
+        eyeVec[0] = ex - origin.x;
+        eyeVec[1] = ey - origin.y;
+        eyeVec[2] = map.transform.getCameraAltitude() * unit;
         gl.uniform1f(wallDetail, Math.min(1, Math.max(0, (zoom - 12.1) / 1.7)));
         if (lamps) gl.uniform4fv(wallLamps, lamps);
-        const lit = new Float32Array(6);
-        light.now().forEach(({ on, level }, i) => lit.set([on.start, on.end, level], 3 * i));
-        gl.uniform3fv(wallGlow, lit);
-        gl.uniform3f(wallEye, eye.x - origin.x, eye.y - origin.y, eye.z);
+        litGlow.fill(0);
+        for (let i = 0; i < hoverItems.length && i < 2; i++) {
+          const { on, level } = hoverItems[i];
+          litGlow[3 * i] = on.start;
+          litGlow[3 * i + 1] = on.end;
+          litGlow[3 * i + 2] = level;
+        }
+        gl.uniform3fv(wallGlow, litGlow);
+        gl.uniform3f(wallEye, eyeVec[0], eyeVec[1], eyeVec[2]);
         gl.bindVertexArray(wallVao);
         const glass = blocks?.reflections;
         const range = tower ?? officeRange;
@@ -709,25 +877,27 @@ export function facades(
         // Replace just the inspected wall range. The office mesh still
         // shares its terrain, depth and floor grid with the skyline.
         const skip = inspected ? officeRange : undefined;
-        const spans = fade === 1 ? chosen : [
-          { start: 0, end: skip?.start ?? wallVertCount },
-          { start: skip?.end ?? wallVertCount, end: wallVertCount },
-        ];
-        for (const { start, end } of spans)
-          if (end > start && (!skip || start !== skip.start))
-            gl.drawArrays(gl.TRIANGLES, start, end - start);
-        const from = [eye.x - origin.x, eye.y - origin.y, eye.z];
-        if (fade) real!.draw(matrix, walls(), from, lit, fade);
-        if (inspected) glass.draw(matrix, walls(), range, from, lamps!);
+        if (fade === 1) {
+          for (const { start, end } of chosen)
+            if (end > start && (!skip || start !== skip.start))
+              gl.drawArrays(gl.TRIANGLES, start, end - start);
+        } else {
+          drawRanges(gl, frameMatrix, wallCells, 1, skip);
+        }
+        if (fade) real!.draw(frameMatrix, wallSunMesh, eyeVec, litGlow, fade);
+        if (inspected) glass.draw(frameMatrix, wallSunMesh, range, eyeVec, lamps!);
         gl.bindVertexArray(null);
       }
 
-      if (showLogos) logos?.draw(matrix, zoom);
+      if (showLogos) logos?.draw(frameMatrix, zoom);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
     },
 
     onRemove(_, gl) {
+      glRef = undefined;
+      halo?.destroy();
+      halo = undefined;
       stopNeighborhood?.();
       stopNeighborhood = undefined;
       stopGround?.();

@@ -2,7 +2,7 @@ import type { Site } from "./catalog";
 import { carveWalls, notches } from "./carve";
 import { character, curtains, isDrawn, rhythms, type Kind } from "./character";
 import { joinCurves, joins, type Walls } from "./curves";
-import { sunVertex, sunFragment, type SunMesh, type Sunlight } from "./sun";
+import { drawRanges, sunVertex, sunFragment, type SunMesh, type Sunlight } from "./sun";
 
 const kinds = Object.keys(rhythms) as Kind[];
 const is = (...names: Kind[]) =>
@@ -183,8 +183,9 @@ void main() {
   float flank = strip <= 0. ? 0. : across > 0. ? covered(p.x,1.-strip,1.,w.x) : covered(p.x,0.,strip,w.x);
 
   // Light: the low sun in the southwest, the sky, and the street below.
-  float shadow = shade();
-  float sun = max(0.,dot(normal.xy,vec2(-.786,.618)))*(1.-shadow);
+  float sunDot = max(0.,dot(normal.xy,vec2(-.786,.618)));
+  float shadow = (sunDot > 0. || flank > 0.) ? shade() : 0.;
+  float sun = sunDot*(1.-shadow);
   float height = clamp(wall.y/floors,0.,1.);
   vec3 sky = vec3(.235,.275,.35)*(.60+.40*height);
   vec3 light = sky+vec3(.90,.77,.62)*sun*.86+vec3(.05,.035,.02)*exp(-wall.y*1.6);
@@ -449,21 +450,65 @@ export function fronts(
   const count = mesh.meta.length / 2;
   const rhythm = new Float32Array(4 * count);
   const paint = new Uint8Array(12 * count);
+  const mutated: [number, number][] = [];
   for (const { site, start, end } of ranges) {
     const { kind, wall, glass, base = [0, 0] } = character(site);
     const { per, pier, sill, head, depth } = rhythms[kind];
-    const bytes = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255];
-    const row = [...bytes(wall), kinds.indexOf(kind), ...bytes(glass), Math.round(depth * 255), ...bytes(base[0]), base[1]];
-    if (joins(kind) && !isDrawn(site.id)) joinCurves(mesh, start, end);
-    if (notches[site.id]) carveWalls(mesh, start, end, notches[site.id]);
+    const w0 = wall >> 16, w1 = (wall >> 8) & 255, w2 = wall & 255;
+    const ki = kinds.indexOf(kind);
+    const g0 = glass >> 16, g1 = (glass >> 8) & 255, g2 = glass & 255;
+    const gd = Math.round(depth * 255);
+    const b0 = base[0] >> 16, b1 = (base[0] >> 8) & 255, b2 = base[0] & 255, b3 = base[1];
+    let dirty = false;
+    if (joins(kind) && !isDrawn(site.id) && joinCurves(mesh, start, end)) {
+      dirty = true;
+    }
+    if (notches[site.id]) {
+      carveWalls(mesh, start, end, notches[site.id]);
+      dirty = true;
+    }
+    if (dirty && end > start) {
+      const prev = mutated[mutated.length - 1];
+      if (prev && prev[1] === start) prev[1] = end;
+      else mutated.push([start, end]);
+    }
     for (let i = start; i < end; i++) {
-      rhythm.set([per, pier, sill, head], 4 * i);
-      paint.set(row, 12 * i);
+      const r = 4 * i;
+      rhythm[r] = per;
+      rhythm[r + 1] = pier;
+      rhythm[r + 2] = sill;
+      rhythm[r + 3] = head;
+      const p = 12 * i;
+      paint[p] = w0;
+      paint[p + 1] = w1;
+      paint[p + 2] = w2;
+      paint[p + 3] = ki;
+      paint[p + 4] = g0;
+      paint[p + 5] = g1;
+      paint[p + 6] = g2;
+      paint[p + 7] = gd;
+      paint[p + 8] = b0;
+      paint[p + 9] = b1;
+      paint[p + 10] = b2;
+      paint[p + 11] = b3;
     }
   }
-  for (const [buffer, data] of [[geometry, mesh.grid], [meta, mesh.meta]] as const) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+  if (mutated.length) {
+    // Patch only actually curved/notched ranges; coalesce to one bufferData if scattered.
+    gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
+    if (mutated.length > 24) {
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.grid, gl.STATIC_DRAW);
+    } else {
+      for (const [s, e] of mutated)
+        gl.bufferSubData(gl.ARRAY_BUFFER, s * 28, mesh.grid.subarray(s * 7, e * 7));
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, meta);
+    if (mutated.length > 24) {
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.meta, gl.DYNAMIC_DRAW);
+    } else {
+      for (const [s, e] of mutated)
+        gl.bufferSubData(gl.ARRAY_BUFFER, s * 8, mesh.meta.subarray(s * 2, e * 2));
+    }
   }
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
@@ -492,15 +537,16 @@ export function fronts(
     ["projection", "eye", "glow[0]", "fade"].map((name) => [name, gl.getUniformLocation(program, name)]),
   );
   return {
-    draw(matrix: Float32Array, mesh: SunMesh, eye: number[], glow: Float32Array, fade: number) {
+    draw(matrix: Float32Array, sunMesh: SunMesh, eye: number[], glow: Float32Array, fade: number) {
       gl.useProgram(program);
-      sun.bind?.(program, mesh);
+      sun.bind?.(program, sunMesh);
       gl.uniformMatrix4fv(at.projection, false, matrix);
       gl.uniform3fv(at.eye, eye);
       gl.uniform3fv(at["glow[0]"], glow);
       gl.uniform1f(at.fade, fade);
       gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (sunMesh.ranges?.length) drawRanges(gl, matrix, sunMesh.ranges);
+      else gl.drawArrays(gl.TRIANGLES, 0, count);
       gl.bindVertexArray(null);
     },
     destroy() {

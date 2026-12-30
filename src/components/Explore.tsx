@@ -3,7 +3,8 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { base, type Selection, type Tenant } from "@/lib/catalog";
 import type { Org } from "@/lib/schema";
 import { orgBrandPalette } from "@/lib/colors";
-import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
+import type { LandmarkPin } from "@/lib/landmarkPins";
+import { LANDMARK_COUNT } from "@/lib/landmarkCount";
 import { category, floorLabel } from "@/lib/view";
 import { orgPriority, type Lens } from "@/lib/priority";
 import type { Filters } from "./CommandBar";
@@ -221,7 +222,7 @@ export function ExploreView({
       <>
         <div className="panel-title">
           <h1>
-            Landmarks <span>· {LANDMARK_PINS.length}</span>
+            Landmarks <span>· {LANDMARK_COUNT}</span>
           </h1>
         </div>
         <Suspense fallback={<div className="landmark-gallery" />}>

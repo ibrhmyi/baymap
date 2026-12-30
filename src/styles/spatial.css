@@ -384,8 +384,8 @@ kbd,
   z-index: 8;
   padding: 8px;
   background: var(--liquid-glass-popover-bg);
-  -webkit-backdrop-filter: blur(36px) saturate(190%);
-  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
   border-radius: var(--r-popover);
   box-shadow: var(--liquid-glass-shadow);
   max-height: min(58dvh, 520px);
@@ -1372,7 +1372,7 @@ footer {
   flex: none;
 }
 .compass-dial svg g {
-  transition: transform 80ms linear;
+  will-change: transform;
 }
 .compass-label {
   font-size: 10px;
@@ -1900,6 +1900,8 @@ dt,
 }
 .badge.landmark {
   background: #141414f5;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid var(--line-strong);
   box-shadow: none;
   font-family: var(--font-sans);

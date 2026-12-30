@@ -12,13 +12,20 @@ export function glow<T>(repaint: () => void) {
   };
   return {
     set(on: T | undefined, now = performance.now()) {
-      const known = lights.some((l) => l.on === on);
-      const next = lights.map((l) =>
-        l.to === Number(l.on === on)
-          ? l
-          : { on: l.on, from: level(l, now), to: Number(l.on === on), at: now },
-      );
-      if (on !== undefined && !known) next.push({ on, from: 0, to: 1, at: now });
+      let changed = false;
+      let known = false;
+      const next = lights.map((l) => {
+        const want = l.on === on;
+        if (want) known = true;
+        if (l.to === Number(want)) return l;
+        changed = true;
+        return { on: l.on, from: level(l, now), to: Number(want), at: now };
+      });
+      if (on !== undefined && !known) {
+        next.push({ on, from: 0, to: 1, at: now });
+        changed = true;
+      }
+      if (!changed) return;
       // A quick sweep over the skyline leaves only the latest fading.
       lights = next.slice(-2);
       repaint();

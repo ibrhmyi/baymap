@@ -9,6 +9,18 @@ import type { Map as CityMap, LngLat } from "maplibre-gl";
  */
 export const TERRAIN_SOURCE = "terrain";
 
+const DEG2RAD = Math.PI / 180;
+const RAD2DEG = 180 / Math.PI;
+const PI_4 = Math.PI / 4;
+
+/** Inline Web Mercator [0..1] coordinates without allocating a MercatorCoordinate object. */
+export function mercXY(lng: number, lat: number): [number, number] {
+  return [
+    (180 + lng) / 360,
+    (180 - RAD2DEG * Math.log(Math.tan(PI_4 + lat * DEG2RAD * 0.5))) / 360,
+  ];
+}
+
 type Elevation = {
   getElevationForLngLatZoom(lnglat: LngLat, zoom: number): number;
 };
@@ -26,8 +38,12 @@ export function groundOf(map: CityMap) {
     lat: number,
   ) => LngLat;
   const zoom = Math.max(10, Math.min(15, Math.floor(map.getZoom())));
-  return (lng: number, lat: number) =>
-    terrain.getElevationForLngLatZoom(new LL(lng, lat), zoom);
+  const scratch = new LL(0, 0);
+  return (lng: number, lat: number) => {
+    scratch.lng = lng;
+    scratch.lat = lat;
+    return terrain.getElevationForLngLatZoom(scratch, zoom);
+  };
 }
 
 /**
@@ -42,8 +58,8 @@ export function onGroundChange(map: CityMap, callback: () => void) {
     clearTimeout(timer);
     timer = setTimeout(callback, 120);
   };
-  const onData = (e: { sourceId?: string }) => {
-    if (e.sourceId === TERRAIN_SOURCE) soon();
+  const onData = (e: { sourceId?: string; sourceDataType?: string }) => {
+    if (e.sourceId === TERRAIN_SOURCE && e.sourceDataType !== "metadata") soon();
   };
   const onZoom = () => {
     const z = Math.floor(map.getZoom());
@@ -129,6 +145,8 @@ export function demMatrix(tile: TileID["canonical"], dem: TileID["canonical"]) {
 export function borrowGround(map: CityMap) {
   const terrain = map.terrain as unknown as {
     getTerrainData(id: TileID): unknown;
+    getElevationForLngLatZoom(lnglat: LngLat, zoom: number): number;
+    pointCoordinate?(p: { x: number; y: number }): unknown;
     tileManager: { getSourceTile(id: TileID, parents: true): { tileID: TileID } | undefined };
     _demMatrixCache: Record<string, { matrix: Float64Array; coord: TileID }>;
   };
@@ -141,6 +159,90 @@ export function borrowGround(map: CityMap) {
         coord: id,
       };
     return read(id);
+  };
+  // MapLibre's pointCoordinate() renders a coords FBO and calls synchronous
+  // gl.readPixels() on every queryRenderedFeatures / unproject call, stalling
+  // the GPU hundreds of times during hover and label placement. Intersect the
+  // camera ray against cached DEM elevation tiles on the CPU instead.
+  const tr = map.transform as unknown as {
+    _pixelMatrixInverse?: Float64Array;
+    worldSize: number;
+    elevation: number;
+    tileZoom: number;
+    screenPointToMercatorCoordinateAtZ(p: { x: number; y: number }, z?: number): {
+      constructor: new (x: number, y: number, z: number) => unknown;
+    };
+  };
+  const orig = terrain.pointCoordinate?.bind(terrain);
+  if (!orig || !tr?.screenPointToMercatorCoordinateAtZ) return;
+  const LL = map.getCenter().constructor as new (lng: number, lat: number) => LngLat;
+  const MC = tr.screenPointToMercatorCoordinateAtZ({ x: 0, y: 0 }, 0).constructor;
+  const scratch = new LL(0, 0);
+  const elevAt = (mx: number, my: number, zoom: number) => {
+    scratch.lng = mx * 360 - 180;
+    scratch.lat = RAD2DEG * 2 * Math.atan(Math.exp((180 - my * 360) * DEG2RAD)) - 90;
+    return terrain.getElevationForLngLatZoom(scratch, zoom);
+  };
+  terrain.pointCoordinate = (p) => {
+    const m = tr._pixelMatrixInverse;
+    if (!m) return orig(p);
+    const ax = m[0] * p.x + m[4] * p.y + m[12];
+    const ay = m[1] * p.x + m[5] * p.y + m[13];
+    const az = m[2] * p.x + m[6] * p.y + m[14];
+    const aw = m[3] * p.x + m[7] * p.y + m[15];
+    const nw = aw - m[11];
+    const fw = aw + m[11];
+    if (!nw || !fw) return null;
+    const inv = 1 / tr.worldSize;
+    const elev = tr.elevation;
+    const x0 = ((ax - m[8]) / nw) * inv;
+    const y0 = ((ay - m[9]) / nw) * inv;
+    const z0 = (az - m[10]) / nw + elev;
+    const x1 = ((ax + m[8]) / fw) * inv;
+    const y1 = ((ay + m[9]) / fw) * inv;
+    const z1 = (az + m[10]) / fw + elev;
+    const dz = z1 - z0;
+    if ((z0 > 320 && z1 > 320) || (z0 < -5 && z1 < -5)) return null;
+    let t0 = 0;
+    let t1 = 1;
+    if (dz < -1e-6) {
+      t0 = Math.max(0, (320 - z0) / dz);
+      t1 = Math.min(1, (-5 - z0) / dz);
+    } else if (dz > 1e-6) {
+      t0 = Math.max(0, (-5 - z0) / dz);
+      t1 = Math.min(1, (320 - z0) / dz);
+    }
+    if (t1 <= t0) return null;
+    const zoom = Math.max(10, Math.min(15, Math.floor(tr.tileZoom)));
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dt = (t1 - t0) / 24;
+    let prevT = t0;
+    if (z0 + dz * t0 - elevAt(x0 + dx * t0, y0 + dy * t0, zoom) <= 0) {
+      const mx = x0 + dx * t0;
+      const my = y0 + dy * t0;
+      return new MC(mx, my, elevAt(mx, my, zoom));
+    }
+    for (let i = 1; i <= 24; i++) {
+      const t = i === 24 ? t1 : t0 + dt * i;
+      const mx = x0 + dx * t;
+      const my = y0 + dy * t;
+      if (z0 + dz * t - elevAt(mx, my, zoom) <= 0) {
+        let lo = prevT;
+        let hi = t;
+        for (let b = 0; b < 6; b++) {
+          const mid = 0.5 * (lo + hi);
+          if (z0 + dz * mid - elevAt(x0 + dx * mid, y0 + dy * mid, zoom) <= 0) hi = mid;
+          else lo = mid;
+        }
+        const hit = 0.5 * (lo + hi);
+        const hx = x0 + dx * hit;
+        const hy = y0 + dy * hit;
+        return new MC(hx, hy, elevAt(hx, hy, zoom));
+      }
+      prevT = t;
+    }
+    return null;
   };
 }
 

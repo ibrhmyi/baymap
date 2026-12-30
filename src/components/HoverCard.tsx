@@ -2,7 +2,7 @@ import type { Map as CityMap } from "maplibre-gl";
 import { useLayoutEffect, useRef } from "react";
 import type { Site } from "../lib/catalog";
 import { buildingAnchor } from "../lib/buildingAnchor";
-import { projectHeight, projector } from "../lib/camera";
+import { projectHeight, projector } from "../lib/homeCamera";
 import { tenantsByImportance } from "../lib/colors";
 import { floorLabel } from "../lib/view";
 import { Logo } from "./Explore";

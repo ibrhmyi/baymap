@@ -91,9 +91,10 @@ export type Walls = { grid: Float32Array; meta: Float32Array; metres: number };
  * the short edges it was surveyed in. No bays at all marks a solid corner,
  * and a fraction of one a curve: it tells this curve from the others.
  */
-export function joinCurves({ grid, meta, metres }: Walls, start: number, end: number) {
+export function joinCurves({ grid, meta, metres }: Walls, start: number, end: number): boolean {
   const point = (v: number) => [grid[7 * v] * metres, grid[7 * v + 1] * metres];
   const same = (a: number, b: number) => grid[7 * a] === grid[7 * b] && grid[7 * a + 1] === grid[7 * b + 1];
+  let changed = false;
   for (let v = start; v < end; ) {
     const first = v;
     const ring = [point(v)];
@@ -106,9 +107,18 @@ export function joinCurves({ grid, meta, metres }: Walls, start: number, end: nu
       // Which corners of the quad are at its far end: see addWalls.
       [0, 1, 1, 1, 0, 0].forEach((far, k) => {
         const at = first + 6 * i + k;
-        grid[7 * at + 3] = ((from + far * span) * bays) / total;
-        meta[2 * at + 1] = solid ? 0 : total > span + 0.01 ? bays + 0.1 + 0.8 * ((total * 37.7) % 1) : bays;
+        const nextG = ((from + far * span) * bays) / total;
+        const nextM = solid ? 0 : total > span + 0.01 ? bays + 0.1 + 0.8 * ((total * 37.7) % 1) : bays;
+        if (Math.abs(grid[7 * at + 3] - nextG) > 1e-5) {
+          grid[7 * at + 3] = nextG;
+          changed = true;
+        }
+        if (Math.abs(meta[2 * at + 1] - nextM) > 1e-5) {
+          meta[2 * at + 1] = nextM;
+          changed = true;
+        }
       });
     });
   }
+  return changed;
 }

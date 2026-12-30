@@ -19,7 +19,7 @@
   --liquid-glass-bg: rgba(18, 18, 18, .92);
   --liquid-glass-dock-bg: rgba(20, 20, 20, .9);
   --liquid-glass-popover-bg: rgba(28, 28, 28, .97);
-  --liquid-glass-filter: blur(24px) saturate(145%);
+  --liquid-glass-filter: blur(14px) saturate(145%);
   --liquid-glass-shadow: inset 0 1px 0 #ffffff0a, 0 14px 44px #0006;
   --liquid-dock-shadow: inset 0 1px 0 #ffffff12, 0 6px 26px #0005;
 

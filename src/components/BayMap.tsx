@@ -20,14 +20,13 @@ import {
   type Selection,
 } from "@/lib/catalog";
 import { details, path, selectionAt, type Details } from "@/lib/view";
-import { home } from "@/lib/camera";
+import { home } from "@/lib/homeCamera";
 import { buildingAnchor } from "@/lib/buildingAnchor";
-import { LANDMARK_PINS, type LandmarkPin } from "@/lib/landmarkPins";
+import type { LandmarkPin } from "@/lib/landmarkPins";
+import { LANDMARK_COUNT } from "@/lib/landmarkCount";
 import { City } from "./City";
 import type { Hiring } from "@/lib/schema";
-import { Age } from "./HiringSummary";
 import {
-  AboutLink,
   TopDock,
   matches,
   type Filters,
@@ -40,6 +39,9 @@ import { IconButton, Sheet, type Detent } from "./ui";
 // Direct profile URLs still render on the server. A map visitor only
 // downloads the profile and landmark controls on opening the first one.
 const Share = lazy(() => import("./Share"));
+const StatusPopover = lazy(() =>
+  import("./StatusPopover").then((m) => ({ default: m.StatusPopover })),
+);
 const OrgView = lazy(() =>
   import("./Inspector").then((m) => ({ default: m.OrgView })),
 );
@@ -79,14 +81,24 @@ function matchesLocation(frame: Frame) {
   );
 }
 
-function landmarkHere() {
-  const id = new URLSearchParams(location.search).get("landmark");
-  return LANDMARK_PINS.find((lm) => lm.id === "lm-" + id);
+let cachedPins: LandmarkPin[] | undefined;
+function loadLandmarkPin(id: string | null): Promise<LandmarkPin | undefined> {
+  if (!id) return Promise.resolve(undefined);
+  const full = "lm-" + id;
+  if (cachedPins) return Promise.resolve(cachedPins.find((lm) => lm.id === full));
+  return import("@/lib/landmarkPins").then(
+    ({ LANDMARK_PINS }) => {
+      cachedPins = LANDMARK_PINS;
+      return LANDMARK_PINS.find((lm) => lm.id === full);
+    },
+    () => undefined,
+  );
 }
 
 function useStack(data?: Catalog, initial?: Details) {
   const stack = useRef<Frame[]>([{ selection: initial?.selection, scroll: 0 }]);
   const [frame, setFrame] = useState({ position: 0 });
+  const [landmarkLoading, setLandmarkLoading] = useState(false);
   const { position } = frame;
   function go(position: number) {
     setFrame({ position });
@@ -172,10 +184,14 @@ function useStack(data?: Catalog, initial?: Details) {
     delete document.documentElement.dataset.scene; // see layout.tsx
     window.history.replaceState({ ...window.history.state, bayIndex: 0 }, "");
     const query = new URLSearchParams(location.search);
-    const pin = landmarkHere();
-    if (pin && !initial) {
-      stack.current[0].landmark = pin;
-      go(0);
+    const lmId = !initial ? query.get("landmark") : null;
+    if (lmId) {
+      setLandmarkLoading(true);
+      void loadLandmarkPin(lmId).then((pin) => {
+        if (pin) stack.current[0].landmark = pin;
+        setLandmarkLoading(false);
+        go(0);
+      });
     }
     if (initial?.site && query.get("view") === "3d") {
       stack.current[0].immersive = true;
@@ -206,9 +222,11 @@ function useStack(data?: Catalog, initial?: Details) {
     // it from its address. Reloading would start the city over, and lose a
     // second Back pressed meanwhile.
     const target = data && selectionAt(data, location);
+    const lmId = target ? null : new URLSearchParams(location.search).get("landmark");
+    const cachedLm = lmId && cachedPins ? cachedPins.find((lm) => lm.id === "lm-" + lmId) : undefined;
     const found: Frame = {
       selection: target ?? undefined,
-      landmark: target ? undefined : landmarkHere(),
+      landmark: cachedLm,
       immersive: new URLSearchParams(location.search).get("view") === "3d",
       scroll: 0,
     };
@@ -238,6 +256,7 @@ function useStack(data?: Catalog, initial?: Details) {
   return {
     selection,
     landmark,
+    landmarkLoading,
     immersive,
     inspect,
     visit,
@@ -253,6 +272,7 @@ export function BayMap({ initial }: { initial?: Details }) {
   const [data, setData] = useState<Catalog>();
   const {
     landmark,
+    landmarkLoading,
     immersive,
     inspect,
     visit,
@@ -425,66 +445,70 @@ export function BayMap({ initial }: { initial?: Details }) {
     visit(lm);
   }
 
+  const keyRef = useRef<(e: KeyboardEvent) => void>(undefined);
+  keyRef.current = (e: KeyboardEvent) => {
+    // Escape belongs to the native dialog until it closes.
+    if (e.target instanceof Element && e.target.closest("dialog")) return;
+    if (landmark || fullScreen) {
+      if (e.key === "Escape") back();
+      return;
+    }
+    if (e.target instanceof HTMLSelectElement) return;
+    const input = e.target instanceof HTMLInputElement;
+    if (
+      ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
+      (!input && e.key === "/")
+    ) {
+      e.preventDefault();
+      show("search");
+      document.getElementById("search")?.focus();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (menu) show(null);
+      else if (selection) back();
+      else if (input) (e.target as HTMLInputElement).blur();
+      return;
+    }
+    if (input || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "[") toggle();
+    if (e.key.toLowerCase() === "h") {
+      collapse(false);
+      changeFilters({ ...filters, hiringOnly: !filters.hiringOnly });
+    }
+    if (map && (e.key.toLowerCase() === "q" || e.key.toLowerCase() === "e")) {
+      const delta = e.key.toLowerCase() === "q" ? -35 : 35;
+      const target = office && view?.site && data ? data.buildings.get(view.site.id) : undefined;
+      let center: [number, number] | undefined;
+      const detailView = new URLSearchParams(location.search).get("detail") === "1";
+      if (target && !detailView && target.id !== "b-111-minna-st" && target.id !== "b-235-2nd-st") {
+        const anchor = buildingAnchor(target).orbitCenter;
+        const { lng, lat } = map.getCenter();
+        if (Math.hypot((lng - anchor[0]) * 87900, (lat - anchor[1]) * 111195) <= 160) {
+          center = anchor;
+        }
+      }
+      map.easeTo({
+        ...(center ? { center } : {}),
+        bearing: map.getBearing() + delta,
+        duration: 420,
+      });
+    }
+    if (
+      e.key === "ArrowDown" &&
+      !pane.current?.contains(e.target as Node) &&
+      !menu
+    ) {
+      e.preventDefault();
+      pane.current?.querySelector<HTMLButtonElement>(".row")?.focus();
+    }
+  };
   useEffect(() => {
     function dismiss(e: PointerEvent) {
       if (!(e.target as HTMLElement).closest("[data-menu]")) show(null);
     }
     function key(e: KeyboardEvent) {
-      // Escape belongs to the native dialog until it closes.
-      if (e.target instanceof Element && e.target.closest("dialog")) return;
-      if (landmark || fullScreen) {
-        if (e.key === "Escape") back();
-        return;
-      }
-      if (e.target instanceof HTMLSelectElement) return;
-      const input = e.target instanceof HTMLInputElement;
-      if (
-        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
-        (!input && e.key === "/")
-      ) {
-        e.preventDefault();
-        show("search");
-        document.getElementById("search")?.focus();
-        return;
-      }
-      if (e.key === "Escape") {
-        if (menu) show(null);
-        else if (selection) back();
-        else if (input) (e.target as HTMLInputElement).blur();
-        return;
-      }
-      if (input || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "[") toggle();
-      if (e.key.toLowerCase() === "h") {
-        collapse(false);
-        changeFilters({ ...filters, hiringOnly: !filters.hiringOnly });
-      }
-      if (map && (e.key.toLowerCase() === "q" || e.key.toLowerCase() === "e")) {
-        const delta = e.key.toLowerCase() === "q" ? -35 : 35;
-        const target = office && view?.site && data ? data.buildings.get(view.site.id) : undefined;
-        let center: [number, number] | undefined;
-        const detailView = new URLSearchParams(location.search).get("detail") === "1";
-        if (target && !detailView && target.id !== "b-111-minna-st" && target.id !== "b-235-2nd-st") {
-          const anchor = buildingAnchor(target).orbitCenter;
-          const { lng, lat } = map.getCenter();
-          if (Math.hypot((lng - anchor[0]) * 87900, (lat - anchor[1]) * 111195) <= 160) {
-            center = anchor;
-          }
-        }
-        map.easeTo({
-          ...(center ? { center } : {}),
-          bearing: map.getBearing() + delta,
-          duration: 420,
-        });
-      }
-      if (
-        e.key === "ArrowDown" &&
-        !pane.current?.contains(e.target as Node) &&
-        !menu
-      ) {
-        e.preventDefault();
-        pane.current?.querySelector<HTMLButtonElement>(".row")?.focus();
-      }
+      keyRef.current?.(e);
     }
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("keydown", key);
@@ -492,13 +516,24 @@ export function BayMap({ initial }: { initial?: Details }) {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", key);
     };
-  });
+  }, []);
 
   const menus = { menu, show };
-  const checked = [...jobs.values()]
-    .map((j) => j.checkedAt)
-    .sort()
-    .at(-1);
+  const checked = useMemo(
+    () =>
+      [...jobs.values()]
+        .map((j) => j.checkedAt)
+        .sort()
+        .at(-1),
+    [jobs],
+  );
+  const hiringCount = useMemo(
+    () =>
+      filters.hiringOnly
+        ? rows.length
+        : categoryRows.filter((t) => t.org.hire).length,
+    [filters.hiringOnly, rows.length, categoryRows],
+  );
 
   const infoOpen = menu === "info";
   const status = (
@@ -514,62 +549,13 @@ export function BayMap({ initial }: { initial?: Details }) {
         <Info />
       </button>
       {infoOpen && (
-        <div
-          className="popover status-popover"
-          role="dialog"
-          aria-label="About BayMap and map attribution"
-        >
-          <div className="status-stats">
-            <strong>{current?.length.toLocaleString() ?? "…"} orgs</strong>
-            {checked && (
-              <span>
-                {" "}
-                · {current?.filter((t) => t.org.hire).length} hiring ·{" "}
-                <Age date={checked} />
-              </span>
-            )}
-          </div>
-          <AboutLink className="status-about-link">
-            About &amp; sources ↗
-          </AboutLink>
-          <div className="status-attrib">
-            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
-              OpenFreeMap
-            </a>
-            {" · "}
-            <a
-              href="https://openmaptiles.org/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              OpenMapTiles
-            </a>
-            {" · "}
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noreferrer"
-            >
-              © OpenStreetMap
-            </a>
-            {" · "}
-            <a
-              href="https://data.sfgov.org/d/ynuv-fyni"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Buildings: DataSF LiDAR
-            </a>
-            {" · "}
-            <a
-              href="https://registry.opendata.aws/terrain-tiles/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Terrain: USGS 3DEP
-            </a>
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <StatusPopover
+            orgCount={current?.length}
+            hiringTotal={current?.filter((t) => t.org.hire).length}
+            checked={checked}
+          />
+        </Suspense>
       )}
     </div>
   );
@@ -605,7 +591,7 @@ export function BayMap({ initial }: { initial?: Details }) {
           {landmark || office ? "Loading 3D view…" : "Loading the city…"}
         </div>
       )}
-      {data && (
+      {data && !landmarkLoading && (
         <City
           data={data}
           selection={selection}
@@ -669,7 +655,7 @@ export function BayMap({ initial }: { initial?: Details }) {
         setFilters={changeFilters}
         sidebarOpen={!collapsed}
         onToggleSidebar={toggle}
-        count={landmarksMode ? LANDMARK_PINS.length : rows.length}
+        count={landmarksMode ? LANDMARK_COUNT : rows.length}
       />
       <div
         className={
@@ -749,7 +735,7 @@ export function BayMap({ initial }: { initial?: Details }) {
                 filters={filters}
                 setFilters={changeFilters}
                 pool={categoryRows}
-                hiringCount={filters.hiringOnly ? rows.length : categoryRows.filter(t => t.org.hire).length}
+                hiringCount={hiringCount}
                 sort={sort}
                 setSort={(mode) => {
                   setSort(mode);

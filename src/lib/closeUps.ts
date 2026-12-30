@@ -67,11 +67,19 @@ const closest: CloseUp[] = [
   [-122.3892, 37.7691, -122.3859, 37.767, 75, 15, async () => (await import("./thriveCity")).thriveCity, "Arena outline"],
 ];
 
-export const closeUps = (builder: GeoBuilder, replaceOutline: (name: string, models: Models) => Models) =>
-  [...closest, ...cityIcons].map(([west, north, east, south, high, zoom, load, outline]) => ({
+export const closeUps = (builder: GeoBuilder, replaceOutline: (name: string, models: Models) => Models) => {
+  const entry = ([west, north, east, south, high, zoom, load, outline]: CloseUp, lod: boolean) => ({
     min: builder.merc(west, north, 0),
     max: builder.merc(east, south, high),
+    minZoom: zoom,
+    outline,
+    lod,
     nearby: (map: CityMap) => map.getZoom() >= zoom,
     load: async () => (outline ? replaceOutline(outline, await load()) : load()),
     requested: false,
-  }));
+  });
+  return [
+    ...closest.map((c) => entry(c, true)),
+    ...cityIcons.map((c) => entry(c, Boolean(c[7]))),
+  ];
+};

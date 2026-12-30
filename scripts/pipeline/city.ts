@@ -641,15 +641,18 @@ async function main() {
     })),
   };
   const options = { indexMaxPoints: 0, extent: 4096, buffer: 16 };
+  // Keep maxZoom one level above the highest extracted zoom: geojson-vt sets
+  // simplification tolerance to 0 at z === maxZoom, which previously exploded
+  // z13 4 m contour staircases to 2.02M points (4x heavier per tile than z14).
   const detail = geojsonvt(collection, {
     ...options,
-    maxZoom: MAX_Z,
+    maxZoom: MAX_Z + 1,
     indexMaxZoom: MAX_Z,
     tolerance: 2,
   });
   const coarse = geojsonvt(
     { type: "FeatureCollection", features: overview },
-    { ...options, maxZoom: DETAIL_Z - 1, indexMaxZoom: DETAIL_Z - 1, tolerance: 3 },
+    { ...options, maxZoom: DETAIL_Z, indexMaxZoom: DETAIL_Z - 1, tolerance: 3 },
   );
   rmSync(OUT, { recursive: true, force: true });
   const tx = (lng: number, z: number) => Math.floor(((lng + 180) / 360) * 2 ** z);

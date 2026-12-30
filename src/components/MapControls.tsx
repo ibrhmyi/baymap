@@ -1,5 +1,5 @@
 import type { Map as CityMap } from "maplibre-gl";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type RefObject } from "react";
 import { Plus, Minus, LocateFixed } from "lucide-react";
 import { Glass, IconButton } from "./ui";
 
@@ -22,11 +22,25 @@ const nearest = (bearing: number) => Math.round(norm(bearing) / 45) % 8;
 
 /** Compass dial: the red marker always points to true north, the centre
  *  shows which of the 8 directions the view is facing. */
-function CompassDial({ bearing, label }: { bearing: number; label: string }) {
+function CompassDial({
+  dialRef,
+  initialBearing,
+  label,
+}: {
+  dialRef: RefObject<SVGGElement | null>;
+  initialBearing: number;
+  label: string;
+}) {
   return (
     <span className="compass-dial" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="30" height="30">
-        <g style={{ transform: `rotate(${-bearing}deg)`, transformOrigin: "16px 16px" }}>
+        <g
+          ref={dialRef}
+          style={{
+            transform: `rotate(${-initialBearing}deg)`,
+            transformOrigin: "16px 16px",
+          }}
+        >
           <circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
           {[45, 90, 135, 180, 225, 270, 315].map((a) => (
             <line
@@ -66,17 +80,33 @@ export function MapControls({
   reset?: () => void;
   turn?: () => void;
 }) {
-  const [bearing, setBearing] = useState(() => map.getBearing());
-  const [flat, setFlat] = useState(false);
+  const dialRef = useRef<SVGGElement>(null);
+  const initialBearing = useRef(map.getBearing());
+  const [dirIdx, setDirIdx] = useState(() => nearest(map.getBearing()));
+  const [flat, setFlat] = useState(() => map.getPitch() < 1);
   // Direction index we are currently turning to, so rapid clicks keep
   // stepping 45° from the target instead of from a mid-animation bearing.
   const pending = useRef<number | null>(null);
   const [pendingIdx, setPendingIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    let lastDir = nearest(map.getBearing());
+    let lastFlat = map.getPitch() < 1;
     function update() {
-      setBearing(map.getBearing());
-      setFlat(map.getPitch() < 1);
+      const b = map.getBearing();
+      if (dialRef.current) {
+        dialRef.current.style.transform = `rotate(${-b}deg)`;
+      }
+      const nextDir = nearest(b);
+      if (nextDir !== lastDir) {
+        lastDir = nextDir;
+        setDirIdx(nextDir);
+      }
+      const nextFlat = map.getPitch() < 1;
+      if (nextFlat !== lastFlat) {
+        lastFlat = nextFlat;
+        setFlat(nextFlat);
+      }
     }
     function settle() {
       pending.current = null;
@@ -91,7 +121,7 @@ export function MapControls({
     };
   }, [map]);
 
-  const facing = pendingIdx ?? nearest(bearing);
+  const facing = pendingIdx ?? dirIdx;
 
   const turn = () => {
     if (turnScene) return turnScene();
@@ -133,13 +163,17 @@ export function MapControls({
       <IconButton
         label={
           turnScene
-            ? `Facing ${DIRECTION_NAMES[nearest(bearing)]} · Turn the view`
+            ? `Facing ${DIRECTION_NAMES[dirIdx]} · Turn the view`
             : `Facing ${DIRECTION_NAMES[facing]} · Click to face ${nextName}`
         }
         className="compass"
         onClick={turn}
       >
-        <CompassDial bearing={bearing} label={DIRECTIONS[facing]} />
+        <CompassDial
+          dialRef={dialRef}
+          initialBearing={initialBearing.current}
+          label={DIRECTIONS[facing]}
+        />
       </IconButton>
       {reset && (
         <>
