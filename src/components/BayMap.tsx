@@ -20,15 +20,13 @@ import {
   type Selection,
 } from "@/lib/catalog";
 import { details, path, selectionAt, type Details } from "@/lib/view";
-import { home } from "@/lib/camera";
+import { home } from "@/lib/homeCamera";
 import { buildingAnchor } from "@/lib/buildingAnchor";
 import type { LandmarkPin } from "@/lib/landmarkPins";
 import { LANDMARK_COUNT } from "@/lib/landmarkCount";
 import { City } from "./City";
 import type { Hiring } from "@/lib/schema";
-import { Age } from "./HiringSummary";
 import {
-  AboutLink,
   TopDock,
   matches,
   type Filters,
@@ -41,6 +39,9 @@ import { IconButton, Sheet, type Detent } from "./ui";
 // Direct profile URLs still render on the server. A map visitor only
 // downloads the profile and landmark controls on opening the first one.
 const Share = lazy(() => import("./Share"));
+const StatusPopover = lazy(() =>
+  import("./StatusPopover").then((m) => ({ default: m.StatusPopover })),
+);
 const OrgView = lazy(() =>
   import("./Inspector").then((m) => ({ default: m.OrgView })),
 );
@@ -548,62 +549,13 @@ export function BayMap({ initial }: { initial?: Details }) {
         <Info />
       </button>
       {infoOpen && (
-        <div
-          className="popover status-popover"
-          role="dialog"
-          aria-label="About BayMap and map attribution"
-        >
-          <div className="status-stats">
-            <strong>{current?.length.toLocaleString() ?? "…"} orgs</strong>
-            {checked && (
-              <span>
-                {" "}
-                · {current?.filter((t) => t.org.hire).length} hiring ·{" "}
-                <Age date={checked} />
-              </span>
-            )}
-          </div>
-          <AboutLink className="status-about-link">
-            About &amp; sources ↗
-          </AboutLink>
-          <div className="status-attrib">
-            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
-              OpenFreeMap
-            </a>
-            {" · "}
-            <a
-              href="https://openmaptiles.org/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              OpenMapTiles
-            </a>
-            {" · "}
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noreferrer"
-            >
-              © OpenStreetMap
-            </a>
-            {" · "}
-            <a
-              href="https://data.sfgov.org/d/ynuv-fyni"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Buildings: DataSF LiDAR
-            </a>
-            {" · "}
-            <a
-              href="https://registry.opendata.aws/terrain-tiles/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Terrain: USGS 3DEP
-            </a>
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <StatusPopover
+            orgCount={current?.length}
+            hiringTotal={current?.filter((t) => t.org.hire).length}
+            checked={checked}
+          />
+        </Suspense>
       )}
     </div>
   );

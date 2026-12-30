@@ -183,8 +183,9 @@ void main() {
   float flank = strip <= 0. ? 0. : across > 0. ? covered(p.x,1.-strip,1.,w.x) : covered(p.x,0.,strip,w.x);
 
   // Light: the low sun in the southwest, the sky, and the street below.
-  float shadow = shade();
-  float sun = max(0.,dot(normal.xy,vec2(-.786,.618)))*(1.-shadow);
+  float sunDot = max(0.,dot(normal.xy,vec2(-.786,.618)));
+  float shadow = (sunDot > 0. || flank > 0.) ? shade() : 0.;
+  float sun = sunDot*(1.-shadow);
   float height = clamp(wall.y/floors,0.,1.);
   vec3 sky = vec3(.235,.275,.35)*(.60+.40*height);
   vec3 light = sky+vec3(.90,.77,.62)*sun*.86+vec3(.05,.035,.02)*exp(-wall.y*1.6);
@@ -459,15 +460,18 @@ export function fronts(
     const gd = Math.round(depth * 255);
     const b0 = base[0] >> 16, b1 = (base[0] >> 8) & 255, b2 = base[0] & 255, b3 = base[1];
     let dirty = false;
-    if (joins(kind) && !isDrawn(site.id)) {
-      joinCurves(mesh, start, end);
+    if (joins(kind) && !isDrawn(site.id) && joinCurves(mesh, start, end)) {
       dirty = true;
     }
     if (notches[site.id]) {
       carveWalls(mesh, start, end, notches[site.id]);
       dirty = true;
     }
-    if (dirty && end > start) mutated.push([start, end]);
+    if (dirty && end > start) {
+      const prev = mutated[mutated.length - 1];
+      if (prev && prev[1] === start) prev[1] = end;
+      else mutated.push([start, end]);
+    }
     for (let i = start; i < end; i++) {
       const r = 4 * i;
       rhythm[r] = per;
@@ -490,15 +494,20 @@ export function fronts(
     }
   }
   if (mutated.length) {
-    // Only patch the ~20 buildings whose curves or notches modified geometry/meta
-    // instead of re-uploading all ~9.9 MB of buffers.
+    // Patch only actually curved/notched ranges; coalesce to one bufferData if scattered.
     gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
-    for (const [s, e] of mutated) {
-      gl.bufferSubData(gl.ARRAY_BUFFER, s * 28, mesh.grid.subarray(s * 7, e * 7));
+    if (mutated.length > 24) {
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.grid, gl.STATIC_DRAW);
+    } else {
+      for (const [s, e] of mutated)
+        gl.bufferSubData(gl.ARRAY_BUFFER, s * 28, mesh.grid.subarray(s * 7, e * 7));
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, meta);
-    for (const [s, e] of mutated) {
-      gl.bufferSubData(gl.ARRAY_BUFFER, s * 8, mesh.meta.subarray(s * 2, e * 2));
+    if (mutated.length > 24) {
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.meta, gl.DYNAMIC_DRAW);
+    } else {
+      for (const [s, e] of mutated)
+        gl.bufferSubData(gl.ARRAY_BUFFER, s * 8, mesh.meta.subarray(s * 2, e * 2));
     }
   }
   const vao = gl.createVertexArray();

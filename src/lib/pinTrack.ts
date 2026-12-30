@@ -1,6 +1,6 @@
 import type { Map as CityMap } from "maplibre-gl";
 import type { Point } from "./catalog";
-import { projectHeight, projector } from "./camera";
+import { projectHeight, projector } from "./homeCamera";
 
 /** What a pin stands on: a point on the ground and a height above it. */
 export type Foot = { center: Point; heightM: number };

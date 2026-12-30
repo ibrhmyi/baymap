@@ -73,6 +73,7 @@ export function addShell(
   bottom: number,
   top: number,
   triangulate?: Triangulate,
+  backVertices?: number[] | null,
 ) {
   const wallH = top - bottom;
   for (let r = 0; r < rings.length; r++) {
@@ -90,9 +91,11 @@ export function addShell(
       const length = Math.hypot(dx, dy);
       if (length < 0.05) continue;
       const facing = (out * (dy * SUN[0] - dx * SUN[1])) / length;
+      if (backVertices === null && facing <= 0) continue;
       const normal = Math.atan2(-out * dx, out * dy);
+      const dst = backVertices && facing <= 0 ? backVertices : vertices;
       const push = (x: number, y: number, z: number, v: number) =>
-        vertices.push(x, y, z, normal, v, 0, SHELL_WALL, facing);
+        dst.push(x, y, z, normal, v, 0, SHELL_WALL, facing);
       // u is the wall's heading; v counts metres down from the roof.
       push(ax, ay, bottom, wallH);
       push(bx, by, bottom, wallH);

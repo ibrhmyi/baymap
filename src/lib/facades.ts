@@ -516,7 +516,10 @@ export function facades(
   let stopGround: (() => void) | undefined;
   let wallLiftBuf: WebGLBuffer | null = null;
 
-  let wallsDirty = true;
+  let colDirtyMin = Infinity;
+  let colDirtyMax = -1;
+  let metaDirtyMin = Infinity;
+  let metaDirtyMax = -1;
   let logos: ReturnType<typeof roofLogos>;
   /** How strongly a building's roof logos show. */
   let weigh: (site: Site) => number = () => 0.98;
@@ -567,12 +570,28 @@ export function facades(
           ];
           alpha = 244;
         }
-        for (let i = band.start; i < band.end; i++) {
-          wallColors[4 * i] = rgb[0];
-          wallColors[4 * i + 1] = rgb[1];
-          wallColors[4 * i + 2] = rgb[2];
-          wallColors[4 * i + 3] = alpha;
-          wallMeta[2 * i] = stateVal;
+        const s = band.start;
+        const e = band.end;
+        if (e <= s) continue;
+        if (
+          wallColors[4 * s] !== rgb[0] ||
+          wallColors[4 * s + 1] !== rgb[1] ||
+          wallColors[4 * s + 2] !== rgb[2] ||
+          wallColors[4 * s + 3] !== alpha
+        ) {
+          for (let i = s; i < e; i++) {
+            wallColors[4 * i] = rgb[0];
+            wallColors[4 * i + 1] = rgb[1];
+            wallColors[4 * i + 2] = rgb[2];
+            wallColors[4 * i + 3] = alpha;
+          }
+          if (s < colDirtyMin) colDirtyMin = s;
+          if (e > colDirtyMax) colDirtyMax = e;
+        }
+        if (wallMeta[2 * s] !== stateVal) {
+          for (let i = s; i < e; i++) wallMeta[2 * i] = stateVal;
+          if (s < metaDirtyMin) metaDirtyMin = s;
+          if (e > metaDirtyMax) metaDirtyMax = e;
         }
       }
     }
@@ -580,7 +599,6 @@ export function facades(
     weigh = ({ id }) =>
       selected.has(id) ? 1.45 : dimmed.has(id) || landmarkView || selected.size ? 0 : 0.84;
     logos?.weigh(weigh);
-    wallsDirty = true;
   }
 
   let wallProg: WebGLProgram | undefined;
@@ -761,7 +779,10 @@ export function facades(
         gl.bindVertexArray(null);
       }
 
-      wallsDirty = true;
+      colDirtyMin = Infinity;
+      colDirtyMax = -1;
+      metaDirtyMin = Infinity;
+      metaDirtyMax = -1;
       stopGround = onGroundChange(city, relift);
     },
 
@@ -805,12 +826,25 @@ export function facades(
       blocks?.draw(frameMatrix, lamps);
 
       if (wallProg && wallVao && pitch > 0) {
-        if (wallsDirty) {
+        if (colDirtyMax > colDirtyMin) {
           gl.bindBuffer(gl.ARRAY_BUFFER, wallColBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, wallColors, gl.DYNAMIC_DRAW);
+          gl.bufferSubData(
+            gl.ARRAY_BUFFER,
+            colDirtyMin * 4,
+            wallColors.subarray(colDirtyMin * 4, colDirtyMax * 4),
+          );
+          colDirtyMin = Infinity;
+          colDirtyMax = -1;
+        }
+        if (metaDirtyMax > metaDirtyMin) {
           gl.bindBuffer(gl.ARRAY_BUFFER, wallMetaBuf);
-          gl.bufferData(gl.ARRAY_BUFFER, wallMeta, gl.DYNAMIC_DRAW);
-          wallsDirty = false;
+          gl.bufferSubData(
+            gl.ARRAY_BUFFER,
+            metaDirtyMin * 8,
+            wallMeta.subarray(metaDirtyMin * 2, metaDirtyMax * 2),
+          );
+          metaDirtyMin = Infinity;
+          metaDirtyMax = -1;
         }
         gl.useProgram(wallProg);
         const wallSunMesh = walls();

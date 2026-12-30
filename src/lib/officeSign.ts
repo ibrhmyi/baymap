@@ -1,7 +1,7 @@
 import type { Map as CityMap } from "maplibre-gl";
 import { base, type Point, type Tenant } from "./catalog";
 import { orgBrandPalette } from "./colors";
-import { projectHeight, projector } from "./camera";
+import { projectHeight, projector } from "./homeCamera";
 import { inFront } from "./pinTrack";
 
 // A camera-facing sign with a short post and a pool of light at its base.

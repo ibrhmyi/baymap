@@ -9,7 +9,7 @@ import {
   selectionFor,
   type Site,
 } from "../lib/catalog";
-import { home, focus, monitorFlights } from "../lib/camera";
+import { home, monitorFlights } from "../lib/homeCamera";
 import { addLayers, display, updateFloors } from "../lib/mapStyle";
 import type { RoofPlan } from "../lib/rooftops";
 import type { facades } from "../lib/facades";
@@ -134,6 +134,7 @@ export function City({
         skyline,
         roofPlan,
         scene,
+        initialFocus,
       ] = await Promise.all([
         import("maplibre-gl"),
         readData<StyleSpecification>("basemap.json", controller.signal),
@@ -150,6 +151,7 @@ export function City({
             ? import("./OfficeView").then(({ officeFrame }) =>
                 (map: CityMap) => officeFrame(map, office, data))
             : undefined,
+        profile ? import("../lib/camera").then((m) => m.focus) : undefined,
       ]);
       for (const source of Object.values(style.sources)) {
         if ("tiles" in source && source.tiles) {
@@ -213,8 +215,8 @@ export function City({
           padding: { top: 0, right: 0, bottom: 0, left: 0 },
         };
         if (scene) instance.jumpTo(scene(instance));
-        else if (profile)
-          focus(instance, data.sites, profile.targets, profile.district, false);
+        else if (profile && initialFocus)
+          initialFocus(instance, data.sites, profile.targets, profile.district, false);
       }
       instance.on("webglcontextlost", (e) => {
         e.originalEvent.preventDefault();
@@ -297,8 +299,16 @@ export function City({
       bearing: map.getBearing(),
       padding: map.getPadding(),
     };
-    if (profile && profile !== first)
-      focus(map, data.sites, profile.targets, profile.district);
+    if (profile && profile !== first) {
+      let active = true;
+      import("../lib/camera").then(
+        ({ focus }) => active && focus(map, data.sites, profile.targets, profile.district),
+        () => {},
+      );
+      return () => {
+        active = false;
+      };
+    }
   }, [map, data, profile, landmark, immersive]);
   useEffect(() => {
     landmarksInColorRef.current = landmarksInColor;

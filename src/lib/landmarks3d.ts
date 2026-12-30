@@ -2067,11 +2067,15 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
   );
   const chunks: ChunkMesh[] = [baseChunk];
 
-  function makeVao(
+  // Pack solid GPU vertices from 56 B (14 floats) to 36 B (-35.7% VRAM & PCIe upload):
+  // pos(3*f32 @0), normal(3*i8 norm @12 + 1 pad), color(4*u8 norm @16), localMeta(4*f32 @20).
+  // Attribute locations 0..4 stay unchanged so glass.ts and shadowMap.ts bind seamlessly.
+  function finishVao(
     gl: WebGL2RenderingContext,
-    data: Float32Array,
+    data: ArrayBufferView | ArrayBuffer,
     lift: Float32Array,
-    sizes: number[],
+    liftLoc: number,
+    bind: () => void,
   ) {
     const vao = gl.createVertexArray();
     const buf = gl.createBuffer();
@@ -2079,19 +2083,66 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    const stride = sizes.reduce((a, b) => a + b, 0) * 4;
-    let off = 0;
-    for (let i = 0; i < sizes.length; i++) {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, sizes[i], gl.FLOAT, false, stride, off);
-      off += sizes[i] * 4;
-    }
+    bind();
     gl.bindBuffer(gl.ARRAY_BUFFER, liftBuf);
     gl.bufferData(gl.ARRAY_BUFFER, lift, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(sizes.length);
-    gl.vertexAttribPointer(sizes.length, 1, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(liftLoc);
+    gl.vertexAttribPointer(liftLoc, 1, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
     return [vao, buf, liftBuf] as const;
+  }
+
+  function makeSolidVao(
+    gl: WebGL2RenderingContext,
+    data: Float32Array,
+    lift: Float32Array,
+  ) {
+    const n = data.length / 14;
+    const raw = new ArrayBuffer(n * 36);
+    const f32 = new Float32Array(raw);
+    const i8 = new Int8Array(raw);
+    const u8 = new Uint8ClampedArray(raw);
+    for (let v = 0, s = 0, f = 0, b = 0; v < n; v++, s += 14, f += 9, b += 36) {
+      f32[f] = data[s];
+      f32[f + 1] = data[s + 1];
+      f32[f + 2] = data[s + 2];
+      i8[b + 12] = Math.round(data[s + 3] * 127);
+      i8[b + 13] = Math.round(data[s + 4] * 127);
+      i8[b + 14] = Math.round(data[s + 5] * 127);
+      u8[b + 16] = data[s + 6] * 255;
+      u8[b + 17] = data[s + 7] * 255;
+      u8[b + 18] = data[s + 8] * 255;
+      u8[b + 19] = data[s + 9] * 255;
+      f32[f + 5] = data[s + 10];
+      f32[f + 6] = data[s + 11];
+      f32[f + 7] = data[s + 12];
+      f32[f + 8] = data[s + 13];
+    }
+    return finishVao(gl, raw, lift, 4, () => {
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.BYTE, true, 36, 12);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 36, 16);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 36, 20);
+    });
+  }
+
+  function makeVao(
+    gl: WebGL2RenderingContext,
+    data: Float32Array,
+    lift: Float32Array,
+    sizes: number[],
+  ) {
+    return finishVao(gl, data, lift, sizes.length, () => {
+      const stride = sizes.reduce((a, b) => a + b, 0) * 4;
+      for (let i = 0, off = 0; i < sizes.length; off += sizes[i++] * 4) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, sizes[i], gl.FLOAT, false, stride, off);
+      }
+    });
   }
 
   function uploadChunkGl(
@@ -2100,7 +2151,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
     sData: Float32Array,
     lData: Float32Array,
   ) {
-    if (c.sn > 0) [c.sv, c.sb, c.slb] = makeVao(gl, sData, c.sl, [3, 3, 4, 4]);
+    if (c.sn > 0) [c.sv, c.sb, c.slb] = makeSolidVao(gl, sData, c.sl);
     if (c.ln > 0) [c.lv, c.lb, c.llb] = makeVao(gl, lData, c.ll, [3, 4]);
     c.dirty = false;
   }

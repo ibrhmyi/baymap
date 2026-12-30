@@ -233,14 +233,16 @@ export function basemap(): StyleSpecification {
       "source-layer": "transportation",
       minzoom,
       filter,
-      layout: { "line-cap": "round", "line-join": "round" },
+      layout: id === "paths"
+        ? { "line-cap": "butt", "line-join": "miter" }
+        : { "line-cap": "round", "line-join": "round" },
       paint,
     });
   };
   road("paths", ["pier", "path"], {
     "line-color": "#232325",
-    "line-width": ["interpolate", ["linear"], ["zoom"], 12.5, 0.4, 18, 0.9],
-  });
+    "line-width": ["interpolate", ["linear"], ["zoom"], 13.5, 0.4, 18, 0.9],
+  }, 13.5);
   const local = ["minor", "service", "track"];
   road(
     "sidewalks",

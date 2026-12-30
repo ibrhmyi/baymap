@@ -27,7 +27,19 @@ import type { facades } from "./facades";
  * so MapLibre renders context buildings in a single depth-tested pass instead
  * of a two-pass translucent extrusion.
  */
-const selectedMaps = new WeakMap<CityMap, string>();
+type MapState = {
+  selectedKey: string;
+  shellKey: string;
+  siteBits: Map<string, number>;
+  shellFeatures: Map<string, GeoJSON.Feature[]>;
+  streetVis: "visible" | "none";
+  roofVis: "visible" | "none";
+  orgOpacity: number;
+  shellOpacity: number;
+  orderMode: "normal" | "cutaway";
+};
+const EMPTY_FC: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+const mapStates = new WeakMap<CityMap, MapState>();
 
 // Each extruded piece carries its own base and top: a whole building, or one
 // OSM part (podium, setback, tower) of a building with real massing.
@@ -66,6 +78,11 @@ const hiring: ExpressionSpecification = [
   ["feature-state", "hiring"],
   false,
 ];
+const selectedState: ExpressionSpecification = [
+  "boolean",
+  ["feature-state", "selected"],
+  false,
+];
 const isSculpted: FilterSpecification = [
   "in",
   ["get", "id"],
@@ -87,17 +104,18 @@ const isVacant: FilterSpecification = [
 // Plain grey a few shades off the ground, the same at every zoom: the city
 // gives the street grid its shape and then steps back, so the companies'
 // buildings are what the eye finds. Tones are premultiplied over #1b1b1d so
-// opacity stays 1.0 (single-pass fill-extrusion).
-const plainGrey = (h: string, d = false): ExpressionSpecification => [
+// opacity stays 1.0 (single-pass fill-extrusion) and stay constant on selection
+// so clicking a building never forces MapLibre to re-tile 40k context buildings.
+const plainGrey = (h: string): ExpressionSpecification => [
   "interpolate",
   ["linear"],
   ["get", h],
   0,
-  d ? "#1f1f21" : "#202022",
+  "#202022",
   40,
-  d ? "#222224" : "#242426",
+  "#242426",
   150,
-  d ? "#28282a" : "#2b2b2d",
+  "#2b2b2d",
 ];
 /** Measured blocks not to draw, by height and place: the Dewey Monument's
  *  stand-in (unionSquare.ts), Sinbad's, pulled down for the ferry gates, the
@@ -131,21 +149,19 @@ export const HIDDEN = [[18.2, -122.40751, 37.78794], [4.5, -122.39186, 37.79468]
   [22, -122.411, 37.78, 15], [9.9, -122.4227, 37.8057, 15], [30.4, -122.4136, 37.7919, 15], [20.2, -122.4104, 37.7916, 15],
 ];
 
-const exclude = (ids: string[]): FilterSpecification => [
-  "all",
-  isOrgSite,
-  solid,
-  ["!", ["in", ["get", "id"], ["literal", ids]]],
-];
-const include = (ids: string[]): FilterSpecification => [
-  "all",
-  ["!", isSculpted],
-  solid,
-  ["in", ["get", "id"], ["literal", ids]],
-];
-
 export function addLayers(map: CityMap, data: Catalog) {
-  selectedMaps.set(map, "");
+  const shellFeatures = new Map<string, GeoJSON.Feature[]>();
+  mapStates.set(map, {
+    selectedKey: "",
+    shellKey: "",
+    siteBits: new Map(),
+    shellFeatures,
+    streetVis: "visible",
+    roofVis: "visible",
+    orgOpacity: 1,
+    shellOpacity: 1,
+    orderMode: "normal",
+  });
   // Keep all 2D draped layers in one contiguous stack before symbol and 3D
   // layers so MapLibre's terrain RTT pool caches the entire draped basemap
   // instead of evicting and re-rasterizing hillshade + roads every frame.
@@ -202,6 +218,9 @@ export function addLayers(map: CityMap, data: Catalog) {
   // DataSF footprints with the 2010 LiDAR roof heights, towers and newer
   // buildings from OpenStreetMap (scripts/pipeline/city.ts). Each building
   // is its own feature, so on a hill it stands on its own patch of ground.
+  // Cap at z14 (matching source:"buildings"): every building is already an
+  // individual footprint at z14 (~0.47 m grid) without z15's 2.2x unsimplified
+  // LiDAR point explosion or 3x tile streaming churn on zoom-in.
   map.addSource("city", {
     type: "vector",
     tiles: [
@@ -210,7 +229,7 @@ export function addLayers(map: CityMap, data: Catalog) {
         "/city/{z}/{x}/{y}.pbf",
     ],
     minzoom: 11,
-    maxzoom: 15,
+    maxzoom: 14,
     bounds: [-122.56, 37.68, -122.33, 37.84],
     attribution: "Buildings: DataSF LiDAR, OpenStreetMap",
   });
@@ -253,15 +272,43 @@ export function addLayers(map: CityMap, data: Catalog) {
     },
   });
 
+  // geojson-vt drops tolerance to 0 at z === maxzoom (14). Prune collinear /
+  // sub-0.35 m LiDAR micro-jogs on the opaque extrusion bodies (facades.ts and
+  // fronts.ts still use raw Site.footprint) to cut close-up org-buildings ~35%.
+  const EPS_SQ = 3.5e-6 * 3.5e-6;
+  const trimRing = (ring: number[][]): number[][] => {
+    const n = ring.length;
+    if (n <= 7) return ring;
+    const out: number[][] = [ring[0]];
+    for (let i = 1; i < n - 1; i++) {
+      const a = out[out.length - 1], p = ring[i], b = ring[i + 1];
+      const dx = b[0] - a[0], dy = b[1] - a[1], lenSq = dx * dx + dy * dy;
+      let dSq: number;
+      if (lenSq === 0) dSq = (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2;
+      else {
+        const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq));
+        dSq = (p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2;
+      }
+      if (dSq > EPS_SQ) out.push(p);
+    }
+    out.push(ring[n - 1]);
+    return out.length >= 4 ? out : ring;
+  };
+  const trimGeom = (g: Polygon | MultiPolygon): Polygon | MultiPolygon =>
+    g.type === "Polygon"
+      ? { type: "Polygon", coordinates: g.coordinates.map(trimRing) }
+      : { type: "MultiPolygon", coordinates: g.coordinates.map((p) => p.map(trimRing)) };
+
   map.addSource("buildings", {
     type: "geojson",
     promoteId: "id",
     // Big tiles. MapLibre picks tiles by the ground in view, not by how
     // tall what stands on them is: up close, a tower whose base was just
     // below the screen lost its body and showed as a hollow glass facade.
-    // A z14 tile (~1.2 km) reaches past the screen edge; 0.15 m precision.
+    // A z14 tile (~1.2 km) reaches past the screen edge; tolerance 0.45 (~21 cm)
+    // keeps silhouettes exact while pruning sub-pixel LiDAR micro-jogs.
     maxzoom: 14,
-    tolerance: 0.05,
+    tolerance: 0.45,
     data: {
       type: "FeatureCollection",
       features: data.sites.flatMap((b) => {
@@ -344,9 +391,10 @@ export function addLayers(map: CityMap, data: Catalog) {
                 ];
               });
         const banded = bands.length > 1;
+        const bodyFoot = trimGeom(b.footprint);
         const whole = {
           type: "Feature" as const,
-          geometry: b.footprint,
+          geometry: bodyFoot,
           properties: {
             ...properties,
             role: b.massing || banded ? "plan" : "whole",
@@ -357,15 +405,22 @@ export function addLayers(map: CityMap, data: Catalog) {
         const parts = b.massing
           ? b.massing.flatMap((part) =>
               stack(
-                { type: "Polygon", coordinates: part.polygon },
+                { type: "Polygon", coordinates: part.polygon.map(trimRing) },
                 part.base,
                 Math.max(part.top, part.base + 3, 6),
               ),
             )
           : banded
-            ? stack(b.footprint, 0, Math.max(h, 6))
+            ? stack(bodyFoot, 0, Math.max(h, 6))
             : [];
-        return [whole, ...parts];
+        const list: GeoJSON.Feature[] = [whole, ...parts];
+        if (!SCULPTED_MONUMENT_BUILDING_IDS.has(b.id)) {
+          shellFeatures.set(
+            b.id,
+            parts.length ? parts : [whole],
+          );
+        }
+        return list;
       }),
     },
   });
@@ -376,6 +431,7 @@ export function addLayers(map: CityMap, data: Catalog) {
 
   const officeColor = (finish: ExpressionSpecification | string): ExpressionSpecification => [
     "case",
+    selectedState, "#1b1b1d",
     ["boolean", ["feature-state", "muted"], false], "#46484d",
     dim, "#18181a",
     hovered, ["get", "selectedHex"],
@@ -388,8 +444,8 @@ export function addLayers(map: CityMap, data: Catalog) {
     filter: all(isOrgSite, solid),
     minzoom: 11.5,
     paint: {
-      "fill-extrusion-height": height,
-      "fill-extrusion-base": base,
+      "fill-extrusion-height": ["case", selectedState, 0, height],
+      "fill-extrusion-base": ["case", selectedState, 0, base],
       "fill-extrusion-color": [
         "interpolate", ["linear"], ["zoom"],
         14.5, officeColor(["get", "toneHex"]),
@@ -415,6 +471,7 @@ export function addLayers(map: CityMap, data: Catalog) {
     },
   });
 
+  const hideCap: ExpressionSpecification = ["any", selectedState, dim];
   map.addLayer({
     id: "roof-caps",
     type: "fill-extrusion",
@@ -422,23 +479,35 @@ export function addLayers(map: CityMap, data: Catalog) {
     filter: all(isOrgSite, solid, capped),
     minzoom: 11.5,
     paint: {
-      "fill-extrusion-base": height,
-      "fill-extrusion-height": ["+", height, ["case", hiring, 1.8, ROOF_CAP_M]],
+      "fill-extrusion-base": ["case", hideCap, 0, height],
+      "fill-extrusion-height": [
+        "case",
+        hideCap,
+        0,
+        ["+", height, ["case", hiring, 1.8, ROOF_CAP_M]],
+      ],
       "fill-extrusion-color": [
-        "interpolate", ["linear"], ["zoom"],
-        14.5, ["case", hiring, "#30D158", hovered, ["get", "crownHex"], ["get", "roofHex"]],
-        16.5, ["case", hiring, "#30D158", hovered, ["get", "crownHex"], ["get", "roofHex"]],
+        "case",
+        hiring, "#30D158",
+        hovered, ["get", "crownHex"],
+        ["get", "roofHex"],
       ],
       "fill-extrusion-opacity": 1,
     },
   });
 
-  // The inspected building has a separate shell for the floor cutaway.
+  // The inspected building has its own tiny GeoJSON source so selecting an
+  // office never triggers setFilter worker rebuilds across all 746 buildings.
+  map.addSource("selected-shell", {
+    type: "geojson",
+    maxzoom: 14,
+    tolerance: 0.45,
+    data: EMPTY_FC,
+  });
   map.addLayer({
     id: "selected-shell",
-    source: "buildings",
+    source: "selected-shell",
     type: "fill-extrusion",
-    filter: include([]),
     paint: {
       "fill-extrusion-height": height,
       "fill-extrusion-base": base,
@@ -446,7 +515,7 @@ export function addLayers(map: CityMap, data: Catalog) {
       // terraces and setbacks neutral under the detailed roof geometry.
       "fill-extrusion-color": [
         "case",
-        ["boolean", ["feature-state", "landmarkView"], false],
+        ["boolean", ["get", "landmarkView"], false],
         "#424E61",
         ["get", "selectedHex"],
       ],
@@ -458,7 +527,7 @@ export function addLayers(map: CityMap, data: Catalog) {
   map.addSource("floors", {
     type: "geojson",
     tolerance: 0.05,
-    data: { type: "FeatureCollection", features: [] },
+    data: EMPTY_FC,
   });
 
   // The faceted tower lights its own windows. Retain the floor hit areas
@@ -522,7 +591,7 @@ export function addLayers(map: CityMap, data: Catalog) {
   // setFeatureState("buildings") never invalidates MapLibre's terrain RTT stack.
   map.addSource("selected-outline", {
     type: "geojson",
-    data: { type: "FeatureCollection", features: [] },
+    data: EMPTY_FC,
   });
   map.addLayer(
     {
@@ -557,14 +626,15 @@ function outlineOpacity(pitch: number) {
   return +(0.96 * Math.max(0, 1 - pitch / 24)).toFixed(2);
 }
 
+const outlineVis = new WeakMap<CityMap, "visible" | "none">();
+
 function syncOutline(map: CityMap, opacity = outlineOpacity(map.getPitch())) {
-  if (map.getLayer("selected-outline")) {
-    map.setLayoutProperty(
-      "selected-outline",
-      "visibility",
-      selectedMaps.get(map) && opacity > 0 ? "visible" : "none",
-    );
-  }
+  if (!map.getLayer("selected-outline")) return;
+  const next: "visible" | "none" =
+    mapStates.get(map)?.selectedKey && opacity > 0 ? "visible" : "none";
+  if (outlineVis.get(map) === next) return;
+  outlineVis.set(map, next);
+  map.setLayoutProperty("selected-outline", "visibility", next);
 }
 
 export function display(
@@ -575,85 +645,122 @@ export function display(
   updateFacades: ReturnType<typeof facades>["update"],
   landmarkView = false,
 ) {
+  const state = mapStates.get(map);
+  if (!state) return;
   const ids = selected.map((b) => b.id);
   const nextKey = ids.join(",");
-  const prevKey = selectedMaps.get(map) ?? "";
+  const prevKey = state.selectedKey;
   const selectedSet = new Set(ids);
-  const hiddenCaps = [...ids];
   const dimmed = new Set<string>();
   const hiringSites = new Set<string>();
   const multiFloorSelected = selected.some(
     (b) => b.tenants.length > 1 && b.tenants.some((t) => t.floors.length > 0),
   );
-  selectedMaps.set(map, nextKey);
+  const hasIds = ids.length > 0;
+  const muted = landmarkView || hasIds;
+  state.selectedKey = nextKey;
 
   for (const b of sites) {
     const { org, hire } = rank(b, lens);
     const isDim = !!lens.visible && !org;
+    const isHire = !!lens.hiring && hire;
+    const isSel = selectedSet.has(b.id);
     if (isDim && b.tenants.length) dimmed.add(b.id);
-    if (lens.hiring && hire) hiringSites.add(b.id);
-    if (isDim || !b.tenants.length) hiddenCaps.push(b.id);
-    map.setFeatureState(
-      { source: "buildings", id: b.id },
-      {
-        dim: isDim,
-        muted: landmarkView || ids.length > 0,
-        landmarkView,
-        hiring: !!lens.hiring && hire,
-      },
-    );
+    if (isHire) hiringSites.add(b.id);
+    const bits =
+      (isDim ? 1 : 0) |
+      (muted ? 2 : 0) |
+      (isHire ? 4 : 0) |
+      (isSel ? 8 : 0);
+    if ((state.siteBits.get(b.id) ?? 0) !== bits) {
+      state.siteBits.set(b.id, bits);
+      map.setFeatureState(
+        { source: "buildings", id: b.id },
+        { dim: isDim, muted, hiring: isHire, selected: isSel },
+      );
+    }
   }
 
   if (!landmarkView) updateFacades(selectedSet, dimmed, hiringSites);
-  for (const id of ["street-names", "street-names-major"])
-    if (map.getLayer(id))
-      map.setLayoutProperty(id, "visibility", landmarkView ? "none" : "visible");
-  map.setLayoutProperty(
-    "roof-caps",
-    "visibility",
-    landmarkView || ids.length ? "none" : "visible",
-  );
+
+  const nextStreetVis: "visible" | "none" = landmarkView ? "none" : "visible";
+  if (state.streetVis !== nextStreetVis) {
+    state.streetVis = nextStreetVis;
+    for (const id of ["street-names", "street-names-major"])
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", nextStreetVis);
+  }
+  const nextRoofVis: "visible" | "none" = landmarkView || hasIds ? "none" : "visible";
+  if (state.roofVis !== nextRoofVis) {
+    state.roofVis = nextRoofVis;
+    map.setLayoutProperty("roof-caps", "visibility", nextRoofVis);
+  }
   syncOutline(map);
 
-  const hasIds = ids.length > 0;
-  if (hasIds) {
-    if (multiFloorSelected && !landmarkView) {
+  const nextOrder: "normal" | "cutaway" =
+    hasIds && multiFloorSelected && !landmarkView ? "cutaway" : "normal";
+  if (state.orderMode !== nextOrder) {
+    state.orderMode = nextOrder;
+    if (nextOrder === "cutaway") {
       // Draw the slabs before translucent buildings write depth. A slab
       // behind the shell would otherwise be queryable but invisible.
       map.moveLayer("selected-floors", "context-buildings");
-      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.42);
     } else {
+      map.moveLayer("context-buildings", "org-buildings");
       map.moveLayer("selected-floors");
-      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 1);
+      if (map.getLayer("sf-3d-landmarks")) map.moveLayer("sf-3d-landmarks");
+      if (map.getLayer("facades")) map.moveLayer("facades");
     }
-  } else {
-    map.moveLayer("context-buildings", "org-buildings");
-    map.moveLayer("selected-floors");
   }
-  map.setPaintProperty("org-buildings", "fill-extrusion-opacity", hasIds ? 0.65 : 1);
-  map.setPaintProperty("context-buildings", "fill-extrusion-color", plainGrey("h", hasIds));
-  map.setPaintProperty("vacant-buildings", "fill-extrusion-color", plainGrey("topM", hasIds));
 
-  if (map.getLayer("sf-3d-landmarks")) map.moveLayer("sf-3d-landmarks");
-  if (map.getLayer("facades")) map.moveLayer("facades");
-  // Street names lie on the road, under the buildings, so a tower hides the
-  // names behind it.
-  map.setFilter("org-buildings", exclude(ids));
-  map.setFilter("roof-caps", all(exclude(hiddenCaps), capped));
-  map.setFilter("selected-shell", include(ids));
+  const nextShellOpacity = nextOrder === "cutaway" ? 0.42 : 1;
+  if (state.shellOpacity !== nextShellOpacity) {
+    state.shellOpacity = nextShellOpacity;
+    map.setPaintProperty("selected-shell", "fill-extrusion-opacity", nextShellOpacity);
+  }
+  const nextOrgOpacity = hasIds ? 0.65 : 1;
+  if (state.orgOpacity !== nextOrgOpacity) {
+    state.orgOpacity = nextOrgOpacity;
+    map.setPaintProperty("org-buildings", "fill-extrusion-opacity", nextOrgOpacity);
+  }
+
+  const nextShellKey = `${landmarkView ? "1" : "0"}:${nextKey}`;
+  if (state.shellKey !== nextShellKey) {
+    state.shellKey = nextShellKey;
+    const features: GeoJSON.Feature[] = [];
+    for (const id of ids) {
+      const list = state.shellFeatures.get(id);
+      if (!list) continue;
+      for (const f of list) {
+        features.push(
+          landmarkView
+            ? { ...f, properties: { ...f.properties, landmarkView: true } }
+            : f,
+        );
+      }
+    }
+    map.getSource<GeoJSONSource>("selected-shell")?.setData(
+      features.length ? { type: "FeatureCollection", features } : EMPTY_FC,
+    );
+  }
+
   if (nextKey !== prevKey) {
-    map.getSource<GeoJSONSource>("selected-outline")?.setData({
-      type: "FeatureCollection",
-      features: selected.map((b) => ({
-        type: "Feature" as const,
-        geometry: b.footprint,
-        properties: {},
-      })),
-    });
+    map.getSource<GeoJSONSource>("selected-outline")?.setData(
+      selected.length
+        ? {
+            type: "FeatureCollection",
+            features: selected.map((b) => ({
+              type: "Feature" as const,
+              geometry: b.footprint,
+              properties: {},
+            })),
+          }
+        : EMPTY_FC,
+    );
   }
 }
 
 const floorSeqs = new WeakMap<CityMap, number>();
+const floorsNonEmpty = new WeakMap<CityMap, boolean>();
 
 export function updateFloors(
   map: CityMap,
@@ -669,14 +776,15 @@ export function updateFloors(
   const seq = (floorSeqs.get(map) ?? 0) + 1;
   floorSeqs.set(map, seq);
   if (!showFloors.length) {
-    map.getSource<GeoJSONSource>("floors")?.setData({
-      type: "FeatureCollection",
-      features: [],
-    });
+    if (floorsNonEmpty.get(map)) {
+      floorsNonEmpty.set(map, false);
+      map.getSource<GeoJSONSource>("floors")?.setData(EMPTY_FC);
+    }
     return;
   }
   import("./xray").then(({ slabs }) => {
     if (floorSeqs.get(map) !== seq) return;
+    floorsNonEmpty.set(map, true);
     map.getSource<GeoJSONSource>("floors")?.setData(slabs(showFloors, highlight));
   }, () => {});
 }

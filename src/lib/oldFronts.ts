@@ -468,11 +468,12 @@ vec3 glazing(vec3 light, float shadow) {
 void main() {
   // Dissolve into the painted wall behind on the way out.
   if (shown < 1. && hash(floor(gl_FragCoord.xy)) > shown) discard;
-  float shadow = shade();
   bool wall = abs(normal.z) < .5;
-  float sun = (wall ? max(0.,dot(normal.xy,vec2(-.786,.618))) : normal.z > 0. ? .5 : 0.)*(1.-shadow);
-  vec3 light = vec3(.235,.275,.35)*(normal.z < -.5 ? .5 : normal.z > .5 ? 1.1 : .86)+vec3(.77,.66,.53)*sun;
   int skin = int(style.y+.5);
+  float sunRaw = wall ? max(0.,dot(normal.xy,vec2(-.786,.618))) : normal.z > 0. ? .5 : 0.;
+  float shadow = (sunRaw > 0. || skin == 0) ? shade() : 0.;
+  float sun = sunRaw*(1.-shadow);
+  vec3 light = vec3(.235,.275,.35)*(normal.z < -.5 ? .5 : normal.z > .5 ? 1.1 : .86)+vec3(.77,.66,.53)*sun;
   // Smooth folds in the shade still part: more sky reaches one side than the other.
   if (skin == 5 && wall) light += vec3(.07,.08,.10)*dot(normal.xy,vec2(.71,-.71));
   vec3 rgb;
@@ -601,6 +602,7 @@ export function oldFronts(
     return entry;
   }
 
+  let shadowStale = false;
   return {
     meshes(): SunMesh[] {
       const out: SunMesh[] = [];
@@ -686,7 +688,11 @@ export function oldFronts(
         gl.depthMask(false);
         gl.bindVertexArray(null);
       }
-      if (builtAny) onBuilt?.();
+      if (builtAny) shadowStale = true;
+      if (shadowStale && !deferred) {
+        shadowStale = false;
+        onBuilt?.();
+      }
       if (deferred) onPending?.();
     },
     destroy() {

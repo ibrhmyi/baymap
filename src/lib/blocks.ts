@@ -4,7 +4,7 @@ import { monumentHeight, ROOF_CAP_M } from "./colors";
 import type { RoofPlan } from "./rooftops";
 import { shadowMap, SHADOW_SPAN_M } from "./shadowMap";
 import {
-  drawRanges,
+  inFrame,
   sunContactFragment,
   sunFragment,
   sunSoftFragment,
@@ -107,40 +107,34 @@ void main() {
   color = vec4(vec3(1., .95, .89) * lit * opacity, dark * opacity);
 }`;
 
-const GRID = 6;
-type Cell = { v: number[]; min: [number, number, number]; max: [number, number, number] };
-
-function makeGrid(cx: number, cy: number, cov: number) {
-  const cells: (Cell | undefined)[] = new Array(GRID * GRID);
-  const xMin = cx - cov;
-  const yMin = cy - cov;
-  const inv = GRID / Math.max(1, 2 * cov);
-  const add = (x: number, y: number, fn: (v: number[]) => void) => {
-    const gx = Math.max(0, Math.min(GRID - 1, Math.floor((x - xMin) * inv)));
-    const gy = Math.max(0, Math.min(GRID - 1, Math.floor((y - yMin) * inv)));
-    const idx = gy * GRID + gx;
-    let cell = cells[idx];
-    if (!cell) {
-      cell = { v: [], min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
-      cells[idx] = cell;
-    }
-    const from = cell.v.length;
-    fn(cell.v);
-    const v = cell.v;
-    const mn = cell.min;
-    const mx = cell.max;
-    for (let i = from; i < v.length; i += 8) {
-      const vx = v[i], vy = v[i + 1], vz = v[i + 2];
-      if (vx < mn[0]) mn[0] = vx;
-      if (vx > mx[0]) mx[0] = vx;
-      if (vy < mn[1]) mn[1] = vy;
-      if (vy > mx[1]) mx[1] = vy;
-      if (vz < mn[2]) mn[2] = vz;
-      if (vz > mx[2]) mx[2] = vz;
-    }
-  };
-  return { cells, add };
+function expandBounds(v: number[], mn: [number, number, number], mx: [number, number, number]) {
+  for (let i = 0; i < v.length; i += 8) {
+    const vx = v[i], vy = v[i + 1], vz = v[i + 2];
+    if (vx < mn[0]) mn[0] = vx;
+    if (vx > mx[0]) mx[0] = vx;
+    if (vy < mn[1]) mn[1] = vy;
+    if (vy > mx[1]) mx[1] = vy;
+    if (vz < mn[2]) mn[2] = vz;
+    if (vz > mx[2]) mx[2] = vz;
+  }
 }
+
+type QuadEntry = {
+  key: string;
+  vao: WebGLVertexArrayObject | null;
+  buf: WebGLBuffer | null;
+  frontRange: SunRange;
+  backRange?: SunRange;
+  frontCount: number;
+  min: [number, number, number];
+  max: [number, number, number];
+  lastUsed: number;
+};
+
+const QUAD_DIV = 4;
+const MAX_CACHED_QUADS = 192;
+const minHeightFor = (z: number) => (z > 16 ? 3 : z < 13.5 ? 12 : z < 15 ? 8 : 5);
+const hideAt15For = (z: number) => (z >= 15 ? 15 : 0);
 
 // Reuse MapLibre's resident city tiles. The higher towers already have glass
 // facades in the skyline mesh. These local panels fill in the streets below.
@@ -173,16 +167,19 @@ export function neighborhood(
   const unit = origin.meterInMercatorCoordinateUnits();
   const invUnit = 1 / unit;
   const shadows = shadowMap(gl, unit, compile);
+  const quadCache = new Map<string, QuadEntry>();
+  let activeQuads: QuadEntry[] = [];
+  let useTick = 0;
   let closeUpCtrl: ReturnType<typeof import("./blocksCloseUp").createCloseUp> | undefined;
   let closeUpLoading = false;
   let disposed = false;
   let count = 0;
+  let frontDrawCount = 0;
+  let backCount = 0;
   let office: Site | undefined;
   let detailCount = 0;
   let groundCount = 0;
-  let shellRanges: SunRange[] = [];
-  let detailRanges: SunRange[] = [];
-  let shadowRanges: SunRange[] = [];
+  let overlayShadowRanges: SunRange[] = [];
   let shadowVersion = -1;
   let dirty = true;
   let shadowDirty = false;
@@ -192,6 +189,8 @@ export function neighborhood(
   let centerY = Infinity;
   let coverage = 0;
   let lastSpan = SHADOW_SPAN_M;
+  let lastMinHeight = -1;
+  let lastHideAt15 = -1;
   let wasCloseUp = false;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   const markDirty = () => {
@@ -207,7 +206,7 @@ export function neighborhood(
   const scheduleRefresh = (delay = 160) => {
     if (disposed) return;
     markDirty();
-    if (!count) {
+    if (!count && !activeQuads.length) {
       map.triggerRepaint();
       return;
     }
@@ -268,6 +267,8 @@ export function neighborhood(
     const closeUp = zoom > 16;
     if (
       closeUp !== wasCloseUp ||
+      minHeightFor(zoom) !== lastMinHeight ||
+      hideAt15For(zoom) !== lastHideAt15 ||
       Math.hypot(x - centerX, y - centerY) > coverage * 0.2 ||
       Math.abs(radius() - coverage) > coverage * 0.2 ||
       Math.abs(shadowSpan() - lastSpan) > 1
@@ -298,6 +299,48 @@ export function neighborhood(
     return Math.min(1800, shadowSpan() * 0.52);
   }
 
+  function bindBlockAttrs(targetVao: WebGLVertexArrayObject | null, targetBuf: WebGLBuffer | null, data: Float32Array, usage: number) {
+    gl.bindVertexArray(targetVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, targetBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+    for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+    gl.bindVertexArray(null);
+  }
+
+  function buildQuadEntry(key: string, frontV: number[], backV: number[]): QuadEntry {
+    const totalFloats = frontV.length + backV.length;
+    const min: [number, number, number] = [Infinity, Infinity, Infinity];
+    const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+    expandBounds(frontV, min, max);
+    expandBounds(backV, min, max);
+    const frontCount = frontV.length / 8;
+    const totalCount = totalFloats / 8;
+    let quadVao: WebGLVertexArrayObject | null = null;
+    let quadBuf: WebGLBuffer | null = null;
+    if (totalFloats > 0) {
+      const flat = new Float32Array(totalFloats);
+      flat.set(frontV, 0);
+      if (backV.length) flat.set(backV, frontV.length);
+      quadVao = gl.createVertexArray();
+      quadBuf = gl.createBuffer();
+      bindBlockAttrs(quadVao, quadBuf, flat, gl.STATIC_DRAW);
+    }
+    return {
+      key,
+      vao: quadVao,
+      buf: quadBuf,
+      frontRange: { start: 0, end: frontCount, min, max, lift: 0 },
+      backRange: backV.length ? { start: frontCount, end: totalCount, min, max, lift: 0 } : undefined,
+      frontCount,
+      min,
+      max,
+      lastUsed: ++useTick,
+    };
+  }
+
   function rebuild() {
     const zoom = map.getZoom();
     const closeUp = zoom > 16;
@@ -308,51 +351,122 @@ export function neighborhood(
     [centerX, centerY] = localXY(center.lng, center.lat);
     coverage = radius();
     if (closeUp) closeUpCtrl?.beginRebuild(ground);
-    const shells = makeGrid(centerX, centerY, coverage);
-    const details = closeUp ? makeGrid(centerX, centerY, coverage) : undefined;
+
     // At city scale, skip low 1-2 story sheds whose sub-pixel shadows add vertex
     // load without visual benefit; include them progressively on zoom-in.
-    const minHeight = closeUp ? 3 : zoom < 13.5 ? 12 : zoom < 15 ? 8 : 5;
+    const minHeight = minHeightFor(zoom);
+    const hideAt15 = hideAt15For(zoom);
+    lastMinHeight = minHeight;
+    lastHideAt15 = hideAt15;
+    const groundTag = ground ? 1 : 0;
+    const needBack = minHeight < 8;
     const features = map.querySourceFeatures("city", {
       sourceLayer: "city",
       filter: [">=", ["get", "h"], minHeight],
     });
-    const edges = new Map<string, number[]>();
-    const tri = closeUp ? closeUpCtrl?.tri : undefined;
+    const byTile = new Map<string, { edge: number[]; list: typeof features }>();
     for (let f = 0; f < features.length; f++) {
-      const { geometry, properties, _x, _y, _z } = features[f];
-      if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") continue;
-      const top = Number(properties.h);
-      const height = top - Number(properties.b ?? 0);
-      if (height < minHeight) continue;
+      const feat = features[f];
+      const { _x, _y, _z } = feat;
       const tile = `${_z}/${_x}/${_y}`;
-      let edge = edges.get(tile);
-      if (!edge) {
+      let group = byTile.get(tile);
+      if (!group) {
         const invScale = 1 / 2 ** _z;
-        edge = [
+        const edge = [
           (_x * invScale - origin.x) * invUnit,
           (_y * invScale - origin.y) * invUnit,
           ((_x + 1) * invScale - origin.x) * invUnit,
           ((_y + 1) * invScale - origin.y) * invUnit,
         ];
-        edges.set(tile, edge);
+        group = { edge, list: [] };
+        byTile.set(tile, group);
       }
-      const polygons =
-        geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-      for (let p = 0; p < polygons.length; p++) {
-        const polygon = polygons[p];
-        if (!polygon.length || !polygon[0]?.length) continue;
-        if (isHiddenBlock(top, _z, polygon[0])) continue;
-        const at = polygonCentroid(polygon);
-        const [x, y] = localXY(at[0], at[1]);
-        if (Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
-        const z = (ground?.(at[0], at[1]) ?? 0) + top;
-        const rings = polygon.map((r) => r.map(local));
-        if (closeUp && height >= 4) closeUpCtrl?.addGlass(rings[0], z - height, z);
-        const clamped = rings.map((r) => clampRing(r, edge));
-        shells.add(x, y, (v) => addShell(v, clamped, z - height, z, tri));
+      group.list.push(feat);
+    }
+
+    const tri = closeUp ? closeUpCtrl?.tri : undefined;
+    const nextActive: QuadEntry[] = [];
+    const activeKeys = new Set<string>();
+    const minX = centerX - coverage, maxX = centerX + coverage;
+    const minY = centerY - coverage, maxY = centerY + coverage;
+    for (const [tile, { edge, list }] of byTile) {
+      if (edge[2] < minX || edge[0] > maxX || edge[3] < minY || edge[1] > maxY) continue;
+      const w = edge[2] - edge[0], h = edge[3] - edge[1];
+      const qw = w / QUAD_DIV, qh = h / QUAD_DIV;
+      const qx0 = Math.max(0, Math.floor((minX - edge[0]) / qw));
+      const qx1 = Math.min(QUAD_DIV - 1, Math.floor((maxX - edge[0]) / qw));
+      const qy0 = Math.max(0, Math.floor((minY - edge[1]) / qh));
+      const qy1 = Math.min(QUAD_DIV - 1, Math.floor((maxY - edge[1]) / qh));
+
+      const missing = new Map<number, { key: string; front: number[]; back: number[] }>();
+      for (let qy = qy0; qy <= qy1; qy++) {
+        for (let qx = qx0; qx <= qx1; qx++) {
+          const cacheKey = `${tile}/${qx}/${qy}:${minHeight}:${groundTag}:${hideAt15}`;
+          activeKeys.add(cacheKey);
+          const hit = quadCache.get(cacheKey);
+          if (hit) {
+            hit.lastUsed = ++useTick;
+            if (hit.vao) nextActive.push(hit);
+          } else {
+            missing.set(qy * QUAD_DIV + qx, { key: cacheKey, front: [], back: [] });
+          }
+        }
+      }
+
+      if (missing.size > 0 || (closeUp && office)) {
+        const invQw = 1 / Math.max(1, qw), invQh = 1 / Math.max(1, qh);
+        for (let f = 0; f < list.length; f++) {
+          const { geometry, properties } = list[f];
+          if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") continue;
+          const top = Number(properties.h);
+          const height = top - Number(properties.b ?? 0);
+          if (height < minHeight) continue;
+          const polygons =
+            geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+          for (let p = 0; p < polygons.length; p++) {
+            const polygon = polygons[p];
+            if (!polygon.length || !polygon[0]?.length) continue;
+            if (isHiddenBlock(top, hideAt15, polygon[0])) continue;
+            const at = polygonCentroid(polygon);
+            const [x, y] = localXY(at[0], at[1]);
+            const qx = Math.max(0, Math.min(QUAD_DIV - 1, Math.floor((x - edge[0]) * invQw)));
+            const qy = Math.max(0, Math.min(QUAD_DIV - 1, Math.floor((y - edge[1]) * invQh)));
+            const bucket = missing.get(qy * QUAD_DIV + qx);
+            const wantGlass = closeUp && office && height >= 4 && Math.abs(x - centerX) <= coverage && Math.abs(y - centerY) <= coverage;
+            if (!bucket && !wantGlass) continue;
+            const z = (ground?.(at[0], at[1]) ?? 0) + top;
+            const rings = polygon.map((r) => r.map(local));
+            if (wantGlass) closeUpCtrl?.addGlass(rings[0], z - height, z);
+            if (bucket) {
+              const clamped = rings.map((r) => clampRing(r, edge));
+              addShell(bucket.front, clamped, z - height, z, tri, needBack ? bucket.back : null);
+            }
+          }
+        }
+        for (const bucket of missing.values()) {
+          const entry = buildQuadEntry(bucket.key, bucket.front, bucket.back);
+          quadCache.set(bucket.key, entry);
+          if (entry.vao) nextActive.push(entry);
+        }
       }
     }
+    activeQuads = nextActive;
+    if (quadCache.size > MAX_CACHED_QUADS) {
+      const evictable = [...quadCache.values()]
+        .filter((e) => !activeKeys.has(e.key))
+        .sort((a, b) => a.lastUsed - b.lastUsed);
+      let over = quadCache.size - MAX_CACHED_QUADS;
+      for (let i = 0; i < evictable.length && over > 0; i++, over--) {
+        const old = evictable[i];
+        quadCache.delete(old.key);
+        if (old.vao) gl.deleteVertexArray(old.vao);
+        if (old.buf) gl.deleteBuffer(old.buf);
+      }
+    }
+
+    const frontV: number[] = [];
+    const backV: number[] = [];
+    const detailV: number[] = [];
     if (!office || !closeUp) {
       // Vacant buildings need full shadow shells; at city scale, company
       // buildings also get flat roof caps so their roofs catch and cast shade.
@@ -369,9 +483,9 @@ export function neighborhood(
           const lift = ground?.(centroid[0], centroid[1]) ?? 0;
           const mapped = rings.map((ring) => ring.map(local));
           if (!site.tenants.length) {
-            shells.add(x, y, (v) => addShell(v, mapped, lift + base, lift + top, tri));
+            addShell(frontV, mapped, lift + base, lift + top, tri, needBack ? backV : null);
           } else if (!closeUp) {
-            shells.add(x, y, (v) => addRoof(v, mapped, lift + top + ROOF_CAP_M));
+            addRoof(frontV, mapped, lift + top + ROOF_CAP_M);
           }
         }
       }
@@ -384,7 +498,11 @@ export function neighborhood(
     const paveVerts: number[] = [];
     if (closeUp) {
       if (!closeUpCtrl) ensureCloseUp();
-      else closeUpCtrl.append(shells.add, details!.add, paveVerts, centerX, centerY, coverage, ground, terrain, quiet);
+      else closeUpCtrl.append(
+        (_x, _y, fn) => fn(frontV),
+        (_x, _y, fn) => fn(detailV),
+        paveVerts, centerX, centerY, coverage, ground, terrain, quiet,
+      );
     }
     // Last in the buffer: the ground catches shadows and casts none.
     const groundVerts: number[] = [];
@@ -392,53 +510,41 @@ export function neighborhood(
     const step = closeUp ? 10 : Math.max(25, Math.round(halfSpan / 28));
     addGround(groundVerts, centerX, centerY, halfSpan, step, terrain);
 
-    let totalFloats = groundVerts.length + paveVerts.length;
-    for (const c of shells.cells) if (c) totalFloats += c.v.length;
-    if (details) for (const c of details.cells) if (c) totalFloats += c.v.length;
-    const flat = new Float32Array(totalFloats);
+    const flat = new Float32Array(
+      frontV.length + paveVerts.length + backV.length + detailV.length + groundVerts.length,
+    );
     let offset = 0;
-    shellRanges = [];
-    for (const c of shells.cells) {
-      if (!c || !c.v.length) continue;
+    const pushSection = (src: number[]) => {
       const start = offset / 8;
-      flat.set(c.v, offset);
-      offset += c.v.length;
-      shellRanges.push({ start, end: offset / 8, min: c.min, max: c.max, lift: 0 });
-    }
-    if (paveVerts.length) {
-      const start = offset / 8;
-      flat.set(paveVerts, offset);
-      offset += paveVerts.length;
-      shellRanges.push({
-        start,
-        end: offset / 8,
-        min: [centerX - coverage, centerY - coverage, -5],
-        max: [centerX + coverage, centerY + coverage, 320],
-        lift: 0,
-      });
-    }
-    count = offset / 8;
-    detailRanges = [];
-    if (details) {
-      for (const c of details.cells) {
-        if (!c || !c.v.length) continue;
-        const start = offset / 8;
-        flat.set(c.v, offset);
-        offset += c.v.length;
-        detailRanges.push({ start, end: offset / 8, min: c.min, max: c.max, lift: 0 });
+      if (src.length) {
+        flat.set(src, offset);
+        offset += src.length;
       }
-    }
-    detailCount = offset / 8 - count;
-    shadowRanges = [...shellRanges, ...detailRanges];
-    flat.set(groundVerts, offset);
-    groundCount = groundVerts.length / 8;
+      return { start, end: offset / 8 };
+    };
+    const frontSec = pushSection(frontV);
+    const paveSec = pushSection(paveVerts);
+    const backSec = pushSection(backV);
+    count = offset / 8;
+    const detailSec = pushSection(detailV);
+    pushSection(groundVerts);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, flat, gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
-    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
-    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
-    for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+    frontDrawCount = paveSec.end;
+    backCount = backSec.end - backSec.start;
+    detailCount = detailSec.end - detailSec.start;
+    groundCount = groundVerts.length / 8;
+    overlayShadowRanges = [];
+    const addShadowRange = (sec: { start: number; end: number }, src: number[]) => {
+      if (sec.end <= sec.start) return;
+      const mn: [number, number, number] = [Infinity, Infinity, Infinity];
+      const mx: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+      expandBounds(src, mn, mx);
+      overlayShadowRanges.push({ start: sec.start, end: sec.end, min: mn, max: mx, lift: 0 });
+    };
+    addShadowRange(frontSec, frontV);
+    addShadowRange(detailSec, detailV);
+
+    bindBlockAttrs(vao, buffer, flat, gl.DYNAMIC_DRAW);
     if (closeUp) closeUpCtrl?.finishRebuild(ground, centerX, centerY, coverage, quiet);
     else closeUpCtrl?.clearReady();
     dirty = false;
@@ -463,7 +569,6 @@ export function neighborhood(
       office = site;
       closeUpCtrl?.setOffice(site);
       detailCount = 0;
-      detailRanges = [];
       if (wasCloseUp || map.getZoom() > 16) markDirty();
     },
     prepare(walls: SunMesh) {
@@ -471,22 +576,23 @@ export function neighborhood(
       const lmVersion = sun.landmarkVersion ? sun.landmarkVersion() : sun.landmark().count;
       if (!dirty && !shadowDirty && (!shadows || lmVersion === shadowVersion)) return;
       if (!map.isSourceLoaded("city")) return;
-      if (dirty) {
-        gl.bindVertexArray(vao);
-        rebuild();
-        gl.bindVertexArray(null);
-      }
+      if (dirty) rebuild();
       if (shadows) {
         const landmarkMeshes = sun.landmarks ? sun.landmarks() : [sun.landmark()];
         const oldMeshes = wasCloseUp && closeUpCtrl ? closeUpCtrl.oldMeshes() : [];
+        const casters: SunMesh[] = [...landmarkMeshes, walls];
+        if (overlayShadowRanges.length) {
+          casters.push({ vao, count: count + detailCount, ranges: overlayShadowRanges, origin, scale: 1 });
+        }
+        for (const q of activeQuads) {
+          if (q.vao && q.frontCount > 0) {
+            casters.push({ vao: q.vao, count: q.frontCount, ranges: [q.frontRange], origin, scale: 1 });
+          }
+        }
+        for (const m of oldMeshes) casters.push(m);
         shadows.render(
           Mercator.fromLngLat(map.getCenter()),
-          [
-            ...landmarkMeshes,
-            walls,
-            { vao, count: count + detailCount, ranges: shadowRanges, origin, scale: 1 },
-            ...oldMeshes,
-          ],
+          casters,
           lastSpan,
         );
         shadowVersion = lmVersion;
@@ -498,13 +604,12 @@ export function neighborhood(
       const zoom = map.getZoom();
       if (zoom < 11.8 || map.getPitch() < 1) return;
       if (zoom >= 15.6) ensureCloseUp();
-      gl.bindVertexArray(vao);
 
-      if (count || detailCount || groundCount) {
+      if (count || detailCount || groundCount || activeQuads.length) {
         const detailProg = closeUpCtrl?.prog;
         const a = zoom > 16 && detailProg ? detailProg : cityProg;
         gl.useProgram(a.p);
-        sun.bind?.(a.p, { vao, count, origin, scale: 1 });
+        sun.bind?.(a.p, { vao, count: count || 1, origin, scale: 1 });
         gl.uniformMatrix4fv(a.m, false, matrix);
         gl.uniform1f(a.u, unit);
         const zoomFade = Math.max(0, Math.min(1, (zoom - 11.8) / 0.7));
@@ -514,14 +619,28 @@ export function neighborhood(
             : 0.80 + 0.04 * Math.max(0, Math.min(1, (zoom - 14) / 2));
         gl.uniform1f(a.o, baseOpacity * zoomFade);
         gl.uniform1f(a.d, focused ? 0.18 : 1);
-        if (sun.bind && groundCount)
-          gl.drawArrays(gl.TRIANGLES, count + detailCount, groundCount);
-        if (shellRanges.length) drawRanges(gl, matrix, shellRanges, unit);
-        if (detailRanges.length && zoom > 16 && a === detailProg) {
-          closeUpCtrl?.drawDetail(() => drawRanges(gl, matrix, detailRanges, unit), lamps);
+        const drawBack = zoom > 15.5;
+
+        if (count || detailCount || groundCount) {
+          gl.bindVertexArray(vao);
+          if (sun.bind && groundCount)
+            gl.drawArrays(gl.TRIANGLES, count + detailCount, groundCount);
+          if (frontDrawCount) gl.drawArrays(gl.TRIANGLES, 0, frontDrawCount);
+          if (drawBack && backCount) gl.drawArrays(gl.TRIANGLES, frontDrawCount, backCount);
+          if (detailCount && zoom > 16 && a === detailProg) {
+            closeUpCtrl?.drawDetail(() => gl.drawArrays(gl.TRIANGLES, count, detailCount), lamps);
+          }
         }
+        for (let i = 0; i < activeQuads.length; i++) {
+          const q = activeQuads[i];
+          if (!q.vao || !inFrame(matrix, q.min, q.max, 0, unit)) continue;
+          gl.bindVertexArray(q.vao);
+          if (q.frontCount > 0) gl.drawArrays(gl.TRIANGLES, 0, q.frontCount);
+          if (drawBack && q.backRange)
+            gl.drawArrays(gl.TRIANGLES, q.backRange.start, q.backRange.end - q.backRange.start);
+        }
+        gl.bindVertexArray(null);
       }
-      gl.bindVertexArray(null);
       if (zoom > 16) closeUpCtrl?.drawOld(matrix, zoom, focused);
     },
     destroy() {
@@ -533,6 +652,12 @@ export function neighborhood(
       stop();
       map.off("moveend", moved);
       map.off("sourcedata", sourceChanged);
+      for (const entry of quadCache.values()) {
+        if (entry.vao) gl.deleteVertexArray(entry.vao);
+        if (entry.buf) gl.deleteBuffer(entry.buf);
+      }
+      quadCache.clear();
+      activeQuads = [];
       gl.deleteVertexArray(vao);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(cityProg.p);
