@@ -3,24 +3,21 @@ import { sweep } from "./eaves";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, grow, noise, openings, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
+import { singFatPagoda } from "./singFatPagoda";
 
 /**
  * Chinatown's pagoda corners at Grant and California, rebuilt right after the
  * fire of 1906, and the telephone exchange of 1909 on Washington Street, now
  * a bank. Known: the yellow brick of Sing Chong, a pagoda in several tiers on
- * its corner and on Sing Fat's across the street (717 California Street, a
- * listed building that is drawn elsewhere, so only its pagoda is here); the exchange's three tiers,
+ * its corner, and Sing Fat's across the street, which singFat.ts and
+ * singFatPagoda.ts draw from the city's case file; the exchange's three tiers,
  * its sweeping green eaves and bold red trim; the outlines (OpenStreetMap)
  * and heights of 16.3 and 8.3 m surveyed. Guessed: the towers' height and
  * tiers, the balconies, the colours but for the brick and the number of windows.
  */
 export const chinatownPagodas: typeof LANDMARK_BUILDERS = [
   ["Sing Chong Building", (g) => corner(g, g.frame(...g.lngLatAt(g.frame(-122.4062, 37.7926, 0), 0.4, 2.6), 8.9), [0.47, 0.385, 0.235])],
-  ["Sing Fat Pagoda", (g) => {
-    const c = g.frame(-122.40601, 37.79232, 8.7);
-    g.box(c, 0, 0, 3.6, 3.6, 6, 15.6, [0.4, 0.33, 0.26], MAT_STONE);
-    pagoda(g, c, 15, 4);
-  }],
+  ["Sing Fat Pagoda", singFatPagoda],
   ["Chinese Telephone Exchange", (g) => exchange(g, g.frame(...g.lngLatAt(g.frame(-122.4063, 37.79506, 0), 3.75, -0.6), 188.7))],
 ];
 

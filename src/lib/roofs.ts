@@ -24,7 +24,7 @@ const EMPIRE = "b-505-montgomery-st";
 const GODDESSES = "b-580-california-st";
 
 /** Roofs drawn from life in the building's own design, with nothing typical added. */
-const SURVEYED = new Set(["b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
+const SURVEYED = new Set(["b-300-california-st", "b-717-california-st", "b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
 
 /** Their lower roofs are planted terraces: foundryTerraces.ts, mission201.ts. */
 const PLANTED = new Set([...foundrySquare.keys(), "b-201-mission-st"]);
