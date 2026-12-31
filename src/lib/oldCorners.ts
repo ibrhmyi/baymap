@@ -1,6 +1,6 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
-import type { Front, Hole, Kit } from "./oldFronts";
+import type { Front, Hole, Kit, Paint } from "./oldFronts";
 import { column, letters, levels, metal, stone, tarred } from "./oldPaint";
 
 /** More company buildings whose street fronts are measured in the city's case files. */
@@ -555,6 +555,29 @@ function plazaTower(kit: Kit) {
   }
 }
 
+/** A strip along a wall, broken where the openings are. */
+function course(f: Front, lo: number, hi: number, v: number, paint: Paint, holes: Hole[], from: number, to: number) {
+  let u = from;
+  for (const cut of [...holes.filter((o) => o.lo < hi - 0.001 && o.hi > lo + 0.001).sort((p, q) => p.u - q.u), { u: to, w: 0 }]) {
+    if (cut.u > u + 0.005) f.rect(u, cut.u, lo, hi, v, paint);
+    u = Math.max(u, cut.u + cut.w);
+  }
+}
+
+/** A wall whose openings may stand at any height, also one over another. */
+function pierce(f: Front, lo: number, hi: number, v: number, paint: Paint, holes: Hole[], from: number, to: number) {
+  const cuts = [...new Set([lo, hi, ...holes.flatMap((o) => [o.lo, o.hi])])].filter((at) => at >= lo && at <= hi).sort((p, q) => p - q);
+  for (let i = 1; i < cuts.length; i++) course(f, cuts[i - 1], cuts[i], v, paint, holes, from, to);
+  for (const hole of holes) {
+    const { u, w, lo: sill, hi: head, back = v - 0.14 } = hole;
+    f.side(u, back, v, sill, head, paint, 1);
+    f.side(u + w, back, v, sill, head, paint, -1);
+    f.flat(u, u + w, back, v, sill, paint);
+    f.flat(u, u + w, back, v, head, paint, false);
+    f.glaze({ ...hole, back });
+  }
+}
+
 /**
  * 1863 Mission Street, by Stephen Antonaros: seven storeys of grey fibre
  * cement panels with three bays, white window frames and a white cornice, over
@@ -569,7 +592,7 @@ function plazaTower(kit: Kit) {
  */
 function boards(kit: Kit) {
   const panel = stone(0x85858c), seam = stone(0x6c6c73), white = stone(0xdedfe0), blue = stone(0x9db3c6), lap = stone(0x74899d), cement = stone(0xbfc1c3), rust = metal(0x8a4b2c), wood = metal(0x9a5a35), dark = metal(0x2c2f32), gate = metal(0x8b9094);
-  const V = 0.3, back = 0.16, out = 0.65, rim = kit.deck + 0.3, k = kit.top / 65;
+  const V = 0.3, out = 0.65, rim = kit.deck + 0.3, k = kit.top / 65;
   const h = levels(kit, [0, 8.42, 18.33, 27.67, 37, 46.33, 55.67, 65].map((ft) => ft * k)), z = (ft: number) => h(ft * k);
   const wall = (deg: number, span: number) => kit.fronts.find((f) => f.faces(deg, 8) && Math.abs(f.span - span) < 1)!;
   const mission = wall(266, 18.1), south = wall(176, 52.5), north = wall(356, 28.4), end = wall(86, 4.3);
@@ -577,27 +600,11 @@ function boards(kit: Kit) {
   const eaves = z(38.3), rows = [57.3, 48, 38.6, 29.3, 20];
   kit.square(kit.fronts, V);
 
-  // Boards or panels, with openings at any height and a dark line under each course.
+  // Boards or panels, with a dark line under each course.
   const clad = (f: Front, lo: number, hi: number, v: number, holes: Hole[], boarded: boolean, from = f.ends(V)[0], to = f.ends(V)[1]) => {
-    const skin = boarded ? blue : panel, step = boarded ? 0.3 : (z(18.33) - z(8.42)) / 3;
-    const row = (a: number, b: number, out: number, paint: typeof skin) => {
-      let u = from;
-      for (const cut of [...holes.filter((o) => o.lo < b - 0.001 && o.hi > a + 0.001).sort((p, q) => p.u - q.u), { u: to, w: 0 }]) {
-        if (cut.u > u + 0.005) f.rect(u, cut.u, a, b, out, paint);
-        u = Math.max(u, cut.u + cut.w);
-      }
-    };
-    const cuts = [...new Set([lo, hi, ...holes.flatMap((o) => [o.lo, o.hi])])].filter((at) => at >= lo && at <= hi).sort((p, q) => p - q);
-    for (let i = 1; i < cuts.length; i++) row(cuts[i - 1], cuts[i], v, skin);
-    for (let at = lo + step; at < hi - 0.05; at += step) row(at - 0.014, at + 0.014, v + 0.012, boarded ? lap : seam);
-    for (const hole of holes) {
-      const { u, w, lo: sill, hi: head, back: deep = back } = hole;
-      f.side(u, deep, v, sill, head, skin, 1);
-      f.side(u + w, deep, v, sill, head, skin, -1);
-      f.flat(u, u + w, deep, v, sill, skin);
-      f.flat(u, u + w, deep, v, head, skin, false);
-      f.glaze(hole);
-    }
+    const step = boarded ? 0.3 : (z(18.33) - z(8.42)) / 3;
+    pierce(f, lo, hi, v, boarded ? blue : panel, holes, from, to);
+    for (let at = lo + step; at < hi - 0.05; at += step) course(f, at - 0.014, at + 0.014, v + 0.012, boarded ? lap : seam, holes, from, to);
   };
   const pane = (u: number, w: number, lo: number, hi: number, v: number, cols = 1): Hole => ({ u, w, lo, hi, back: v - 0.14, sash: { cols, rows: 2, white: true } });
   const framed = (f: Front, { u, w, lo, hi }: Hole, v: number) => {
@@ -628,20 +635,22 @@ function boards(kit: Kit) {
   const slits = rows.map((ft) => pane(x(826), 88 * m, z(ft), z(ft + 6.4), V));
   clad(mission, base, rim, V, [...[190, 547, 962].map((e) => bay(mission, x(e), 231 * m, base, z(63.8), rows, false)), ...slits], false);
   for (const slit of slits) framed(mission, slit, V);
-  const shop = (a: number, b: number, lo: number, hi: number, cols: number): Hole => ({ u: x(a), w: (b - a) * m, lo: z(lo), hi: z(hi), back: -0.25, sash: { cols, rows: 1, shop: true } });
+  // The ordinary wall stands on the outline, so nothing may lie behind it.
+  const deep = 0.06;
+  const shop = (a: number, b: number, lo: number, hi: number, cols: number): Hole => ({ u: x(a), w: (b - a) * m, lo: z(lo), hi: z(hi), back: deep, sash: { cols, rows: 1, shop: true } });
   const doors = [[177, 400, 14.6], [553, 765, 14.6], [798, 1215, 14.6]] as const;
-  clad(mission, -1.3, base, V, doors.map(([a, b, top]) => ({ u: x(a), w: (b - a) * m, lo: 0, hi: z(top), back: -0.25 })), false);
+  clad(mission, -1.3, base, V, doors.map(([a, b, top]) => ({ u: x(a), w: (b - a) * m, lo: 0, hi: z(top), back: deep })), false);
   for (const [a, b, top] of doors) {
     const n = Math.round((b - a) / 70), head = 9.6;
     mission.glaze(shop(a, b, head + 1, top, n));
     mission.glaze(shop(a, b, a < 500 ? 0 : 2, head, n));
-    mission.rect(x(a), x(b), z(head), z(head + 1), -0.24, dark);
-    mission.block(x(a) - 0.05, x(b) + 0.05, z(head), z(head + (a < 500 ? 2 : 1)), -0.24, V + (a < 500 ? 0.5 : 0.8), a < 500 ? wood : rust);
-    if (a > 500) mission.block(x(a), x(b), 0, z(2), -0.25, -0.02, cement);
+    mission.rect(x(a), x(b), z(head), z(head + 1), deep + 0.01, dark);
+    mission.block(x(a) - 0.05, x(b) + 0.05, z(head), z(head + (a < 500 ? 2 : 1)), deep, V + (a < 500 ? 0.5 : 0.8), a < 500 ? wood : rust);
   }
+  for (const [a, b] of [[553, 688], [798, 1028], [1108, 1215]]) mission.block(x(a), x(b), 0, z(2), deep, deep + 0.12, cement);
   for (const [a, b] of [[690, 760], [1030, 1105]]) {
-    mission.glaze({ ...shop(a, b, 0, 7.2, 1), back: 0 });
-    for (const u of [x(a) - 0.05, x(b)]) mission.block(u, u + 0.06, 0, z(7.2), -0.02, 0.05, dark);
+    mission.glaze({ ...shop(a, b, 0, 7.2, 1), back: deep + 0.05 });
+    for (const u of [x(a) - 0.05, x(b)]) mission.block(u, u + 0.06, 0, z(7.2), deep, deep + 0.12, dark);
   }
   // Pale cement round the openings and along the foot.
   for (const [a, b, lo, hi] of [[153, 177, 0, 15.7], [400, 421, 0, 15.7], [177, 400, 14.6, 15.7], [421, 531, 0, 3.5], [531, 553, 0, 15.7], [1215, 1238, 0, 15.7], [553, 1215, 14.6, 15.7]]) mission.block(x(a), x(b), z(lo) - (lo ? 0 : 0.6), z(hi), V, V + 0.07, cement);
