@@ -335,8 +335,9 @@ export function addLayers(map: CityMap, data: Catalog) {
           },
         };
         const parts = b.massing
-          ? b.massing.flatMap((part) =>
-              stack(
+          ? b.massing.flatMap((part, _, all) =>
+              // A raised part level with one from the ground lies inside it.
+              part.base && all.some((other) => !other.base && other.top === part.top) ? [] : stack(
                 { type: "Polygon", coordinates: part.polygon },
                 part.base,
                 part.base ? part.top : Math.max(part.top, 6),

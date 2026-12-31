@@ -58,7 +58,9 @@ export function roofParts(site: Site, local: (point: number[]) => Point): Part[]
   const parts = site.massing ??
     (site.footprint.type === "Polygon" ? [site.footprint.coordinates] : site.footprint.coordinates)
       .map((polygon) => ({ polygon, base: 0, top: facadeGrid(site).height }));
-  return parts.map(({ polygon, base, top }) => ({
+  // A raised part level with one from the ground lies inside it: 37 Graham St.
+  const own = parts.filter((part) => !part.base || !parts.some((other) => !other.base && other.top === part.top));
+  return own.map(({ polygon, base, top }) => ({
     at: polygonCentroid(polygon),
     polygon: polygon.map((ring) => ring.map(local)),
     base,
