@@ -39,6 +39,7 @@ import { montgomeryDesign } from "./montgomery44";
 import { sansome180Design } from "./sansome180";
 import { twentiethDesign } from "./twentieth3130";
 import { bealeDesign } from "./beale50";
+import { frontDesign } from "./front1";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
 
@@ -912,6 +913,7 @@ export const designs: Record<string, Design> = {
   ...sansome180Design,
   ...twentiethDesign,
   ...bealeDesign,
+  ...frontDesign,
   ...chinaBasinDesign,
   ...towers,
   ...jackson,
