@@ -43,7 +43,38 @@ export class Front {
   constructor(
     readonly kit: Kit, readonly a: Point, readonly dir: Point, readonly n: Point,
     readonly span: number, readonly left: number, readonly right: number,
-  ) {}
+  ) {
+    this.proud = this.bulge();
+  }
+  /** How far the building's surveyed walls stand out past this straight line. */
+  readonly proud: number;
+  private bulge() {
+    let most = 0;
+    for (const ring of this.kit.walls) {
+      const on = ring.map(([px, py]): Point => {
+        const x = px - this.a[0], y = py - this.a[1];
+        return [x * this.dir[0] + y * this.dir[1], x * this.n[0] + y * this.n[1]];
+      });
+      for (let i = 1; i < on.length; i++) {
+        const [p, q] = on[i][0] > on[i - 1][0] ? [on[i - 1], on[i]] : [on[i], on[i - 1]];
+        if (Math.max(Math.abs(p[1]), Math.abs(q[1])) > 0.35) continue;
+        const from = Math.max(p[0], 0), to = Math.min(q[0], this.span);
+        if (to - from < 0.5) continue;
+        for (const u of [from, to])
+          most = Math.max(most, p[1] + ((u - p[0]) / (q[0] - p[0])) * (q[1] - p[1]));
+      }
+    }
+    return most;
+  }
+  /**
+   * The ordinary wall, with windows of its own, stands on the outline, and
+   * hides what is set behind it. So a deep doorway is pressed to just in front
+   * of it, its layers still in order.
+   */
+  private shown(v: number) {
+    const clear = this.proud + 0.1, deep = -1.05;
+    return v < clear && v > deep ? this.proud + 0.01 + (0.09 * (v - deep)) / (clear - deep) : v;
+  }
   /** Which way it looks, in degrees from north. */
   get bearing() { return ((Math.atan2(this.n[0], -this.n[1]) * 180) / Math.PI + 360) % 360; }
   faces(bearing: number, within = 30) {
@@ -83,10 +114,15 @@ export class Front {
   private get turn() { return this.kit.heading(this.n); }
 
   quad(points: [number, number, number][], paint: Paint, turn: number, uv: Point[]) {
-    for (const i of [0, 1, 2, 2, 3, 0]) this.kit.vertex(this.at(...points[i]), uv[i], paint, turn);
+    const under = points.every(([, , z]) => z <= this.kit.deck);
+    for (const i of [0, 1, 2, 2, 3, 0]) {
+      const [u, v, z] = points[i];
+      this.kit.vertex(this.at(u, under ? this.shown(v) : v, z), uv[i], paint, turn);
+    }
   }
   /** A convex piece of wall, facing the street. */
   face(points: Point[], v: number, paint: Paint) {
+    if (points.every(([, z]) => z <= this.kit.deck)) v = this.shown(v);
     for (let i = 2; i < points.length; i++)
       for (const [u, z] of [points[0], points[i - 1], points[i]])
         this.kit.vertex(this.at(u, v, z), [u, z], paint, this.turn);
@@ -261,6 +297,8 @@ export class Kit {
     readonly floors: number,
     /** Opened: no brand cap, and rooms behind the windows. */
     readonly bare: boolean,
+    /** The outlines of all its parts, where the ordinary walls stand. */
+    readonly walls: Point[][] = [outline],
   ) {
     this.deck = bare ? top + 0.06 : top + ROOF_CAP_M;
     this.fronts = this.trace(outline);
@@ -592,9 +630,10 @@ export function oldFronts(
 /** One building's fronts in metres, on ground at zero. */
 export function frontMesh(site: Site, local: (point: number[]) => Point, open: boolean) {
   const design = designs[site.id];
-  const part = roofParts(site, local).reduce((a, b) => (b.top > a.top ? b : a));
+  const parts = roofParts(site, local), part = parts.reduce((a, b) => (b.top > a.top ? b : a));
   // Inside, floors follow the map's grid, so the walls of an opened office do too.
-  const kit = new Kit(part.polygon[0], part.top, open ? facadeGrid(site).floors : design.floors, open);
+  const kit = new Kit(part.polygon[0], part.top, open ? facadeGrid(site).floors : design.floors, open,
+    parts.map((p) => p.polygon[0]));
   design.build(kit);
   return new Float32Array(kit.out);
 }

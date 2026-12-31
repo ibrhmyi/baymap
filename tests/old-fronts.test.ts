@@ -5,7 +5,7 @@ import type { Point } from "../src/lib/catalog";
 import { DRESSED } from "../src/lib/character";
 import { ROOF_CAP_M } from "../src/lib/colors";
 import { designs } from "../src/lib/oldDesigns";
-import { frontMesh } from "../src/lib/oldFronts";
+import { frontMesh, Kit } from "../src/lib/oldFronts";
 import { roofParts } from "../src/lib/roofs";
 import { FACADE_ORIGIN, type Mark } from "../src/lib/rooftops";
 import { catalog } from "../src/lib/static";
@@ -75,4 +75,28 @@ test.each([...DRESSED])("the fronts of %s stay by their walls and off the logos"
     expect(covering, id).toEqual([]);
     expect(far, id).toBeLessThan(8);
   }
+});
+
+test("a deep doorway stays in front of the ordinary wall, in order", () => {
+  const square = (out: number): Point[] => [[-out, -out], [20 + out, -out], [20 + out, 20 + out], [-out, 20 + out], [-out, -out]];
+  // A lower part of the building stands 0.2 m further out.
+  const kit = new Kit(square(0), 12, 3, false, [square(0), square(0.2)]);
+  const stone = { hex: 0xffffff, skin: "stone" as const }, [front] = kit.fronts;
+  const depth = (draw: () => void) => {
+    kit.out.length = 0;
+    draw();
+    const depths = [];
+    for (let i = 0; i < kit.out.length; i += 8)
+      depths.push((kit.out[i] - front.a[0]) * front.n[0] + (kit.out[i + 1] - front.a[1]) * front.n[1]);
+    return depths;
+  };
+  const sash = { cols: 2, rows: 2, shop: true };
+  const glass = depth(() => front.glaze({ u: 2, w: 3, lo: 0, hi: 3, back: -0.5, sash }));
+  const frame = depth(() => front.block(2, 5, 3, 3.2, -0.6, -0.35, stone));
+  const wall = depth(() => front.wall(0, 4, 0.4, stone, [{ u: 2, w: 3, lo: 0, hi: 3, back: -0.9, sash }]));
+  expect(Math.min(...glass, ...frame, ...wall)).toBeGreaterThan(0.205);
+  expect(Math.max(...frame)).toBeGreaterThan(Math.max(...glass) + 0.01);
+  expect(Math.max(...wall)).toBeCloseTo(0.4);
+  // What stands on the roof keeps its place.
+  expect(Math.min(...depth(() => front.parapet(0.3, 12, 13.5, 0.5, stone, stone)))).toBeLessThan(-0.2);
 });
