@@ -27,6 +27,7 @@ type Poster = {
 // A landmark's page leaves room for its caption; a cover is only the subject.
 const covers: Record<string, Poster["crop"]> = {
   "555-california": [0.5, 0.44, 0.74],
+  alcatraz: [0.5, 0.48, 0.95],
   "asian-art": [0.49, 0.48, 0.55],
   "bay-bridge": [0.5, 0.42, 0.84],
   "cal-academy": [0.51, 0.47, 0.68],
@@ -84,7 +85,7 @@ async function render(browser: Browser, url: string, poster: Poster) {
   await page.addStyleTag({
     content:
       "body *:not(:has(#city)):not(#city):not(#city *), .maplibregl-control-container { visibility: hidden !important }" +
-      "#city::after, main::before { display: none !important } #city { opacity: 1 !important }",
+      "#city::after, main::before, main::after { display: none !important } #city { opacity: 1 !important }",
   });
   const png = await page.screenshot({
     timeout: 120000,
