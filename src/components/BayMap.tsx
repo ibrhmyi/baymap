@@ -464,7 +464,7 @@ export function BayMap({ initial }: { initial?: Details }) {
         const target = office && view?.site && data ? data.buildings.get(view.site.id) : undefined;
         let center: [number, number] | undefined;
         const detailView = new URLSearchParams(location.search).get("detail") === "1";
-        if (target && !detailView && target.id !== "b-111-minna-st" && target.id !== "b-235-2nd-st") {
+        if (target && !detailView && target.id !== "b-111-minna-st") {
           const anchor = buildingAnchor(target).orbitCenter;
           const { lng, lat } = map.getCenter();
           if (Math.hypot((lng - anchor[0]) * 87900, (lat - anchor[1]) * 111195) <= 160) {

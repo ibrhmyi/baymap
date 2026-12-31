@@ -69,9 +69,9 @@ function minnaWide(map: CityMap) {
   return { zoom, pitch, stops: [-135 + turn, 45 - turn] };
 }
 
-// Look over the low building opposite the court, between the towers
-// at 222 Second and 250 Second. Aim just above the front of the atrium.
-const secondStops = [51, 68];
+// Look between the towers at 222 Second and 250 Second, over the low
+// buildings opposite the court.
+const secondStops = [58, 40];
 
 function sidebar(map: CityMap) {
   const panel = map.getContainer().closest("main[data-embedded]")?.querySelector("aside");
@@ -105,16 +105,6 @@ function frame(map: CityMap, site: Site, bearing: number, signed: boolean) {
   const building = anchor.orbitHeight;
   const pinTop = anchor.pinHeight;
   const halfWidth = footprintRadius(anchor.orbitCenter, site.footprint);
-  if (site.id === SECOND) {
-    const distance = Math.max(112, (63 * cameraToCenterDistance) / width);
-    return {
-      center: [-122.397178, 37.786336] as [number, number],
-      bearing: bearing <= 59 ? secondStops[0] : secondStops[1],
-      pitch: 45,
-      zoom: map.getZoom() + Math.log2(cameraToCenterDistance / distance / pixelsPerMeter),
-      padding: { top: 0, bottom: 0, left, right: 0 },
-    };
-  }
   if (site.id === MINNA) {
     const { zoom, pitch, stops } = minnaWide(map);
     return {
@@ -126,8 +116,10 @@ function frame(map: CityMap, site: Site, bearing: number, signed: boolean) {
     };
   }
   const pitch =
-    (entranceBearing(site.id) === undefined ? site.widePitch : undefined) ??
-    widePitch(building, halfWidth);
+    site.id === SECOND
+      ? 45
+      : ((entranceBearing(site.id) === undefined ? site.widePitch : undefined) ??
+        widePitch(building, halfWidth));
   const rad = (pitch * Math.PI) / 180;
   const embedded = !!map.getContainer().closest("main[data-embedded]");
   const small = fullWidth < 768;
@@ -435,7 +427,7 @@ export function OfficeView({
             }
             const view = frame(map, site, bearing, signed);
             // A sweeping turn would pass through the opposite tower.
-            if (site.id === MINNA || site.id === SECOND) {
+            if (site.id === MINNA) {
               map.jumpTo(view);
               return;
             }
