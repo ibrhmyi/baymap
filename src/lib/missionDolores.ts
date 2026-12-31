@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { doloresStreet } from "./doloresStreet";
 import { drape } from "./drape";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, grow, noise, openings, shade, stairs } from "./masonry";
@@ -19,6 +20,7 @@ export const missionDolores: typeof LANDMARK_BUILDERS = [
   ["Mission Dolores Basilica", basilica],
   ["Mission Dolores", chapel],
   ["Mission Dolores garden", garden],
+  ...doloresStreet,
 ];
 
 const frame = (g: GeoBuilder) => g.frame(-122.4269, 37.76425, 4.5);
