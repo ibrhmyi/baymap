@@ -1,3 +1,4 @@
+import { civicPlaza } from "./civicPlaza";
 import type { GeoBuilder, RGB } from "./landmarks3d";
 import {
   MAT_ARCADE,
@@ -387,4 +388,5 @@ function buildAsianArtMuseum(g: GeoBuilder) {
 export const civicCenter: [string, (g: GeoBuilder) => void][] = [
   ["City Hall", buildCityHall],
   ["Asian Art Museum", buildAsianArtMuseum],
+  ["Civic Center Plaza", civicPlaza],
 ];
