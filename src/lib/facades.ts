@@ -11,6 +11,7 @@ import { foldingPanels, thirdStreet } from "./thirdStreet";
 import { FACADE_ORIGIN, type RoofPlan } from "./rooftops";
 import type { roofLogos } from "./roofLogos";
 import type { neighborhood } from "./blocks";
+import type { spotlight } from "./spotlight";
 import type { fronts } from "./fronts";
 import { BATTERY_WORKS, PLOW_WORKS, MINNA, SECOND, MONADNOCK, PHELAN, windowBays } from "./officeFronts";
 import {
@@ -427,6 +428,7 @@ export function facades(
     for (const { start, end, at } of wallGround)
       wallLift.fill(ground ? ground(at[0], at[1]) * unit : 0, start, end);
     logos?.relift();
+    spot?.relift();
     liftDirty = true;
     map?.triggerRepaint();
   }
@@ -497,6 +499,9 @@ export function facades(
     weigh = ({ id }) =>
       selected.has(id) ? 1.45 : dimmed.has(id) || landmarkView || selected.size ? 0 : 0.84;
     logos?.weigh(weigh);
+    // A whole district lit up needs no dark around it.
+    staged = selected.size > 8 ? [] : sites.filter(({ id }) => selected.has(id));
+    stage();
     wallsDirty = true;
   }
 
@@ -535,6 +540,10 @@ export function facades(
   let blocks: ReturnType<typeof neighborhood>;
   let real: ReturnType<typeof fronts>;
   let realSince = 0;
+  let spot: ReturnType<typeof spotlight>;
+  /** The offices that keep their light while the city around them dims. */
+  let staged: Site[] = [];
+  let stage = () => spot?.set(staged);
   /** Walls drawn floor by floor: the chosen building's. */
   let chosen: typeof siteRanges = [];
   let stopNeighborhood: (() => void) | undefined;
@@ -561,6 +570,18 @@ export function facades(
     };
     city.on("zoom", loadFronts);
     loadFronts();
+    // The dark around an open office is only downloaded once one opens.
+    let spotLoading = false;
+    stage = () => {
+      if (spot || spotLoading || !staged.length) return spot?.set(staged);
+      spotLoading = true;
+      import("./spotlight").then(({ spotlight }) => {
+        if (signal.aborted) return;
+        spot = spotlight(gl, city, Mercator, origin, createProgram);
+        spot?.set(staged);
+      }).catch(() => (spotLoading = false));
+    };
+    stage();
     let blocksLoading = false;
     const loadBlocks = () => {
       if (blocksLoading || city.getZoom() < 11.5) return;
@@ -589,10 +610,12 @@ export function facades(
       city.off("zoomend", loadBlocks);
       city.off("idle", loadBlocks);
       city.off("zoom", loadFronts);
+      spot?.destroy();
       blocks?.destroy();
       real?.destroy();
       logos?.destroy();
-      blocks = real = logos = undefined;
+      blocks = real = logos = spot = undefined;
+      stage = () => {};
     };
   }
 
@@ -723,6 +746,7 @@ export function facades(
       }
 
       if (showLogos) logos?.draw(matrix, zoom);
+      spot?.draw(matrix);
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
     },
