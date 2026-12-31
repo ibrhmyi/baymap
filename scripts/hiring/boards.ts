@@ -79,6 +79,19 @@ function formatSalary(raw?: string | null): string | undefined {
   return clean.length <= 36 && /\$/.test(clean) ? clean : undefined;
 }
 
+type Range = { min?: number; max?: number; currency?: string; interval?: string };
+
+/** Lever sends bare numbers, for a year's salary and an hour's wage alike. */
+export function leverPay({ min, max, currency = "USD", interval = "" }: Range = {}) {
+  if (!min || !max) return undefined;
+  if (min >= 10000)
+    return "$" + Math.round(min / 1000) + "k–$" + Math.round(max / 1000) + "k";
+  const hourly = interval ? interval.includes("hour") : max < 500;
+  // A small figure of another kind, or in other money, says nothing for sure.
+  if (!hourly || currency !== "USD") return undefined;
+  return "$" + min + "–$" + max + " per hour";
+}
+
 export async function feed(board: Board, read: Read): Promise<Feed> {
   const { slug, provider } = board;
   switch (provider) {
@@ -212,6 +225,7 @@ export async function feed(board: Board, read: Read): Promise<Feed> {
                 min: z.number().optional(),
                 max: z.number().optional(),
                 currency: z.string().optional(),
+                interval: z.string().optional(),
               })
               .optional(),
             workplaceType: name,
@@ -223,10 +237,6 @@ export async function feed(board: Board, read: Read): Promise<Feed> {
         );
       return {
         jobs: data.map((j) => {
-          const sal =
-            j.salaryRange?.min && j.salaryRange?.max
-              ? `$${Math.round(j.salaryRange.min / 1000)}k–$${Math.round(j.salaryRange.max / 1000)}k`
-              : undefined;
           return {
             title: j.text,
             url: j.hostedUrl,
@@ -237,7 +247,7 @@ export async function feed(board: Board, read: Read): Promise<Feed> {
             dept: j.categories.department || j.categories.team || undefined,
             empType: j.categories.commitment || undefined,
             workplaceType: j.workplaceType || undefined,
-            salary: sal,
+            salary: leverPay(j.salaryRange),
             remote: j.workplaceType === "remote",
             postedAt: j.createdAt
               ? new Date(j.createdAt).toISOString()
