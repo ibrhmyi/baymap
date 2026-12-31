@@ -142,6 +142,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-27-south-park-st": ["loft", 0x8e5642], // 1919: brick over concrete, the shade a guess. See southParkBrick.ts
   "b-14-mint-plz": ["loft", 0xc4b9a6], // George Haas & Sons' candy factory, 1907: painted brick; the paint is a guess
   "b-645-harrison-st": ["ribbon", 0xc4beb0, undefined, [0x8f8c85, 1]], // 1947: stucco over smooth concrete. See harrison645.ts
+  "b-101-spear-st": ["piers", 0xcfc8ba], // Rincon Annex, Gilbert Stanley Underwood, 1940; the shade is a guess. See rinconAnnex.ts
   "b-2-harrison-st": ["loft", 0x945a40], // Hills Bros. Coffee, George Kelham, 1925: brown-red brick, the shade a guess. See hillsBros.ts
   "b-345-spear-st": ["loft", 0x9c6a48], // Hills Plaza, Whisler-Patri, about 1990: brown brick to match the old plant beside it; the shade is a guess
   "b-375-alabama-st": ["loft", 0xe2ddd2], // About 1925: white concrete piers and steel sash. See alabama375.ts
@@ -334,6 +335,7 @@ export const DRESSED = new Set([
   "b-981-mission-st",
   "b-100-potrero-ave",
   "b-2-harrison-st",
+  "b-101-spear-st",
   "b-601-townsend-st",
   "b-185-berry-st",
   "b-135-townsend-st",
