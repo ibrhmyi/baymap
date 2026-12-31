@@ -29,6 +29,7 @@ import { alabamaDesign } from "./alabama375";
 import { singFatDesign } from "./singFat";
 import { californiaDesign } from "./california300";
 import { batteryDesign } from "./battery98";
+import { townsend144Design } from "./townsend144";
 import { market800Design } from "./market800";
 import { rhodeIslandDesign } from "./rhodeIsland350";
 import { missionDesign } from "./mission981";
@@ -895,6 +896,7 @@ export const designs: Record<string, Design> = {
   ...singFatDesign,
   ...californiaDesign,
   ...batteryDesign,
+  ...townsend144Design,
   ...market800Design,
   ...rhodeIslandDesign,
   ...missionDesign,
