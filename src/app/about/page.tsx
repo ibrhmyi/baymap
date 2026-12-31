@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { directory } from "@/lib/catalog";
 import { catalog } from "@/lib/static";
 import { brand, origin, SUGGEST_EDIT_URL } from "@/lib/brand";
@@ -22,8 +23,8 @@ export default function About() {
   const jobs = current.filter((t) => t.org.hiring);
   return (
     <main className="about">
-      <Link href="/" prefetch={false}>
-        ← {brand.name}
+      <Link className="back" href="/" prefetch={false}>
+        <ChevronLeft size={16} aria-hidden="true" /> {brand.name}
       </Link>
       <h1>About &amp; sources</h1>
       <p>{brand.tagline}</p>

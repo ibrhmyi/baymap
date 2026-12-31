@@ -19,6 +19,7 @@ import { facadeGrid } from "../src/lib/colors";
 import { addOfficeDetail } from "../src/lib/officeDetail";
 import { directory, tenancyAt } from "../src/lib/catalog";
 import { indexCatalog } from "../src/lib/catalogSearch";
+import { nearest } from "../src/lib/nearest";
 import { rank } from "../src/lib/priority";
 import { rooftopLayout } from "../scripts/roofPlacement";
 import type { Footprints } from "../src/lib/catalog";
@@ -629,4 +630,16 @@ test("a lit floor's light stays on the walls, off the roof", async () => {
     expect(walls.length, id).toBeGreaterThan(0);
     expect(Math.max(...walls), id).toBeLessThan((site.displayHeightM ?? site.heightM) + 2);
   }
+});
+
+test("a broken link offers the page it meant, and nothing far-fetched", () => {
+  const search = indexCatalog(catalog);
+  const names = (query: string) => nearest(query, search(query)).map((r) => r.name);
+  expect(names("open ai")).toEqual(["OpenAI"]);
+  expect(names("strpie")).toEqual(["Stripe"]);
+  expect(names("anthropic pbc")).toEqual(["Anthropic"]);
+  expect(names("650 california")).toEqual(["650 California St"]);
+  expect(names("415 mission st")).toEqual(["Salesforce Tower"]);
+  for (const query of ["nothing here", "wp login.php", "favicon.ico", "jobs", "x"])
+    expect(names(query), query).toEqual([]);
 });

@@ -1500,6 +1500,56 @@ footer {
 .about p + p {
   margin-top: 12px;
 }
+.about .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-left: -4px;
+  text-decoration: none;
+}
+.nearest {
+  margin: 28px 0;
+}
+.nearest ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.nearest li {
+  border-bottom: 1px solid var(--line);
+}
+.nearest a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.nearest img {
+  flex: none;
+  border-radius: 8px;
+}
+.nearest a span {
+  flex: 1;
+  min-width: 0;
+}
+.nearest small {
+  display: block;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.nearest svg {
+  flex: none;
+  color: var(--text-3);
+}
+@media (hover: hover) {
+  .nearest a:hover svg {
+    color: var(--text-1);
+  }
+}
 .about footer {
   margin-top: 40px;
   padding-top: 20px;

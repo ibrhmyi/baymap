@@ -1,10 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { base } from "@/lib/catalog";
 
+// Every page downloads this file, so the search comes only when it is needed.
+const Nearest = lazy(() => import("./Nearest"));
+
 /**
- * The broken link's last path segment, offered as a search: a moved
- * company's old URL still gets the reader one click from its new profile.
+ * The broken link's last path segment, looked up: a moved company's old URL
+ * still gets the reader one click from its new profile.
  */
 export function SearchFor() {
   const [query, setQuery] = useState("");
@@ -20,13 +23,25 @@ export function SearchFor() {
         .trim(),
     );
   }, []);
-  if (!query || query === "baymap") return null;
+  const known = query && query !== "baymap";
   return (
     <>
-      <a href={base + "/?q=" + encodeURIComponent(query)}>
-        Search the map for “{query}”
-      </a>
-      {" · "}
+      {known && (
+        <Suspense>
+          <Nearest query={query} />
+        </Suspense>
+      )}
+      <p>
+        {known && (
+          <>
+            <a href={base + "/?q=" + encodeURIComponent(query)}>
+              Search the map for “{query}”
+            </a>
+            {" · "}
+          </>
+        )}
+        <a href={base + "/"}>Open the map</a>
+      </p>
     </>
   );
 }

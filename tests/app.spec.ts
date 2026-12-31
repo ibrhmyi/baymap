@@ -644,6 +644,10 @@ test("unknown pages show the not-found page", async ({ page }) => {
   const res = await page.goto("/no-such-company/");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("link", { name: "Open the map" })).toBeVisible();
+  // A guessed or outdated address offers the page it meant.
+  await page.goto("/company/open-ai/");
+  await expect(page.locator(".nearest li")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^OpenAI/ })).toHaveAttribute("href", "/openai/");
   // The broken link's slug becomes a search, opened already typed.
   await page.goto("/stripe-inc/");
   await page.getByRole("link", { name: "Search the map for “stripe”" }).click();
