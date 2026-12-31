@@ -1,3 +1,4 @@
+import { islandGround } from "./alcatrazGround";
 import { coast, islandCenter, shoreAngle } from "./islandShore";
 import {
   type GeoBuilder,
@@ -183,12 +184,12 @@ function waterTower(g: GeoBuilder, f: LocalFrame) {
 // below the perimeter wall, which continues down over the cliff edge.
 function recreationYard(g: GeoBuilder, f: LocalFrame) {
   const paving: RGB = [0.5, 0.48, 0.44];
-  g.box(f, -72, -23, 66, 20, 23, 34.1, concrete, MAT_STONE, paving);
+  g.box(f, -72, -23, 66, 20, 23, 34.9, concrete, MAT_STONE, paving);
   for (const y of [-33, -13]) g.box(f, -72, y, 66.4, 0.72, 26, 39, concrete);
   for (const x of [-105, -39])
     g.box(f, x, -23, 0.74, 19.58, 26, 38.71, concrete);
   for (let i = 0; i < 8; i++)
-    g.box(f, -48 + i, -23, 0.82, 18, 34.1, 34.48 + i * 0.38, plaster);
+    g.box(f, -48 + i, -23, 0.82, 18, 34.9, 35.28 + i * 0.38, plaster);
   for (let x = -103; x < -39; x += 6)
     g.box(f, x, -33.54, 0.58, 0.78, 26.1, 38.74, plaster);
   g.box(f, -72, -33, 67, 1.06, 39, 39.34, plaster);
@@ -311,6 +312,7 @@ function buildAlcatraz(g: GeoBuilder) {
   waterTower(g, f);
   gardens(g, f);
   recreationYard(g, f);
+  islandGround(g, f);
 
   // The main cellhouse, projecting end block and dining hall.
   g.prism(
@@ -418,7 +420,6 @@ function buildAlcatraz(g: GeoBuilder) {
   g.box(shore, 82, 75, 73, 17, 1, 23, plaster, MAT_CASEMENT, zinc, MAT_ZINC);
   g.box(shore, 121, 71, 14, 24, 1, 22, plaster, MAT_CASEMENT, zinc);
   g.box(shore, 4, 82, 33, 12, 3, 20, plaster, MAT_CASEMENT, [0.7, 0.33, 0.19]);
-  g.box(shore, -85, 77, 30, 11, 2, 14, concrete, MAT_CASEMENT, zinc);
   g.box(shore, -171, 57, 34, 12, 7, 24, plaster, MAT_CASEMENT, zinc, MAT_ZINC);
   g.box(shore, -213, 41, 28, 24, 7, 26, concrete, MAT_CASEMENT, zinc, MAT_ZINC);
   g.cylinder(shore, -210, 39, 2, 2, 26, 1.23, 1.23, 52, 14, plaster);
