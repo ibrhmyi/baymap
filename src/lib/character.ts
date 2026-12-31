@@ -146,6 +146,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-79-new-montgomery-st": ["palazzo", 0xd5d1c4], // 77 New Montgomery, 1913 and 1920: painted concrete. See newMontgomery77.ts
   "b-660-york-st": ["loft", 0x87594a], // Timothy Hopkins Warehouse, Henry A. Schulze, 1908: brick. See hopkins.ts
   "b-1040-mariposa-st": ["loft", 0x5b7a80], // Yosemite Chemical, 1946: blue concrete and yellow block. See mariposa1040.ts
+  "b-1-sutter-st": ["palazzo", 0xcbc6ba], // Flatiron Building, 1913: concrete and stucco, bay windows of iron. See flatiron.ts
   "b-438-shotwell-st": ["loft", 0x8f4a3e], // Old Homestead Bakery, 1918: brick. See shotwell438.ts
   "b-255-potrero-ave": ["loft", 0x6f4238], // Forderer Cornice Works, 1924: clinker brick. See potrero255.ts
   "b-350-treat-ave": ["loft", 0xd3d2cd], // Works of 1944, white stucco. See treat350.ts
@@ -396,6 +397,7 @@ export const DRESSED = new Set([
   "b-255-potrero-ave",
   "b-150-sutter-st",
   "b-438-shotwell-st",
+  "b-1-sutter-st",
   "b-1040-mariposa-st",
   "b-660-york-st",
   "b-79-new-montgomery-st",

@@ -57,6 +57,7 @@ import { potrero255 } from "./potrero255";
 import { newMontgomery77 } from "./newMontgomery77";
 import { hopkinsDesign } from "./hopkins";
 import { mariposa1040 } from "./mariposa1040";
+import { flatironDesign } from "./flatiron";
 import { hallidieDesign } from "./hallidie";
 import { shotwell438 } from "./shotwell438";
 import { alabama450 } from "./alabama450";
@@ -968,6 +969,7 @@ export const designs: Record<string, Design> = {
   ...treat350,
   ...potrero255,
   ...hallidieDesign,
+  ...flatironDesign,
   ...mariposa1040,
   ...hopkinsDesign,
   ...newMontgomery77,
