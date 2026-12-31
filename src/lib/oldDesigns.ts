@@ -24,6 +24,7 @@ import { schwabacherDesign } from "./schwabacher";
 import { greyhoundDesign } from "./greyhound";
 import { rinconAnnexDesign } from "./rinconAnnex";
 import { hillsBrosDesign } from "./hillsBros";
+import { pioneerDesign } from "./pioneerSquare";
 import { southParkDesign } from "./southParkBrick";
 import { harrisonDesign } from "./harrison645";
 import { alabamaDesign } from "./alabama375";
@@ -890,6 +891,7 @@ export const designs: Record<string, Design> = {
   ...schwabacherDesign,
   ...brannan270,
   ...southParkDesign,
+  ...pioneerDesign,
   ...hillsBrosDesign,
   ...rinconAnnexDesign,
   ...greyhoundDesign,
