@@ -1,14 +1,25 @@
 import { expect, test } from "vitest";
 import { inSF, onlySF, family } from "../scripts/hiring/classify";
-import { leverPay } from "../scripts/hiring/boards";
+import { formatSalary, leverPay } from "../scripts/hiring/boards";
 import { snapshot } from "../scripts/hiring/snapshot";
 import { Org, Hiring } from "../src/lib/schema";
 import { orgs } from "../public/data/sf/orgs.json";
 import rows from "../public/data/sf/hiring.json";
 import ats from "../data/sf/ats.json";
 
+test.each([
+  ["$380K – $500K • Offers Equity", "$380K–$500K"],
+  ["$155,000 - $168,750", "$155K–$169K"],
+  ["$40 – $55 per hour", "$40–$55 per hour"],
+  ["$62.98 – $110.58 / hr", "$62.98–$110.58 per hour"],
+  ["$8K – $10K per month", "$8,000–$10,000 per month"],
+  ["$40 – $55", "$40–$55"],
+  ["$200K • Offers Equity", "$200K • Offers Equity"],
+  ["Competitive", undefined],
+])("%s reads as %s", (raw, shown) => expect(formatSalary(raw)).toBe(shown));
+
 test("an hourly wage is never rounded to thousands", () => {
-  expect(leverPay({ min: 107000, max: 129000, currency: "USD" })).toBe("$107k–$129k");
+  expect(leverPay({ min: 107000, max: 129000, currency: "USD" })).toBe("$107K–$129K");
   expect(leverPay({ min: 34, max: 42.5, currency: "USD", interval: "per-hour-wage" })).toBe("$34–$42.5 per hour");
   expect(leverPay({ min: 34, max: 42 })).toBe("$34–$42 per hour");
   expect(leverPay({ min: 4000, max: 6000, interval: "per-month-salary" })).toBeUndefined();

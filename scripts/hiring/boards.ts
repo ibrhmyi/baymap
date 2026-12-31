@@ -67,14 +67,25 @@ export type Job = {
 type Feed = { identity?: string; jobs: Job[] };
 export type Read = (url: string, init?: RequestInit) => Promise<unknown>;
 
-function formatSalary(raw?: string | null): string | undefined {
+/** A range in one hand: whole thousands for a year's pay, or a wage with its period. */
+function pay(min: number, max: number, period = "") {
+  if (min >= 1000 && !period)
+    return "$" + Math.round(min / 1000) + "K–$" + Math.round(max / 1000) + "K";
+  const amount = (n: number) => "$" + n.toLocaleString("en-US");
+  return amount(min) + "–" + amount(max) + (period && " per " + period);
+}
+
+export function formatSalary(raw?: string | null): string | undefined {
   if (!raw) return undefined;
   const clean = raw.replace(/\s+/g, " ").trim();
-  const match = clean.match(/\$[\d,.]+k?\s*[–—-]\s*\$[\d,.]+k?/i);
+  const match = clean.match(/\$([\d,.]+)(k?)\s*[–—-]\s*\$([\d,.]+)(k?)(?:\s*(?:per|an?|\/)\s*(hour|hr|day|week|month))?/i);
   if (match) {
-    return match[0]
-      .replace(/,000\b/g, "k")
-      .replace(/\s*[–—-]\s*/g, "–");
+    const [, low, lowK, high, highK, per] = match;
+    const [min, max] = [[low, lowK], [high, highK]].map(
+      ([n, k]) => Number(n.replace(/,/g, "")) * (k ? 1000 : 1),
+    );
+    if (!min || !max) return undefined;
+    return pay(min, max, per?.toLowerCase().replace("hr", "hour"));
   }
   return clean.length <= 36 && /\$/.test(clean) ? clean : undefined;
 }
@@ -84,12 +95,11 @@ type Range = { min?: number; max?: number; currency?: string; interval?: string 
 /** Lever sends bare numbers, for a year's salary and an hour's wage alike. */
 export function leverPay({ min, max, currency = "USD", interval = "" }: Range = {}) {
   if (!min || !max) return undefined;
-  if (min >= 10000)
-    return "$" + Math.round(min / 1000) + "k–$" + Math.round(max / 1000) + "k";
+  if (min >= 10000) return pay(min, max);
   const hourly = interval ? interval.includes("hour") : max < 500;
   // A small figure of another kind, or in other money, says nothing for sure.
   if (!hourly || currency !== "USD") return undefined;
-  return "$" + min + "–$" + max + " per hour";
+  return pay(min, max, "hour");
 }
 
 export async function feed(board: Board, read: Read): Promise<Feed> {
