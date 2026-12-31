@@ -510,25 +510,21 @@ main[data-hiring-bar="open"] aside {
 }
 @supports not (scrollbar-color: auto) {
   .scroll,
-  .popover,
-  .jobs-list {
+  .popover {
     scrollbar-width: auto;
   }
   .scroll::-webkit-scrollbar,
-  .popover::-webkit-scrollbar,
-  .jobs-list::-webkit-scrollbar {
+  .popover::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   .scroll::-webkit-scrollbar-thumb,
-  .popover::-webkit-scrollbar-thumb,
-  .jobs-list::-webkit-scrollbar-thumb {
+  .popover::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: var(--r-pill);
   }
   .scroll::-webkit-scrollbar-track,
-  .popover::-webkit-scrollbar-track,
-  .jobs-list::-webkit-scrollbar-track {
+  .popover::-webkit-scrollbar-track {
     background: var(--scrollbar-track);
   }
 }
@@ -1142,11 +1138,6 @@ main[data-hiring-bar="open"] aside {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 270px;
-  overflow-y: auto;
-  padding-right: 2px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 .jobs-more {
   width: 100%;
@@ -1202,13 +1193,19 @@ main[data-hiring-bar="open"] aside {
   gap: 2px;
   min-width: 0;
 }
+/* The title is what a reader scans for: it has the row to itself, on two
+   lines if it needs them. */
 .posting-title {
   font-size: 12.5px;
   font-weight: 580;
+  line-height: 1.35;
   color: #fafafa;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .posting-meta {
   font-size: 11px;
@@ -1217,23 +1214,14 @@ main[data-hiring-bar="open"] aside {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.posting-right {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-}
 .posting-salary {
-  font-family: "Geist Mono Variable", monospace;
-  font-size: 11px;
   font-weight: 600;
-  padding: 2px 6px;
-  border-radius: var(--r-pill);
-  background: rgba(48, 209, 88, 0.12);
+  font-variant-numeric: tabular-nums;
   color: #86efac;
 }
 .posting-apply {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   font-size: 11.5px;
@@ -2053,7 +2041,6 @@ dt,
   color: var(--text-1);
 }
 .fam-pill {
-  text-transform: uppercase;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.01em;

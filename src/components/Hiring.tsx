@@ -257,6 +257,12 @@ export function HiringBlock({
                   <div className="posting-main">
                     <span className="posting-title">{role.title}</span>
                     <span className="posting-meta">
+                      {role.salary && (
+                        <>
+                          <span className="posting-salary">{role.salary}</span>
+                          {" · "}
+                        </>
+                      )}
                       {role.dept || families[role.family]}
                       {role.workplace
                         ? ` · ${workplaceLabels[role.workplace as keyof typeof workplaceLabels] ?? role.workplace}`
@@ -269,14 +275,9 @@ export function HiringBlock({
                       {openings > 1 ? ` · ${openings} openings` : ""}
                     </span>
                   </div>
-                  <div className="posting-right">
-                    {role.salary && (
-                      <span className="posting-salary">{role.salary}</span>
-                    )}
-                    <span className="posting-apply">
-                      Apply <ArrowUpRight />
-                    </span>
-                  </div>
+                  <span className="posting-apply">
+                    Apply <ArrowUpRight />
+                  </span>
                 </a>
               ))}
             </div>
