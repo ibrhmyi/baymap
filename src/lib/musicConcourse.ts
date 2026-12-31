@@ -71,8 +71,8 @@ const ground: number[][] = [
 ];
 // The model rests on the ground at its middle, 71.1 m.
 const MEAN = 0.1;
-const grass: RGB = [0.085, 0.125, 0.075];
-const paving: RGB = [0.235, 0.225, 0.205];
+const grass: RGB = [0.115, 0.185, 0.085];
+const paving: RGB = [0.34, 0.325, 0.295];
 const stone: RGB = [0.42, 0.4, 0.355];
 const green: RGB = [0.1, 0.13, 0.11];
 

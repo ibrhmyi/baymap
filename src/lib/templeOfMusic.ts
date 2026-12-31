@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { concourseGrounds } from "./concourseGrounds";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { band, bar, grow, shade, stairs } from "./masonry";
 import { MAT_STONE } from "./materials";
@@ -14,6 +15,7 @@ import { buildMusicConcourse } from "./musicConcourse";
 export const templeOfMusic: typeof LANDMARK_BUILDERS = [
   ["Spreckels Temple of Music", temple],
   ["Music Concourse", buildMusicConcourse],
+  ["Concourse grounds", concourseGrounds],
 ];
 
 const stone: RGB = [0.47, 0.44, 0.37];
