@@ -11,6 +11,7 @@ import {
   MAT_ZINC,
 } from "./materials";
 import { palm, tree } from "./planting";
+import { streetcar } from "./streetcar";
 
 export const ferryBuilding: [string, (g: GeoBuilder) => void][] = [
   ["Ferry Building", buildFerryBuilding],
@@ -342,7 +343,7 @@ function forecourt(g: GeoBuilder) {
       g.box(f, x, y + back * 0.6, 4, 0.45, 0.85, 0.93, [0.42, 0.3, 0.2]);
     }
   }
-  streetcar(g, f, -28, -64.8);
+  streetcar(g, g.frame(...g.lngLatAt(f, -28, -64.8), -53.9), [0.1, 0.26, 0.17], [0.52, 0.48, 0.37]);
 
   const palms: Point[] = [
     [-99.6, -95.4], [-91, -97], [-82.2, -99.5], [-83.2, -106.6], [-74.1, -100.9], [-75.8, -109.1], [-65.3, -103], [-66.8, -110.8],
@@ -353,17 +354,4 @@ function forecourt(g: GeoBuilder) {
     [92.7, -93.9], [95.3, -102.1], [101.4, -91.1], [103.9, -99.6],
   ];
   palms.forEach((at, i) => palm(g, f, at, i + 3));
-}
-
-/** One of the F line's streamlined cars of the 1940s, in green and cream. */
-function streetcar(g: GeoBuilder, f: LocalFrame, x: number, y: number) {
-  const green: RGB = [0.12, 0.3, 0.2], cream: RGB = [0.8, 0.74, 0.6];
-  const hull = (z0: number, z1: number, w0: number, w1: number, l0: number, l1: number, color: RGB, mat: number) =>
-    g.loft(f, x, y, [{ z: z0, hw: l0, hd: w0, r: 0.9 }, { z: z1, hw: l1, hd: w1, r: 0.9 }], color, mat, 1, color);
-  hull(0.5, 1.55, 1.28, 1.28, 7, 7, green, MAT_STEEL);
-  hull(1.55, 2.6, 1.26, 1.2, 6.95, 6.7, [1, 0.84, 0.58], MAT_EMISSIVE);
-  hull(2.6, 3.15, 1.22, 0.95, 6.75, 6.2, cream, MAT_STEEL);
-  for (let i = -6; i <= 6; i++) g.box(f, x + i, y, 0.24, 2.6, 1.35, 2.42, cream, MAT_STEEL);
-  g.box(f, x, y, 13.4, 1.9, 0.2, 0.5, [0.05, 0.05, 0.05]);
-  g.lineLngLat([...g.lngLatAt(f, x + 1, y), 3.1], [...g.lngLatAt(f, x - 5.4, y), 5.6], iron, 1);
 }
