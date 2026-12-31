@@ -156,6 +156,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-400-treat-ave": ["loft", 0xb3aea4], // 1988, pale stucco. See treat400.ts
   "b-438-treat-ave": ["loft", 0xaea39d], // Thomas Draying & Rigging, 1947: concrete block. See treat438.ts
   "b-2505-mariposa-st": ["loft", 0x8d9a9f], // Sunset Scavenger, 1923: blue-grey stucco. See mariposa2505.ts
+  "b-680-8th-st": ["ribbon", 0xb59d92], // Sobel Design, 1956: rosy stucco. See eighth680.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -375,6 +376,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-680-8th-st",
   "b-2505-mariposa-st",
   "b-438-treat-ave",
   "b-400-treat-ave",
