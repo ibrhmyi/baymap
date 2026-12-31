@@ -7,6 +7,7 @@ export const cityIcons: CloseUp[] = [
   [-122.4045, 37.7864, -122.4, 37.782, 60, 14.6, async () => (await import("./yerbaBuena")).yerbaBuena, "Moscone outline"],
   [-122.4085, 37.7887, -122.4065, 37.7873, 40, 14.6, async () => (await import("./unionSquare")).unionSquare],
   [-122.4554, 37.7575, -122.4507, 37.7533, 290, 14.4, async () => (await import("./sutroHill")).sutroHill],
+  [-122.3950, 37.7825, -122.3929, 37.7808, 24, 15, async () => (await import("./southPark")).southPark],
   [-122.4061, 37.7922, -122.4054, 37.7905, 24, 14.6, async () => (await import("./dragonGate")).dragonGate],
   [-122.4042, 37.7864, -122.4032, 37.7857, 22, 14.6, async () => (await import("./jewishMuseum")).jewishMuseum],
   [-122.4079, 37.7834, -122.4067, 37.7823, 22, 14.6, async () => (await import("./oldMint")).oldMint],
