@@ -154,6 +154,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-350-rhode-island-st": ["frame", 0x9b9689, 0x5f7f80], // Concrete panels, glass bays and wooden screens. See rhodeIsland350.ts
   "b-981-mission-st": ["stucco", 0x48484a], // Black stucco over marble columns in 2015. See mission981.ts
   "b-555-de-haro-st": ["stucco", 0xb9b3a4], // a wooden soap factory, moved here in 1917; the paint is a guess. See pioneerSquare.ts
+  "b-180-sansome-st": ["piers", 0xb0a48e, 0x4d4238, [0xbdb19b, 2]], // Tan concrete over a plain base. See sansome180.ts
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
   // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
   // painted stucco for a wall, but still its old grid of windows. The paint, the
@@ -334,6 +335,7 @@ export const DRESSED = new Set([
   "b-800-market-st",
   "b-350-rhode-island-st",
   "b-981-mission-st",
+  "b-180-sansome-st",
   "b-100-potrero-ave",
   "b-555-de-haro-st",
   "b-2-harrison-st",
