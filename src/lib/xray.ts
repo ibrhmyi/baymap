@@ -1,5 +1,4 @@
 import type { Site } from "./catalog";
-import { OFFICE_TOWERS } from "./sculpted";
 import { orgBrandPalette } from "./colors";
 /**
  * The colour a floor is lit in. Tenants sharing one see the light of the
@@ -36,43 +35,4 @@ export function floorLights(site: Site, active?: string) {
     }
   }
   return lights;
-}
-
-export function slabs(
-  sites: Site[],
-  highlight?: string,
-): GeoJSON.FeatureCollection {
-  const features: GeoJSON.Feature[] = [];
-  for (const b of sites) {
-    const tower = OFFICE_TOWERS.get(b.id);
-    const h = tower?.occupiedHeight ?? b.displayHeightM ?? b.heightM;
-    const fh = Math.max(6, h) / b.floors;
-    for (let floor = 1; floor <= b.floors; floor++) {
-      const tenants = b.tenants.filter((t) => t.floors.includes(floor));
-      const active = tenants.find((t) => t.orgId === highlight);
-      const occupant = active ?? tenants[0];
-      if (!occupant && b.floors > 60 && floor % 2 === 0) continue;
-      const base = (floor - 1) * fh + (occupant?.orgId ? 0.3 : 0);
-      const top = occupant ? floor * fh - 0.3 : base + 0.5;
-      const color = active
-        ? "#ffffff"
-        : occupant
-          ? orgBrandPalette(occupant.org).hex
-          : "#1E2430";
-      features.push({
-        type: "Feature",
-        geometry: b.footprintInset,
-        properties: {
-          base,
-          top,
-          color,
-          floor,
-          id: b.id,
-          tower: !!tower,
-          tenants: tenants.map((t) => t.orgId),
-        },
-      });
-    }
-  }
-  return { type: "FeatureCollection", features };
 }

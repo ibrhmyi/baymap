@@ -18,11 +18,9 @@ const GAP = 14;
 export function HoverCard({
   map,
   site,
-  floor,
 }: {
   map: CityMap;
   site: Site;
-  floor?: number;
 }) {
   const card = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -47,11 +45,9 @@ export function HoverCard({
     const top = projectHeight(map, pinCenter, heightM, toScreen)[1];
     const y = Math.max(84, Math.min(top, height - el.offsetHeight - 16));
     el.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
-  }, [map, site, floor]);
+  }, [map, site]);
 
-  const tenants = tenantsByImportance(site).filter(
-    (t) => !floor || t.wholeBuilding || t.floors.includes(floor),
-  );
+  const tenants = tenantsByImportance(site);
   // One more name takes no more room than "+1 more".
   const shown = tenants.length > ROWS + 1 ? tenants.slice(0, ROWS) : tenants;
   const title = site.name ?? site.addresses[0];

@@ -1,7 +1,6 @@
 import type {
   Map as CityMap,
   ExpressionSpecification,
-  GeoJSONSource,
   FilterSpecification,
 } from "maplibre-gl";
 import { base as basePath, type Catalog, type Site } from "./catalog";
@@ -17,9 +16,8 @@ import {
   type BrandPalette,
 } from "./colors";
 import type { MultiPolygon, Polygon } from "geojson";
-import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
 import type { facades } from "./facades";
-import { slabs } from "./xray";
 
 /**
  * Non-company buildings stay slightly translucent so streets and company
@@ -474,29 +472,6 @@ export function addLayers(map: CityMap, data: Catalog) {
     },
   });
 
-  map.addSource("floors", {
-    type: "geojson",
-    tolerance: 0.05,
-    data: slabs([]),
-  });
-
-  // The faceted tower lights its own windows. Retain the floor hit areas
-  // for hover and click without writing rectangular slabs to the depth buffer.
-  for (const hitOnly of [false, true]) {
-    map.addLayer({
-      id: hitOnly ? "tower-floors" : "selected-floors",
-      source: "floors",
-      type: "fill-extrusion",
-      filter: ["==", ["get", "tower"], hitOnly],
-      paint: {
-        "fill-extrusion-base": ["get", "base"],
-        "fill-extrusion-height": ["get", "top"],
-        "fill-extrusion-color": ["get", "color"],
-        "fill-extrusion-opacity": hitOnly ? 0 : 1,
-      },
-    });
-  }
-
   // Invisible hit-target footprint for sculpted monuments (e.g. Transamerica Pyramid)
   // so clicking the pyramid selects its tenants (Coatue, etc.) cleanly without drawing a flat box!
   map.addLayer({
@@ -574,9 +549,6 @@ export function display(
   const hiddenCaps = [...ids];
   const dimmed = new Set<string>();
   const hiringSites = new Set<string>();
-  const multiFloorSelected = selected.some(
-    (b) => b.tenants.length > 1 && b.tenants.some((t) => t.floors.length > 0),
-  );
 
   for (const b of sites) {
     const { org, hire } = rank(b, lens);
@@ -608,20 +580,12 @@ export function display(
 
   if (ids.length) {
     map.moveLayer("selected-outline", "org-buildings");
-    if (multiFloorSelected && !landmarkView) {
-      // Draw the slabs before translucent buildings write depth. A slab
-      // behind the shell would otherwise be queryable but invisible.
-      map.moveLayer("selected-floors", "context-buildings");
-      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.42);
-    } else {
-      map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.96);
-    }
+    map.setPaintProperty("selected-shell", "fill-extrusion-opacity", 0.96);
     map.setPaintProperty("org-buildings", "fill-extrusion-opacity", 0.65);
     for (const id of PLAIN_LAYERS)
       map.setPaintProperty(id, "fill-extrusion-opacity", CITY_DIMMED);
   } else {
     map.moveLayer("context-buildings", "org-glow");
-    map.moveLayer("selected-floors");
     map.moveLayer("selected-outline");
     // Keep company buildings solid while non-company buildings stay slightly translucent.
     map.setPaintProperty("org-buildings", "fill-extrusion-opacity", 1);
@@ -639,18 +603,4 @@ export function display(
     "selected-outline",
     all(flat, ["in", ["get", "id"], ["literal", ids]]),
   );
-}
-
-export function updateFloors(
-  map: CityMap,
-  selected: Site[],
-  highlight?: string,
-) {
-  const showFloors = selected.filter(
-    (b) =>
-      (!OFFICE_TOWERS.has(b.id) || b.id === "b-535-mission-st") &&
-      b.tenants.length > 1 &&
-      b.tenants.some((t) => t.floors.length > 0),
-  );
-  map.getSource<GeoJSONSource>("floors")?.setData(slabs(showFloors, highlight));
 }

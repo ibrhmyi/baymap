@@ -512,7 +512,7 @@ test("every company's job list matches its role count", () => {
 
 test("a company whose floor no source names says so, and lights no floor", async () => {
   const { floorLabel, UNCONFIRMED } = await import("../src/lib/view");
-  const { slabs } = await import("../src/lib/xray");
+  const { floorLights } = await import("../src/lib/xray");
   const log: { orgId: string; buildingId: string; reason: string }[] =
     JSON.parse(readFileSync("data/sf/unfloored.json", "utf8"));
   const open = new Set(
@@ -527,8 +527,7 @@ test("a company whose floor no source names says so, and lights no floor", async
       expect(floorLabel(t) === "", key).toBe(open.has(key));
       if (!open.has(key)) continue;
       expect(t.floorsSource, key).toBeUndefined();
-      expect(slabs([site], t.orgId).features.some((f) => f.properties!.color === "#ffffff" &&
-        f.properties!.tenants.includes(t.orgId)), key).toBe(false);
+      expect(floorLights(site, t.orgId).every((light) => light === 0), key).toBe(true);
     }
   // What is held back or gone is not on the map.
   for (const u of log.filter((u) => /^(left|held)/.test(u.reason)))

@@ -140,7 +140,6 @@ export const Building = z.object({
   name: text.optional(),
   district: slug,
   footprint: geometry,
-  footprintInset: geometry,
   heightM: z.number().positive(),
   floors: z.number().int().positive(),
   estimatedFloors: z.boolean(),

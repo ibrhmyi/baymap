@@ -191,7 +191,6 @@ export function footprints(): Building[] {
           }
         : undefined,
       footprint: fp,
-      footprintInset: offset(b.geometry, -0.8),
       heightM,
       floors: floors ?? Math.max(1, Math.round(heightM / 4)),
       estimatedFloors: !floors,
@@ -218,7 +217,6 @@ export function footprints(): Building[] {
     const d = Math.max(19, rb.depthM);
     const streetAngle = DISTRICT_STREET_ANGLE[rb.district] ?? 9.2;
     const fp = rectPolygon(rb.lng, rb.lat, w, d, streetAngle);
-    const inset = rectPolygon(rb.lng, rb.lat, w - 2, d - 2, streetAngle);
     const src = source(rb.sourceLabel, rb.sourceUrl);
     extraBuildings.push({
       id: rb.id,
@@ -227,7 +225,6 @@ export function footprints(): Building[] {
       district: rb.district,
       name: rb.name,
       footprint: fp,
-      footprintInset: inset,
       heightM: rb.heightM,
       floors: rb.floors,
       estimatedFloors: true,

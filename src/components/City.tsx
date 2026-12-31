@@ -10,7 +10,7 @@ import {
   type Site,
 } from "../lib/catalog";
 import { home, focus, monitorFlights } from "../lib/camera";
-import { addLayers, display, updateFloors } from "../lib/mapStyle";
+import { addLayers, display } from "../lib/mapStyle";
 import type { RoofPlan } from "../lib/rooftops";
 import type { facades } from "../lib/facades";
 import type { landmarks3d } from "../lib/landmarks3d";
@@ -78,7 +78,6 @@ export function City({
   const [restoring, setRestoring] = useState(false);
   const [hover, setHover] = useState<Site>();
   const activeOrg = selection?.kind === "org" ? selection.id : undefined;
-  const [hoverFloor, setHoverFloor] = useState<number>();
   // The card waits for the pointer to settle, then follows it at once from
   // one building to the next. Phones, which never hover, never download it.
   const [Card, setCard] = useState<typeof HoverCard>();
@@ -312,7 +311,6 @@ export function City({
   const mapSites = scene && selected.length <= 1 ? none : selected;
   const mapLens = scene ? all : lens;
   const tenant = selected.length ? highlight ?? activeOrg : undefined;
-  const mapTenant = scene ? undefined : tenant;
   useEffect(() => {
     if (map && detail.current && !restoring)
       display(map, data.sites, mapSites, mapLens, detail.current.update, scene);
@@ -343,9 +341,6 @@ export function City({
       map.off("moveend", settle);
     };
   }, [map, selection, landmark, immersive]);
-  useEffect(() => {
-    if (map && !restoring) updateFloors(map, mapSites, mapTenant);
-  }, [map, mapSites, mapTenant, restoring]);
   useEffect(() => {
     if (map && !restoring) {
       detail.current?.setFloors(
@@ -389,10 +384,8 @@ export function City({
     }
     function hit(e: MapMouseEvent) {
       const city = e.target;
-      const hits = city.queryRenderedFeatures(e.point, {
+      const [front] = city.queryRenderedFeatures(e.point, {
         layers: [
-          "selected-floors",
-          "tower-floors",
           "selected-shell",
           "org-buildings",
           "roof-caps",
@@ -400,20 +393,11 @@ export function City({
           "sculpted-occluder",
         ],
       });
-      const front = hits[0];
       if (front) {
-        const feature =
-          front.layer.id === "selected-shell" || front.layer.id === "sculpted-occluder"
-            ? (hits.find(
-                (f) =>
-                  f.source === "floors" &&
-                  f.properties.id === front.properties.id,
-              ) ?? front)
-            : front;
-        const id = feature.properties.id;
+        const id = front.properties.id;
         const site = data.buildings.get(id);
         if (open.has(id)) return;
-        if (site) return { site, floor: feature.properties.floor };
+        if (site) return { site };
       }
       if (city.getZoom() < 13.5 && !immersive) {
         if (city.getPitch() === 0) {
@@ -452,7 +436,6 @@ export function City({
             );
         }
         setHover(result.site);
-        setHoverFloor(result.floor);
       });
     }
     function click(e: MapMouseEvent) {
@@ -498,12 +481,11 @@ export function City({
             onSelect={onSelect}
             onHover={(site) => {
               setHover(site);
-              setHoverFloor(undefined);
             }}
             landmarksMode={landmarksMode}
           />}
           {Card && hover && (
-            <Card map={map} site={hover} floor={hoverFloor} />
+            <Card map={map} site={hover} />
           )}
         </>
       )}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { budget, orgPriority } from "../src/lib/priority";
-import { slabs } from "../src/lib/xray";
+import { floorLights } from "../src/lib/xray";
 import {
   selectedSites,
   selectionFor,
@@ -43,7 +43,7 @@ test("semantic label budgets and priority", () => {
   );
   expect(score526).toBeGreaterThan(score120);
 });
-test("slabs keep reported or inferred floors separate from unlocated tenants", () => {
+test("lit floors keep reported or inferred floors separate from unlocated tenants", () => {
   const b = buildings.find((b) => b.id === "b-303-2nd-st")!;
   const site: Site = {
     ...b,
@@ -52,20 +52,13 @@ test("slabs keep reported or inferred floors separate from unlocated tenants", (
       .filter((t) => t.buildingId === b.id)
       .map((t) => ({ ...t, org: orgs.find((o) => o.id === t.orgId)! })),
   };
-  const { features } = slabs([site], "reddit");
-  expect(features.every((f) => f.geometry === b.footprintInset)).toBe(true);
-  expect(
-    features
-      .filter((f) => f.properties?.tenants.length)
-      .map((f) => f.properties?.floor),
-  ).toEqual([5, 8]);
-  expect(features[4].properties?.color).toBe("#ffffff");
-  expect(features[7].properties?.base).toBeCloseTo(
-    (7 * b.heightM) / b.floors + 0.3,
-  );
-  expect(features[7].properties?.top).toBeCloseTo(
-    (8 * b.heightM) / b.floors - 0.3,
-  );
+  const lights = floorLights(site, "reddit");
+  const lit = (floor: number) => [...lights.slice(4 * (floor - 1), 4 * floor)];
+  const floors = Array.from({ length: b.floors }, (_, i) => i + 1);
+  expect(floors.filter((floor) => lit(floor)[3] > 0)).toEqual([5, 8]);
+  // Reddit's own floor is full white, its neighbour's a third of that and tinted.
+  expect(lit(5)).toEqual([1, 1, 1, 1]);
+  expect(lit(8)[3]).toBeCloseTo(0.33);
 });
 
 test("campus selection keeps the clicked address first without changing the primary office", () => {

@@ -302,9 +302,6 @@ const city = {
       properties: {
         ...b,
         footprint: undefined, // the geometry above; dropped from JSON
-        footprintInset: cutters.has(b.id)
-          ? (clipAll(b.footprintInset as Shape, b.id, SEAM_KM + 0.0008) ?? b.footprintInset)
-          : b.footprintInset,
         built: builtById[b.id],
         massing: partsFor(b, footprint),
         ...buildingJobs(b.id),
@@ -314,6 +311,6 @@ const city = {
   }),
 };
 officeViews(city.features);
-publish("buildings.geojson", city, 520000);
+publish("buildings.geojson", city, 300000);
 publish("districts.geojson", districts, 30000);
 publish("offmap.json", excluded, 30000);
