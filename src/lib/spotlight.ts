@@ -4,7 +4,7 @@ import { facadeGrid } from "./colors";
 import { groundOf, polygonCentroid } from "./terrain";
 
 /** How much light the rest of the city gives up while an office is open. */
-const HUSH = 0.36;
+const HUSH = 0.3;
 const IN_MS = 520;
 /** Room for cornices and canopies, in metres, short of the house next door. */
 const ROOM = 0.8;
