@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { windmillGarden } from "./windmillGarden";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { noise, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
@@ -14,6 +15,7 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
 export const windmills: typeof LANDMARK_BUILDERS = [
   ["Dutch Windmill", (g) => windmill(g, [-122.50941, 37.77044], { base: 9.1, deck: 5.5, foot: 7.8, neck: 3.9, hub: 21.2, reach: 15.5, turn: 24 })],
   ["Murphy Windmill", (g) => windmill(g, [-122.5087, 37.765], { base: 11.2, deck: 6.2, foot: 9, neck: 4.4, hub: 26.6, reach: 17.4, turn: 68 })],
+  ...windmillGarden,
 ];
 
 const shingle: RGB = [0.27, 0.205, 0.155];
