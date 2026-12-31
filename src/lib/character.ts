@@ -147,6 +147,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-375-alabama-st": ["loft", 0xe2ddd2], // About 1925: white concrete piers and steel sash. See alabama375.ts
   "b-717-california-st": ["loft", 0xb48a5f], // Sing Fat, 1907: buff brick under a pagoda. See singFat.ts
   "b-98-battery-st": ["loft", 0xa98a60], // Buff brick, four and six bays. See battery98.ts
+  "b-800-market-st": ["palazzo", 0xada595, 0x5b6468, [0x4a4d50, 2]], // 1908: a round corner tower and fluted panels. See market800.ts
   "b-100-potrero-ave": ["loft", 0x92553f], // 1910: brick and timber, the shade a guess
   // The Hewes Building, 1908, Reid Brothers: its cornice gone, its base covered,
   // painted stucco for a wall, but still its old grid of windows. The paint, the
@@ -322,6 +323,7 @@ export const DRESSED = new Set([
   "b-375-alabama-st",
   "b-717-california-st",
   "b-98-battery-st",
+  "b-800-market-st",
   "b-100-potrero-ave",
   "b-2-harrison-st",
   "b-601-townsend-st",
