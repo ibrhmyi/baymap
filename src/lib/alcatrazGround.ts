@@ -9,12 +9,12 @@ import { tree } from "./planting";
  * What grows and stands between the buildings of Alcatraz. From OpenStreetMap:
  * the roads and trails, the walls along them, the concrete parade ground at
  * the south end, the covered cistern, the garden beds, the roofless Post
- * Exchange and ten of the trees. The heights follow
- * the map's terrain, raised a little where it is steep.
- * Known: the parade ground keeps the rubble of the guards' apartments, agaves
- * cover the slope below it, and gulls nest there each spring. Guessed: which
- * ground is grass, scrub or bare, the size and place of each shrub, agave,
- * bird and pile, and the height of the walls.
+ * Exchange and ten of the trees. The heights follow the map's terrain, raised
+ * a little where it is steep. Known (National Park Service): the parade
+ * ground keeps the rubble of the officers' apartments, the army planted
+ * agaves below it, and western gulls nest there. Guessed: which ground is
+ * grass, scrub or bare, the size and place of each shrub, agave, bird and
+ * pile, and the height of the walls.
  */
 const terrain = rolling(-288, -96, 12, [
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 2.1, 2.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -115,7 +115,7 @@ export function islandGround(g: GeoBuilder, f: LocalFrame) {
   drape(g, f, GARDEN, over(1.45), [0.2, 0.17, 0.12], 6);
   g.prism(f, FERRY, -0.6, 1.2, shade(concrete, 0.7), MAT_STONE, shade(concrete, 0.95), MAT_STONE);
   walls(g, f);
-  // The Post Exchange burned in 1970: walls and window holes, no roof.
+  // The Post Exchange: walls and window holes, no roof.
   facade(g, f, EXCHANGE, [6, 18], 4.6, 2, { color: [0.47, 0.44, 0.38], wide: 0.42, tall: 0.55, lit: 0, glass: [0.05, 0.05, 0.055] });
   g.flatPoly(f, EXCHANGE, 12.4, [0.16, 0.17, 0.12], MAT_FOLIAGE);
   TREES.forEach((at, i) => tree(g, f, at, i + 4, 0.95 + 0.3 * noise(i, 2), over(0.6)(...at)));
