@@ -681,6 +681,123 @@ function boards(kit: Kit) {
   for (let u = 0.45; u < 4.1; u += 0.3) minna.block(u, u + 0.06, -0.9, z(6.7), 0.05, 0.1, seam);
 }
 
+/**
+ * 505 Brannan Street, by Heller Manus: two blocks of pale limestone, each with
+ * a deep white grid of glass that wraps a corner, raised over a glazed ground
+ * floor on round columns, and curtain wall between them behind a slanted fin.
+ * All four sides follow the measured elevations and renderings in the city's
+ * 2014 case file, in which the plan is the map's. The map is 24 metres high
+ * and the roof was drawn at 85 feet, so it is pressed by a fourteenth.
+ * Guesses: that it was built as drawn, the shades, and an overhang of one
+ * metre where two are drawn. The two metal screens on the roof are left out.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2012.1187BCX.pdf
+ */
+function twoBlocks(kit: Kit) {
+  const lime = stone(0xcfc4b0), plaster = stone(0xc2b7a3), white = stone(0xdcdcd7), rail = metal(0x7d868a), spandrel = metal(0x4b5a61), gate = metal(0x7a7d7e), dark = metal(0x34393c);
+  // The limestone, the curtain wall and the glass behind the columns, which
+  // stays in front of the outline: the ordinary wall stands there.
+  const U = 0.95, C = 0.2, G = 0.06, rim = kit.deck + 0.25, k = kit.top / 85;
+  const h = levels(kit, [0, 14, 28, 42, 56, 70, 85].map((ft) => ft * k)), z = (ft: number) => h(ft * k);
+  const wall = (deg: number, span: number) => kit.fronts.find((f) => f.faces(deg, 12) && Math.abs(f.span - span) < 1)!;
+  const brannan = wall(315, 37.2), plaza = wall(45, 42), notch = wall(135, 2.6), middle = wall(45, 18.5), step = wall(135, 1.4), side = wall(45, 13.7), bluxome = wall(135, 24.3), west = wall(225, 37.6), yard = wall(135, 8.8), rear = wall(225, 36.5);
+  // A wall reaches the next one, whichever of the two stands further out.
+  const reach = (f: Front): Point => [Math.min(f.ends(U)[0], f.ends(C)[0]), Math.max(f.ends(U)[1], f.ends(C)[1])];
+
+  // Glass to the floor lines, with a rail over the sill and one under the head.
+  const rails = (f: Front, a: number, b: number, ft: number, v: number) => {
+    for (const at of [3.6, 11.4]) f.rect(a, b, z(ft + at), z(ft + at) + 0.05, v, rail);
+  };
+  const curtain = (f: Front, a: number, b: number) => {
+    const rooms = Math.max(1, Math.round((b - a) / 4.4)), w = (b - a) / rooms;
+    for (let ft = 0; ft < 84; ft += 14) {
+      for (let i = 0; i < rooms; i++) f.glaze({ u: a + i * w, w, lo: ft ? z(ft + 0.9) : -0.6, hi: z(ft + 13.4), back: C, sash: { cols: Math.max(1, Math.round(w / 1.4)), rows: 1 } });
+      f.block(a, b, z(ft + 13.4), ft < 70 ? z(ft + 14.9) : rim, C - 0.05, C + 0.06, spandrel);
+      rails(f, a, b, ft + 1, C + 0.015);
+    }
+  };
+  // The white grid: uprights at `lines`, a slab at each floor from `first` up.
+  const grid = (f: Front, lines: number[], first: number, over: Point = [0, 0]): Hole => {
+    const [a, b] = [lines[0], lines[lines.length - 1]], lo = z(first), hi = z(83), deep = U - 0.12;
+    for (let ft = first; ft < 83; ft += 14) {
+      const [foot, head] = [z(ft), ft > 69 ? hi : z(ft + 14)];
+      for (let i = 1; i < lines.length; i++) f.glaze({ u: lines[i - 1], w: lines[i] - lines[i - 1], lo: foot, hi: head, back: deep + 0.02, sash: { cols: Math.round((lines[i] - lines[i - 1]) / 1.4), rows: 1 } });
+      rails(f, a, b, ft + 0.5, deep + 0.035);
+      f.block(a - over[0], b + over[1], foot - 0.2, foot + 0.2, deep, U + 0.42, white);
+    }
+    f.block(a - over[0], b + over[1], hi - 0.2, hi + 0.2, deep, U + 0.42, white);
+    for (const u of lines) f.block(u - 0.16, u + 0.16, lo + 0.2, hi - 0.2, deep, U + 0.26, white);
+    return { u: a, w: b - a, lo, hi, back: deep };
+  };
+  // The ground floor under an overhang: glass set back, a soffit, columns.
+  const under = (f: Front, a: number, b: number, head: number, columns: number[]) => {
+    const [l, r] = [Math.max(a, f.ends(G)[0]), Math.min(b, f.ends(G)[1])], cols = Math.max(2, Math.round((r - l) / 1.4)), door = z(10.4);
+    f.glaze({ u: l, w: r - l, lo: -0.6, hi: door, back: G, sash: { cols, rows: 1, shop: true } });
+    f.glaze({ u: l, w: r - l, lo: door + 0.12, hi: z(head), back: G, sash: { cols: Math.ceil(cols / 2), rows: 1, shop: true } });
+    f.block(l, r, door, door + 0.12, G - 0.02, G + 0.08, rail);
+    f.flat(a, b, G, U, z(head), lime, false);
+    for (const u of columns) column(f, u, 0.36, -0.8, z(head), 0.45, white);
+  };
+
+  const top = 9.5, corner = side.part(0, top), bay = side.part(top, side.span), pale = [plaza, notch, brannan, bluxome, corner];
+  for (const f of [...kit.fronts.filter((f) => f !== side), corner, bay]) {
+    const glass = f === middle || f === step || f === bay;
+    f.parapet(glass ? C : U, kit.top, rim, 0.35, glass ? spandrel : pale.includes(f) ? lime : plaster, glass ? rail : lime);
+  }
+
+  // Brannan Street: the grid, a slot of curtain wall and a fin.
+  const [b0, b1] = reach(brannan), b = (e: number) => ((e - 398) / 406) * brannan.span;
+  pierce(brannan, z(22), rim, U, lime, [grid(brannan, [b0 + 0.16, ...[429, 481, 534, 586, 638, 690].map(b)], 28, [0.58, 0])], b0, b(715));
+  pierce(brannan, -1.3, z(22), U, lime, [], b(691), b(715));
+  pierce(brannan, -1.3, rim, U, lime, [], b(789), b1);
+  brannan.side(b(691), G, U, -1.3, z(22), lime, -1);
+  brannan.side(b(715), C, U, -1.3, rim, lime, 1);
+  brannan.side(b(789), C, U, -1.3, rim, lime, -1);
+  under(brannan, b0, b(691), 22, [429, 533, 638].map(b));
+  curtain(brannan, b(715), b(789));
+
+  // The side over the plaza, the glass between the blocks, and Bluxome's corner.
+  const [p0, p1] = reach(plaza), p = (e: number) => ((e - 1760) / 465) * plaza.span;
+  pierce(plaza, z(22), rim, U, lime, [grid(plaza, [...[1799, 1853, 1906, 1958, 2010, 2062, 2114, 2166].map(p), p1 - 0.16], 28)], p0, p1);
+  under(plaza, p0, p1, 22, [1852, 1957, 2061, 2165].map(p));
+  pierce(notch, z(22), rim, U, lime, [], ...reach(notch));
+  under(notch, ...reach(notch), 22, []);
+  curtain(middle, ...middle.ends(C));
+  curtain(step, ...step.ends(C));
+  const s0 = reach(side)[0], slant = (at: number) => top + 2.25 * (1 - at / rim), foot = 8.6, low = z(13);
+  curtain(side, top, side.ends(C)[1]);
+  pierce(side, low, rim, U, lime, [grid(side, [s0 + 0.16, 3.6, 8.27], 14, [0.58, 0])], s0, top);
+  side.face([[top, low], [slant(low), low], [top, rim]], U, lime);
+  side.face([[foot, -1.3], [slant(-1.3), -1.3], [slant(low), low], [foot, low]], U, lime);
+  side.quad([[slant(-1.3), C, -1.3], [slant(-1.3), U, -1.3], [top, U, rim], [top, C, rim]], lime, kit.heading(side.dir), [[0, 0], [U - C, 0], [U - C, rim], [0, rim]]);
+  side.side(foot, G, U, -1.3, low, lime, -1);
+  under(side, s0, foot, 13, [foot - 0.7]);
+
+  // Bluxome Street: the garage, a glazed corner and five storeys of grid.
+  const [x0, x1] = reach(bluxome), x = (e: number) => ((e - 497) / 253) * bluxome.span, turn = x(625);
+  pierce(bluxome, low, rim, U, lime, [grid(bluxome, [...[512, 557, 609, 661, 713].map(x), x1 - 0.16], 14)], x0, x1);
+  pierce(bluxome, -1.3, low, U, lime, [
+    { u: x(515), w: 1.1, lo: 0, hi: z(7.6), back: U - 0.3, fill: dark }, { u: x(546), w: x(614) - x(546), lo: -0.3, hi: z(12), back: U - 0.4, fill: gate },
+  ], x0, turn);
+  for (let at = 0.3; at < z(12); at += 0.5) bluxome.rect(x(546), x(614), at, at + 0.04, U - 0.39, dark);
+  bluxome.side(turn, G, U, -1.3, low, lime, 1);
+  under(bluxome, turn, x1, 13, [660, 731].map(x));
+
+  // The two sides towards the neighbours: plaster, piers and bands.
+  const back = (f: Front, piers: number[], floors: number[], holes: Hole[]) => {
+    const [l, r] = reach(f);
+    pierce(f, -1.3, rim, U, plaster, holes, l, r);
+    for (const ft of floors) f.block(l, r, z(ft) - 0.16, z(ft) + 0.16, U, U + 0.07, lime);
+    for (const u of piers) course(f, z(floors[0]) + 0.16, rim, U + 0.04, lime, [], u - 0.25, u + 0.25);
+  };
+  const w = (e: number) => ((e - 1415) / 409) * west.span, r = (e: number) => ((e - 1824) / 428) * rear.span;
+  const light = (u: number, wide: number, ft: number, cols: number): Hole => ({ u, w: wide, lo: z(ft + 0.9), hi: z(ft + 12.6), sash: { cols, rows: 2 } });
+  back(west, [1539, 1649, 1748].map(w), [42, 56, 70], [
+    ...[1455, 1507, 1559, 1612, 1664, 1716].flatMap((e) => [56, 70].map((ft) => light(w(e), 2, ft, 2))), ...[14, 28, 42].map((ft) => light(w(1455), 2, ft, 2)),
+  ]);
+  back(rear, [0, 1, 2, 3, 4, 5, 6].map((i) => r(1880 + 52 * i)), [14, 28, 42, 56, 70], [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [42, 56, 70].map((ft) => light(r(1836 + 52 * i), 3, ft, 3))));
+  pierce(yard, -1.3, rim, U, plaster, [], ...reach(yard));
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
@@ -689,4 +806,5 @@ export const corners: Record<string, Design> = {
   "b-945-market-st": { floors: 5, build: atrium },
   "b-575-market-st": { floors: 42, build: plazaTower },
   "b-1863-mission-st": { floors: 7, build: boards },
+  "b-505-brannan-st": { floors: 6, build: twoBlocks },
 };
