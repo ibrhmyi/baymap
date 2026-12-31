@@ -1,4 +1,3 @@
-import * as icons from "simple-icons";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import records from "../../data/sf/records.json";
@@ -7,84 +6,7 @@ import dossiers from "../../data/sf/dossiers.json";
 import correctionsFile from "../../data/sf/corrections.json";
 import { calibrateBrandColor } from "../../src/lib/colors";
 import { curatedColor } from "./brands";
-
-const marks = new Map(
-  Object.values(icons)
-    .filter((icon) => "slug" in icon)
-    .map((icon) => [icon.slug, icon]),
-);
-
-const special: Record<string, string> = {
-  "y-combinator": "ycombinator",
-  "amazon-web-services": "amazonwebservices",
-  "internet-archive": "internetarchive",
-  "fireworks-ai": "fireworks",
-  "scale-ai": "scale",
-  "together-ai": "together",
-  "new-relic": "newrelic",
-  "planet-labs": "planet",
-  "hugging-face": "huggingface",
-  codeium: "windsurf",
-  "weights-and-biases": "weightsandbiases",
-  github: "github",
-  openai: "openai",
-  anthropic: "anthropic",
-  cursor: "cursor",
-  claude: "claude",
-  perplexity: "perplexity",
-  vercel: "vercel",
-  linear: "linear",
-  stripe: "stripe",
-  figma: "figma",
-  databricks: "databricks",
-  cloudflare: "cloudflare",
-  supabase: "supabase",
-  notion: "notion",
-  discord: "discord",
-  airbnb: "airbnb",
-  uber: "uber",
-  doordash: "doordash",
-  reddit: "reddit",
-  pinterest: "pinterest",
-  dropbox: "dropbox",
-  coinbase: "coinbase",
-  brex: "brex",
-  postman: "postman",
-  mixpanel: "mixpanel",
-  datadog: "datadog",
-  mongodb: "mongodb",
-  sentry: "sentry",
-  twilio: "twilio",
-  asana: "asana",
-  lyft: "lyft",
-  instacart: "instacart",
-  salesforce: "salesforce",
-  google: "google",
-  apple: "apple",
-  microsoft: "microsoft",
-  adobe: "adobe",
-  visa: "visa",
-  yelp: "yelp",
-  fastly: "fastly",
-  hubspot: "hubspot",
-  udemy: "udemy",
-  eventbrite: "eventbrite",
-  unity: "unity",
-  webflow: "webflow",
-  patreon: "patreon",
-  posthog: "posthog",
-  langchain: "langchain",
-  elevenlabs: "elevenlabs",
-  midjourney: "midjourney",
-  runway: "runway",
-  exa: "exa",
-  substack: "substack",
-  waymo: "waymo",
-  deepgram: "deepgram",
-  plaid: "plaid",
-  vanta: "vanta",
-  block: "square",
-};
+import { iconSetMark } from "./icon-marks";
 
 type Target = {
   id: string;
@@ -94,43 +16,6 @@ type Target = {
   brandColor?: string;
   logoUrl?: string;
 };
-
-// Ids that an icon set uses for another company of the same name (Helium the mobile network).
-const OTHER_BRAND_MARK = new Set(["helium"]);
-
-function vectorSvg(id: string): { svg: string; darkBg: boolean } | undefined {
-  if (OTHER_BRAND_MARK.has(id)) return undefined;
-  if (id === "y-combinator") {
-    return {
-      svg: '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#FF6600"/><text x="64" y="92" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="800" font-size="84" fill="#FFFFFF">Y</text></svg>',
-      darkBg: false,
-    };
-  }
-  const key = special[id] ?? id.replaceAll("-", "");
-  const lobeFile = "node_modules/@lobehub/icons-static-svg/icons/" + key + ".svg";
-  if (existsSync(lobeFile)) {
-    const raw = readFileSync(lobeFile, "utf8")
-      .replaceAll("1em", "96")
-      .replaceAll("currentColor", "#11151E");
-    return { svg: raw, darkBg: false };
-  }
-  const icon = marks.get(key);
-  if (icon) {
-    const hexNum = parseInt(icon.hex, 16);
-    const r = (hexNum >> 16) & 255;
-    const g = (hexNum >> 8) & 255;
-    const b = hexNum & 255;
-    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    const darkBg = lum > 0.72;
-    const fill = darkBg ? "#" + icon.hex : lum < 0.08 ? "#11151E" : "#" + icon.hex;
-    const svg = icon.svg.replace(
-      "<svg",
-      `<svg width="96" height="96" fill="${fill}"`,
-    );
-    return { svg, darkBg };
-  }
-  return undefined;
-}
 
 function monogramSvg(id: string, name: string, rawColor?: string): string {
   const pal = calibrateBrandColor(curatedColor(id) ?? rawColor, {
@@ -382,8 +267,9 @@ async function tileFrom(img: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-// Domains whose favicon is another company's mark or a generic placeholder.
-const FOREIGN_FAVICON = new Set(["workstep.com", "watershed.com", "akasa.com", "kpmg.com", "runloop.ai", "zitara.com"]);
+// Domains whose favicon is another company's mark, a generic placeholder or a slogan (menlovc.com's
+// reads ALL IN). Three keep the triangle of the company that hosts them, one the W of its site builder.
+const FOREIGN_FAVICON = new Set(["workstep.com", "watershed.com", "akasa.com", "kpmg.com", "runloop.ai", "zitara.com", "menlovc.com", "trysalient.com", "succinct.xyz", "fermeate.com", "gocariq.com"]);
 
 async function fetchFavicon(domain?: string): Promise<Buffer | undefined> {
   if (!domain || FOREIGN_FAVICON.has(domain)) return undefined;
@@ -426,7 +312,7 @@ async function isMonogram(path: string, target: Target): Promise<boolean> {
 }
 
 async function renderTile(target: Target): Promise<Buffer> {
-  const vec = vectorSvg(target.id);
+  const vec = iconSetMark(target.id, target.domain);
   if (vec) {
     if (target.id === "y-combinator") {
       return sharp(Buffer.from(vec.svg), { density: 200 })
@@ -533,6 +419,7 @@ async function generate() {
       domain: r.domain,
       tier: dossierMap[r.id]?.tier ?? "B",
       brandColor: dossierMap[r.id]?.brandColor,
+      logoUrl: r.logoUrl,
     });
   }
 
@@ -580,7 +467,7 @@ async function generate() {
         // A YC logo replaces an older favicon or monogram tile unless a vector mark exists.
         const refresh =
           (process.env.LOGO_REFRESH_IDS ?? "").split(",").includes(target.id) ||
-          (!!process.env.LOGO_REFRESH_OFFICIAL && !!target.logoUrl && !vectorSvg(target.id)) ||
+          (!!process.env.LOGO_REFRESH_OFFICIAL && !!target.logoUrl && !iconSetMark(target.id, target.domain)) ||
           (!!process.env.LOGO_RETRY_MONOGRAMS && existsSync(fastPath) && (await isMonogram(fastPath, target)));
         if (refresh) regenerated.add(target.id);
         if (existsSync(fastPath) && (target.tier !== "S" || process.env.LOGO_KEEP_S) && !refresh) {
