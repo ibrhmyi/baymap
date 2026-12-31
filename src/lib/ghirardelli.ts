@@ -1,4 +1,6 @@
 import type { Point } from "./catalog";
+import { ghirardelliCourts } from "./ghirardelliCourts";
+import { hut, parapet, skylight } from "./groundwork";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB } from "./landmarks3d";
 import { along, band, facade, grow, openings, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE, MAT_TERRACOTTA, MAT_WATER } from "./materials";
@@ -9,9 +11,10 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE, MAT_TERRACOTTA, MAT_WATER } from ".
  * outlines and floors (OpenStreetMap), heights (the city's survey), the clock
  * tower of 1916 after the Château de Blois, and the lit sign with letters of 15
  * feet over the Cocoa Building, turned to face the water. Guessed: windows,
- * mouldings, the tower's height, the length of the sign and the lettering.
+ * mouldings, the tower's height, the length of the sign, the lettering, the
+ * skylights and huts on the roofs.
  */
-export const ghirardelli: typeof LANDMARK_BUILDERS = [["Ghirardelli Square", square]];
+export const ghirardelli: typeof LANDMARK_BUILDERS = [["Ghirardelli Square", square], ...ghirardelliCourts];
 
 const brick: RGB = [0.39, 0.265, 0.215];
 const trim: RGB = [0.56, 0.52, 0.45];
@@ -26,7 +29,8 @@ function square(g: GeoBuilder) {
     const wall = grow(ring, 0.5);
     facade(g, f, wall, [low - SEA, top - SEA], 4.1, rows, { color, mat: MAT_TERRACOTTA, arch, wide: 0.44, tall: 0.58, lit: 0.34, deep: 0.35 });
     band(g, f, wall, 0.45, top - SEA, top - SEA + 0.6, trim);
-    g.prism(f, grow(wall, 0.1), top - SEA + 0.6, top - SEA + 1.4, shade(color, 1.05), MAT_TERRACOTTA, gravel, MAT_STONE);
+    g.deck(f, grow(wall, 0.05), top - SEA + 0.76, gravel, MAT_STONE);
+    parapet(g, f, grow(wall, 0.1), top - SEA + 0.6, 1, shade(color, 1.05));
     return wall;
   };
   // Chocolate and Cocoa Buildings, five floors along North Point Street.
@@ -44,11 +48,31 @@ function square(g: GeoBuilder) {
   g.tri(f, [...p, z], [...s, z], [...m, z + 4.4], brick, MAT_TERRACOTTA);
   g.tri(f, [...q, z], [...r, z], [...n, z + 4.4], brick, MAT_TERRACOTTA);
 
+  roofs(g, f);
   clockTower(g, f);
   sign(g, f);
   // The round fountain in the lower plaza, with its bronze in the middle.
   g.cylinder(f, -0.7, 16.9, 2.8, 2.8, -4, 2.8, 2.8, -0.4, 20, shade(trim, 0.7), MAT_STONE, [0.16, 0.24, 0.27], MAT_WATER);
   g.dome(f, -0.7, 16.9, 0.9, 0.9, -0.4, 1.1, 3, 10, [0.22, 0.26, 0.21], MAT_STEEL);
+}
+
+/** Skylights over the old factory floors, huts for lifts and stairs, and the flag. */
+function roofs(g: GeoBuilder, f: LocalFrame) {
+  const on = (top: number) => top - SEA + 0.76, metal: RGB = [0.36, 0.36, 0.35];
+  for (const [x, y, long, wide, top, lit] of [[-30, -19, 11, 3, 29.6, 1], [-14, -19, 11, 3, 29.6, 0], [2, -19, 9, 3, 29.6, 1], [-54, -20.5, 9, 3, 39.6, 0], [-68, -20.5, 9, 3, 39.6, 1], [-46, 46.5, 9, 3, 22.4, 1], [-22, 46.5, 11, 3, 22.4, 0], [-6, 46.5, 9, 3, 22.4, 1], [-31, 27, 14, 3.4, 22.4, 1], [16.4, 18, 8, 3, 22.4, 0], [-86, 47.7, 13, 3.4, 23.8, 1]])
+    skylight(g, f, x, y, long, wide, on(top), !!lit);
+  for (const [x, y, wide, deep, high, top] of [[-90, -21, 6, 5, 3.4, 39.6], [-94, -4, 4, 4, 2.6, 39.6], [-78, -21.5, 3.4, 3, 2, 39.6], [11, -11, 4, 3.4, 2.8, 29.6], [-37, -16, 3, 3, 2, 29.6], [-34, 44, 4.4, 4, 3, 22.4], [16, 30, 4, 5, 2.8, 22.4], [-70, 51, 3.4, 3.4, 2.4, 23.8]])
+    hut(g, f, x, y, wide, deep, on(top), high, shade(brick, 0.95));
+  for (let i = 0; i < 9; i++) {
+    const [x, y, top] = [[-96, -14, 39.6], [-64, -14.6, 39.6], [-48, -13.6, 39.6], [-24, -14, 29.6], [8, -16, 29.6], [-52, 41, 22.4], [-14, 52, 22.4], [12, 47, 22.4], [-94, 52, 23.8]][i];
+    g.box(f, x, y, 1.9, 1.5, on(top) - 0.1, on(top) + 1.2, metal, MAT_STONE);
+    g.cylinder(f, x + 1.9, y, 0.35, 0.35, on(top) - 0.1, 0.35, 0.35, on(top) + 0.9, 8, metal, MAT_STONE);
+  }
+  // The flag is on the map, over the Carousel Building.
+  const z = on(22.4);
+  g.cylinder(f, 21.1, 41.3, 0.14, 0.14, z - 0.1, 0.13, 0.13, z + 9, 6, [0.6, 0.6, 0.58], MAT_STEEL);
+  for (let i = 0; i < 6; i++) g.panel(f, [21.25, 41.3, z + 7.1 + i * 0.3], [23.9, 41.7, z + 7 + i * 0.3], [23.9, 41.7, z + 7.3 + i * 0.3], [21.25, 41.3, z + 7.4 + i * 0.3], i % 2 ? [0.62, 0.6, 0.56] : [0.5, 0.1, 0.1], MAT_STONE);
+  g.panel(f, [21.25, 41.13, z + 8], [22.4, 41.3, z + 7.95], [22.4, 41.3, z + 8.85], [21.25, 41.13, z + 8.9], [0.1, 0.14, 0.3], MAT_STONE);
 }
 
 function clockTower(g: GeoBuilder, f: LocalFrame) {
