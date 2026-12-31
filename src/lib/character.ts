@@ -126,6 +126,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-48-stockton-st": ["palazzo", 0xcfc7b5, 0x3f4a50], // Lansburgh & Joseph, 1909: cream stucco, windows between piers. See stockton48.ts
   "b-3180-18th-st": ["stucco", 0x8f908c, 0x33393c], // Thomas J. Welsh, 1902: wood, painted grey. See trunkFactory.ts
   "b-1-market-st": ["palazzo", 0x8f5140, 0x39434a], // Bliss & Faville, 1917: red brick and terracotta. See market1.ts
+  "b-430-california-st": ["ribbon", 0xb3aea3, 0x323c44], // Anshen & Allen, 1967: slotted concrete between ribbons of glass. See california430.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -190,7 +191,6 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-595-market-st": ["ribbon", 0xb7a797], // SOM, 1979: a hexagon banded with ribbon windows; the colour is a guess
   "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
   "b-50-beale-st": ["glass", 0x6b5744, 0x75604a], // SOM, 1967: bronze anodized aluminum round solar bronze glass. See beale50.ts
-  "b-430-california-st": ["piers", 0xcac2b3, 0x4c5559], // Anshen & Allen, 1967: fluted concrete; its shade is a guess
   "b-353-sacramento-st": ["ribbon", 0xb9bcbc, 0x5d6b73], // SOM, 1983: metal panels; the bands and the grey are guesses
   "b-301-howard-st": ["glass", 0x8e9ba3, 0x7e9db2], // Gensler, 1988: reflective glass; its tint is a guess
   "b-333-bush-st": ["piers", 0xb48f82, 0x55616a], // SOM, 1986: polished rose granite, drawn upward; the piers' spacing is a guess
@@ -346,6 +346,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-430-california-st",
   "b-1-market-st",
   "b-3180-18th-st",
   "b-48-stockton-st",
