@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { grantAvenue } from "./grantAvenue";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { noise, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_STONE } from "./materials";
@@ -12,7 +13,7 @@ import { MAT_EMISSIVE, MAT_STONE } from "./materials";
  * portal; three shallow steps to each side portal. No source gives sizes: the
  * width is what the buildings leave, the heights are a guess of about 9 m.
  */
-export const dragonGate: typeof LANDMARK_BUILDERS = [["Dragon Gate", gate]];
+export const dragonGate: typeof LANDMARK_BUILDERS = [["Dragon Gate", gate], ...grantAvenue];
 
 const stone: RGB = [0.56, 0.54, 0.5];
 const tile: RGB = [0.1, 0.27, 0.19];
