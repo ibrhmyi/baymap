@@ -22,6 +22,7 @@ export const ROOF_LOUVRE = -15;
 const EMPIRE = "b-505-montgomery-st";
 /** Philip Johnson, 1987: Muriel Castanis's hooded figures line its roof. */
 const GODDESSES = "b-580-california-st";
+const TILED = "b-225-bush-st";
 
 /** Roofs drawn from life in the building's own design, with nothing typical added. */
 const SURVEYED = new Set(["b-300-california-st", "b-717-california-st", "b-444-de-haro-st", "b-525-20th-st", "b-560-20th-st", "b-580-20th-st"]);
@@ -151,8 +152,8 @@ export function roofMesh(site: Site, parts: Part[], marks: Mark[], bare = false)
     // The wall runs on past the roof and ends in a coping.
     const glass = curtains.has(kind);
     const [out, thick, rise] = glass ? [0.12, 0.3, 1.05] : [0.14, 0.46, 0.8];
-    // A front built in the round brings its own.
-    const dressed = DRESSED.has(site.id) && parts.every((part) => part.top <= top);
+    // A front built in the round brings its own, and so do the tiles of standardOil.ts.
+    const dressed = (DRESSED.has(site.id) || site.id === TILED) && parts.every((part) => part.top <= top);
     if (!bare) polygon.forEach((ring, k) => {
       if (dressed && !k) return;
       let turn = 0;
