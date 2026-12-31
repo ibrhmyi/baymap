@@ -137,6 +137,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-649-mission-st": ["loft", 0xa39070], // Veronica Building, 1907. See veronica649.ts
   "b-660-mission-st": ["loft", 0xa39781], // Textile Building, 1906. See textile660.ts
   "b-135-mississippi-st": ["loft", 0x958a78], // Berger & Carter, about 1925: concrete. See mississippi135.ts
+  "b-251-rhode-island-st": ["loft", 0x746d54], // 1925 works, olive stucco. See rhodeIsland251.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -356,6 +357,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-251-rhode-island-st",
   "b-135-mississippi-st",
   "b-660-mission-st",
   "b-649-mission-st",
