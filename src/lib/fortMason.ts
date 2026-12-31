@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { fortMasonGrounds } from "./fortMasonGrounds";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB } from "./landmarks3d";
 import { bar, facade, along, noise, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
@@ -29,11 +30,12 @@ function brackets(g: GeoBuilder, f: LocalFrame, ring: Point[], z: number) {
   });
 }
 
-function storehouse(plan: number[], high: number, rows: number, extra?: (g: GeoBuilder, f: LocalFrame) => void) {
+/** `up` lifts a house at the water's edge, where the map's ground dips, to the level of the yard. */
+function storehouse(plan: number[], height: number, rows: number, extra?: (g: GeoBuilder, f: LocalFrame) => void, up = 0) {
   return (g: GeoBuilder) => {
-    const f = frame(g), ring = box(plan), storey = high / rows, wide = Math.min(plan[2] - plan[0], plan[3] - plan[1]);
-    g.prism(f, ring, -4, 0, cream, MAT_STONE, cream, MAT_STONE);
-    facade(g, f, ring, [0, storey], 5.4, 1, { color: cream, deep: 0.5, wide: 0.5, tall: 0.74, lit: 0.35 });
+    const f = frame(g), ring = box(plan), high = height + up, storey = up + height / rows, wide = Math.min(plan[2] - plan[0], plan[3] - plan[1]);
+    g.prism(f, ring, -4, up, cream, MAT_STONE, cream, MAT_STONE);
+    facade(g, f, ring, [up, storey], 5.4, 1, { color: cream, deep: 0.5, wide: 0.5, tall: 0.74, lit: 0.35 });
     if (rows > 1) facade(g, f, ring, [storey, high], 5.4, rows - 1, { color: cream, deep: 0.45, wide: 0.42, tall: 0.5, lit: 0.16 });
     brackets(g, f, ring, high);
     tiled(g, f, plan, high, wide * 0.19, { eaves: 1.25, hip: wide * 0.55, wall: cream });
@@ -114,7 +116,7 @@ function link(g: GeoBuilder, f: LocalFrame) {
 }
 
 export const fortMason: typeof LANDMARK_BUILDERS = [
-  ["Fort Mason A", storehouse([-102.9, -15.8, -84.6, 101.9], 10.3, 2)],
+  ["Fort Mason A", storehouse([-102.9, -15.8, -84.6, 101.9], 10.3, 2, undefined, 1.9)],
   ["Fort Mason B", storehouse([-75.1, 37.6, -49.8, 103.7], 14.9, 3, link)],
   ["Fort Mason C", storehouse([-42.9, 37.1, -18.3, 104], 14.9, 3)],
   ["Fort Mason D", storehouse([22.1, 37.4, 47.8, 103.8], 14.9, 3, bridge)],
@@ -122,4 +124,5 @@ export const fortMason: typeof LANDMARK_BUILDERS = [
   ["Fort Mason Pier 1", shed([-102, -81.4, 138.4, 270.8], 17.8, 5.5)],
   ["Herbst Pavilion", shed([-12.9, 18.1, 137.4, 316], 16.4, 9)],
   ["Festival Pavilion", shed([86.4, 124.1, 137, 315.8], 13.8, 11)],
+  ...fortMasonGrounds,
 ];
