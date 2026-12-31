@@ -1959,6 +1959,10 @@ dt,
   text-transform: uppercase;
   color: var(--text-2);
 }
+.badge.landmark.is-selected {
+  background: var(--select);
+  border-color: var(--select);
+}
 .map-tip {
   background: var(--panel-raised);
   border: 1px solid var(--line);

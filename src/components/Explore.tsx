@@ -225,7 +225,7 @@ export function ExploreView({
           </h1>
         </div>
         <Suspense fallback={<div className="landmark-gallery" />}>
-          <LandmarkGallery visit={onFlyLandmark} />
+          <LandmarkGallery visit={onFlyLandmark} highlight={highlight} />
         </Suspense>
       </>
     );

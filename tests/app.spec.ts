@@ -385,6 +385,17 @@ test("a company pin opens the company, on its headquarters", async ({
   await expect(page.getByText("View in 3D")).toHaveCount(0);
 });
 
+test("a picture in the gallery points out its landmark on the map", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => window.cityMap?.loaded());
+  await page.getByRole("tab", { name: "Landmarks" }).click();
+  const lit = page.locator(".badge.landmark.is-selected:not(.is-leaving)");
+  await directory(page).getByRole("button", { name: /^Salesforce Tower/ }).hover();
+  await expect(lit).toHaveText(/^Salesforce Tower/);
+  await directory(page).getByRole("button", { name: /^Bay Bridge/ }).hover();
+  await expect(lit).toHaveCount(0);
+});
+
 /** Companies at 303 Second Street, which change as the data does. */
 const secondStreet = tenancies.filter(
   (t) => t.buildingId === "b-303-2nd-st" && t.role !== "former",

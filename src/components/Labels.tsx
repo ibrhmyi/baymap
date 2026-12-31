@@ -414,7 +414,9 @@ function project(
   }
 
   if (landmarksMode) {
-    for (const lm of LANDMARK_PINS) {
+    // The one pointed at in the gallery takes its place before the others.
+    const first = (lm: LandmarkPin) => Number(lm.id === activeOrg);
+    for (const lm of [...LANDMARK_PINS].sort((a, b) => first(b) - first(a))) {
       const [x, y] = anchor(lm);
       if (!Number.isFinite(x + y) || x < 0 || x > width || y < 0 || y > height)
         continue;
@@ -425,11 +427,12 @@ function project(
           name: lm.name,
           brandHex: lm.accent,
           landmark: lm,
+          preview: !!first(lm),
           detail: lm.district,
         },
         [lm],
         // From afar the pin is how one finds the landmark, seen or not.
-        { own: tilted && zoom >= 15.5 ? (LANDMARK_SITES[lm.id] ?? null) : undefined },
+        { own: tilted && zoom >= 15.5 && !first(lm) ? (LANDMARK_SITES[lm.id] ?? null) : undefined },
       );
     }
   }

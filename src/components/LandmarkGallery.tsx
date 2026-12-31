@@ -7,9 +7,12 @@ import { Artwork } from "./ui";
 export function LandmarkGallery({
   current,
   visit,
+  highlight,
 }: {
   current?: LandmarkPin;
   visit?: (pin: LandmarkPin) => void;
+  /** Point out a landmark on the map beside the gallery. */
+  highlight?: (id?: string) => void;
 }) {
   // In the viewer the gallery sits below the dialog's own title.
   const Heading = current ? "h3" : "h2";
@@ -32,6 +35,10 @@ export function LandmarkGallery({
           <button
             className="landmark-preview"
             aria-current={pin === current || undefined}
+            onPointerEnter={() => highlight?.(pin.id)}
+            onPointerLeave={() => highlight?.()}
+            onFocus={() => highlight?.(pin.id)}
+            onBlur={() => highlight?.()}
             onClick={() => visit?.(pin)}
           >
             <Artwork
