@@ -4,6 +4,7 @@ import { snapshot } from "../scripts/hiring/snapshot";
 import { Org, Hiring } from "../src/lib/schema";
 import { orgs } from "../public/data/sf/orgs.json";
 import rows from "../public/data/sf/hiring.json";
+import ats from "../data/sf/ats.json";
 
 test.each([
   "SF",
@@ -158,11 +159,13 @@ test("snapshot retains only fresh entries during a board outage", async () => {
 test("published hiring data has coverage and consistent family counts", () => {
   const jobs = Hiring.array().parse(rows);
   // Only job boards count (YC's flag names no city), and a failed crawl
-  // must not empty the map. The share is of the companies crawled: one just
-  // added to the map has no row before the next crawl.
+  // must not empty the map. The share is of the companies crawled that have a
+  // board we know: most small startups have none, and every one added to the
+  // map would otherwise look like a board that went quiet.
   const read = jobs.filter((j) => j.status !== "unknown").length;
+  const boards = jobs.filter((j) => j.orgId in ats).length;
   expect(read).toBeGreaterThanOrEqual(250);
-  expect(read / jobs.length).toBeGreaterThanOrEqual(0.42);
+  expect(read / boards).toBeGreaterThanOrEqual(0.8);
   expect(jobs.some((j) => j.source === "yc")).toBe(false);
   for (const job of jobs) {
     if (job.source === "yc" || job.status === "unknown") continue;
