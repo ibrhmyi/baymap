@@ -320,7 +320,7 @@ export function neighborhood(
         if (SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) ||
             Math.abs(x - centerX) > coverage || Math.abs(y - centerY) > coverage) continue;
         const parts = site.massing
-          ? site.massing.map((p) => ({ rings: p.polygon, base: p.base, top: Math.max(p.top, p.base + 3, 6) }))
+          ? site.massing.map((p) => ({ rings: p.polygon, base: p.base, top: p.base ? p.top : Math.max(p.top, 6) }))
           : (site.footprint.type === "Polygon" ? [site.footprint.coordinates] : site.footprint.coordinates)
               .map((rings) => ({ rings, base: 0, top: Math.max(6, site.displayHeightM ?? monumentHeight(site)) }));
         for (const { rings, base, top } of parts) {

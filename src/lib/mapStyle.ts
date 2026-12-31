@@ -339,7 +339,7 @@ export function addLayers(map: CityMap, data: Catalog) {
               stack(
                 { type: "Polygon", coordinates: part.polygon },
                 part.base,
-                Math.max(part.top, part.base + 3, 6),
+                part.base ? part.top : Math.max(part.top, 6),
               ),
             )
           : banded

@@ -62,7 +62,7 @@ export function roofParts(site: Site, local: (point: number[]) => Point): Part[]
     at: polygonCentroid(polygon),
     polygon: polygon.map((ring) => ring.map(local)),
     base,
-    top: Math.max(top, base + 3, 6),
+    top: base ? top : Math.max(top, 6),
   }));
 }
 
@@ -154,7 +154,9 @@ export function roofMesh(site: Site, parts: Part[], marks: Mark[], bare = false)
     const [out, thick, rise] = glass ? [0.12, 0.3, 1.05] : [0.14, 0.46, 0.8];
     // A front built in the round brings its own, and so do the tiles of standardOil.ts.
     const dressed = (DRESSED.has(site.id) || site.id === TILED) && parts.every((part) => part.top <= top);
-    if (!bare) polygon.forEach((ring, k) => {
+    // A canopy needs none.
+    const hangs = part.base > 0 && top - part.base < 2;
+    if (!bare && !hangs) polygon.forEach((ring, k) => {
       if (dressed && !k) return;
       let turn = 0;
       for (let i = 1; i < ring.length; i++) turn += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1];

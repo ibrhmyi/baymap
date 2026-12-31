@@ -364,7 +364,7 @@ export function facades(
       ? site.massing.map((p) => ({
           polygons: [p.polygon],
           base: p.base,
-          top: Math.max(p.top, p.base + 3),
+          top: p.base ? p.top : Math.max(p.top, 3),
         }))
       : [{ polygons, base: 0, top: height }];
     const pushWalls = (lo: number, hi: number) => {

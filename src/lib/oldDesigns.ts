@@ -35,6 +35,7 @@ import { townsend144Design } from "./townsend144";
 import { market800Design } from "./market800";
 import { rhodeIslandDesign } from "./rhodeIsland350";
 import { missionDesign } from "./mission981";
+import { montgomeryDesign } from "./montgomery44";
 import { sansome180Design } from "./sansome180";
 import { twentiethDesign } from "./twentieth3130";
 import { bealeDesign } from "./beale50";
@@ -907,6 +908,7 @@ export const designs: Record<string, Design> = {
   ...market800Design,
   ...rhodeIslandDesign,
   ...missionDesign,
+  ...montgomeryDesign,
   ...sansome180Design,
   ...twentiethDesign,
   ...bealeDesign,
