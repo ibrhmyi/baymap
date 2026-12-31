@@ -106,6 +106,7 @@ const tints: Record<Kind, number[]> = {
 
 const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-2325-3rd-st": ["loft", 0x8c4a3a], // American Can Company, 1915: a red brick factory; the shade is a guess
+  "b-250-montgomery-st": ["granite", 0xc6bca8, 0x5f7480, [0x9c8f88, 2]], // Heller & Leake, 1986: precast tinted like limestone over granite; the shades are guesses
   "b-225-bush-st": ["palazzo", 0xcbc1ab], // Standard Oil, 1922: buff granite and terracotta
   "b-140-new-montgomery-st": ["piers", 0xd2ccbd], // Pacific Telephone, 1925: speckled terracotta
   "b-114-sansome-st": ["palazzo", 0xd0c3a8], // Adam Grant Building
