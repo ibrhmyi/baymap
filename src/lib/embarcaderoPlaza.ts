@@ -9,7 +9,7 @@ import { fence, shrubs, slab, within } from "./parkKit";
 /**
  * Embarcadero Plaza and Sue Bierman Park, as they stand in 2026. From
  * OpenStreetMap: the edges, walks, steps, seat walls, lawns, the red brick
- * floor, the playground with its hedge, 83 trees and 10 palms, and the empty
+ * floor, the playground with its hedge, 77 trees and 10 palms, and the empty
  * basin that was left when the Vaillancourt Fountain was taken away in 2026.
  * The mound in the western lawn is the map's terrain. Guessed: the depth of
  * the basin, the size of the trees, those of the western lawn and the toys of
