@@ -108,7 +108,6 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-225-bush-st": ["palazzo", 0xcbc1ab], // Standard Oil, 1922: buff granite and terracotta
   "b-140-new-montgomery-st": ["piers", 0xd2ccbd], // Pacific Telephone, 1925: speckled terracotta
   "b-114-sansome-st": ["palazzo", 0xd0c3a8], // Adam Grant Building
-  "b-1-market-st": ["palazzo", 0xa9705a], // Southern Pacific, 1916: brick over a stone base
   "b-350-bush-st": ["palazzo", 0xd9d3c4], // Mining Exchange, 1923
   "b-425-market-st": ["frame", 0xb4aea4, 0x4f5a60], // SOM, 1973: angled panels of anodized aluminium
   "b-50-california-st": ["piers", 0xe0dbd0, 0x65747c], // Welton Becket, 1972: white precast columns
@@ -126,6 +125,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-457-bryant-st": ["stucco", 0x35525a, 0x3c4549], // Daniel McIsaac, 1909: wood, painted teal. See bryant457.ts
   "b-48-stockton-st": ["palazzo", 0xcfc7b5, 0x3f4a50], // Lansburgh & Joseph, 1909: cream stucco, windows between piers. See stockton48.ts
   "b-3180-18th-st": ["stucco", 0x8f908c, 0x33393c], // Thomas J. Welsh, 1902: wood, painted grey. See trunkFactory.ts
+  "b-1-market-st": ["palazzo", 0x8f5140, 0x39434a], // Bliss & Faville, 1917: red brick and terracotta. See market1.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -346,6 +346,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-1-market-st",
   "b-3180-18th-st",
   "b-48-stockton-st",
   "b-457-bryant-st",
