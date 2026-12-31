@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { Fragment, useState, useEffect, useMemo } from "react";
 import { ArrowUpRight, ChevronRight, MapPin, Search } from "lucide-react";
 import { base, tenancyAt, type Catalog } from "@/lib/catalog";
 import { officePhotos } from "@/lib/officePhotos";
@@ -182,7 +182,13 @@ export function OrgView({
               floorLabel(t, b) || (!former && UNCONFIRMED),
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .map((part, i) => (
+                // The line breaks between its parts, never inside "3–61".
+                <Fragment key={i}>
+                  {i > 0 && "\u00a0· "}
+                  <span className="part">{part}</span>
+                </Fragment>
+              ))}
           </div>
           <a href={maps} target="_blank" rel="noreferrer">
             <MapPin /> Open in Maps <ArrowUpRight />

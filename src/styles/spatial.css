@@ -1193,6 +1193,9 @@ main[data-hiring-bar="open"] aside {
   gap: 2px;
   min-width: 0;
 }
+.part {
+  display: inline-block;
+}
 /* The title is what a reader scans for: it has the row to itself, on two
    lines if it needs them. */
 .posting-title {
