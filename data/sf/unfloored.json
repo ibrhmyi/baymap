@@ -1050,6 +1050,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "duetto",
+  "buildingId": "b-333-bush-st",
+  "address": "333 Bush St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "echo-neurotechnologies",
   "buildingId": "b-185-berry-st",
   "address": "185 Berry St",
@@ -1494,6 +1500,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "huckberry",
+  "buildingId": "b-351-harriet-st",
+  "address": "351 Harriet St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "humble-robotics",
   "buildingId": "b-201-11th-st",
   "address": "201 11th St",
@@ -1593,6 +1605,12 @@
   "orgId": "ivp",
   "buildingId": "b-747-front-st",
   "address": "747 Front St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "jacobi",
+  "buildingId": "b-44-montgomery-st",
+  "address": "44 Montgomery St",
   "reason": "no floor in any source"
  },
  {
@@ -1830,9 +1848,21 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "lovefrom",
+  "buildingId": "b-807-montgomery-st",
+  "address": "807 Montgomery St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "lucasfilm",
   "buildingId": "b-1-letterman-dr",
   "address": "1 Letterman Dr",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "lucidworks",
+  "buildingId": "b-235-montgomery-st",
+  "address": "235 Montgomery St",
   "reason": "no floor in any source"
  },
  {
@@ -2748,6 +2778,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "robot-com",
+  "buildingId": "b-212-ritch-st",
+  "address": "212 Ritch St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "robotics-center",
   "buildingId": "b-90-welsh-st",
   "address": "90 Welsh St",
@@ -2919,6 +2955,12 @@
   "orgId": "sfmoma",
   "buildingId": "b-151-3rd-st",
   "address": "151 3rd St",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "shaper",
+  "buildingId": "b-724-brannan-st",
+  "address": "724 Brannan St",
   "reason": "no floor in any source"
  },
  {
@@ -3300,6 +3342,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "thuma",
+  "buildingId": "b-1170-gorgas-ave",
+  "address": "1170 Gorgas Ave",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "thunes",
   "buildingId": "b-201-clay-st",
   "address": "201 Clay St",
@@ -3468,6 +3516,12 @@
   "reason": "no floor in any source"
  },
  {
+  "orgId": "vsco",
+  "buildingId": "b-340-pine-st",
+  "address": "340 Pine St",
+  "reason": "no floor in any source"
+ },
+ {
   "orgId": "vybe",
   "buildingId": "b-80-langton-st",
   "address": "80 Langton St",
@@ -3543,6 +3597,12 @@
   "orgId": "whatnot",
   "buildingId": "b-181-south-park",
   "address": "181 South Park",
+  "reason": "no floor in any source"
+ },
+ {
+  "orgId": "whipsaw",
+  "buildingId": "b-55-mississippi-st",
+  "address": "55 Mississippi St",
   "reason": "no floor in any source"
  },
  {
