@@ -1,9 +1,8 @@
 import type { Point } from "./catalog";
-import { drape, rolling } from "./drape";
+import { gardens } from "./conservatoryValley";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
-import { noise, shade, stairs } from "./masonry";
-import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE } from "./materials";
-import { palm } from "./planting";
+import { noise, shade } from "./masonry";
+import { MAT_EMISSIVE, MAT_STONE } from "./materials";
 
 /**
  * The Conservatory of Flowers in Golden Gate Park, 1879, in white painted wood
@@ -11,9 +10,8 @@ import { palm } from "./planting";
  * with an arched roof, a clerestory and a dome nearly 60 feet high; dormers
  * with peaked roofs on three sides; the glazed vestibule to the south; L-shaped
  * wings of one storey on four-centred Tudor arches, 240 feet from end to end,
- * with a cupola where their arms meet; the steps up the bank. Guessed: the
- * heights between, the spacing of the ribs, the cupolas' form, the sheds'
- * height, the palms and the pattern of the flower beds.
+ * with a cupola where their arms meet. Guessed: the heights between, the
+ * spacing of the ribs, the cupolas' form and the sheds' height.
  */
 export const flowerConservatory: typeof LANDMARK_BUILDERS = [["Conservatory of Flowers", conservatory], ["Conservatory gardens", gardens]];
 
@@ -182,48 +180,4 @@ function conservatory(g: GeoBuilder) {
   g.prism(f, [[-7.6, 10.95], [15.5, 10.95], [15.5, 19.5], [-7.6, 19.5]], -1, 3.9, back, MAT_STONE, shade(back, 0.7), MAT_STONE);
   g.prism(f, [[15.7, 10.95], [30.7, 10.95], [30.7, 13.8], [15.7, 13.8]], -1, 3.2, back, MAT_STONE, shade(back, 0.75), MAT_STONE);
   g.prism(f, [[-35.8, 10.95], [-7.8, 10.95], [-7.8, 18.7], [-29.4, 18.7], [-29.4, 16.1], [-35.8, 16.1]], -1, 3.2, back, MAT_STONE, shade(back, 0.75), MAT_STONE);
-}
-
-// Heights of the bank above the sea, every ten metres.
-const BASE = 74.2;
-const ground = rolling(-40, -52, 10, [
-  [71.8, 71.9, 71.9, 71.8, 71.8, 72, 71.8, 71.8, 71.9, 72.1],
-  [72.8, 72.6, 73.1, 73.9, 73.5, 73.2, 72.9, 72.7, 72.7, 72.4],
-  [74.5, 74.7, 74.8, 74.9, 75, 75.1, 74.5, 74.6, 74.4, 73.2],
-  [75.1, 75.1, 75.2, 75.1, 75.1, 75.2, 75.2, 75.2, 74.7, 73.2],
-  [75.3, 75.4, 75.3, 75.4, 75.3, 75.4, 75.3, 75.2, 75.2, 73.2],
-]);
-
-/** The steps up the bank, carpets of flowers beside them and palms on the terrace. */
-function gardens(g: GeoBuilder) {
-  const f = place(g), lie = (x: number, y: number) => ground(x, y) - BASE;
-  stairs(g, f, [-6.6, -1.4], [-46, -38.4], [lie(-4, -47) + 0.1, lie(-4, -38) + 0.25], 18, [0.36, 0.35, 0.33], -4);
-  for (const x of [-7.1, -0.9]) g.box(f, x, -42.2, 0.5, 8, -4, lie(-4, -38) + 0.5, [0.4, 0.39, 0.36], MAT_STONE);
-  const hues: RGB[] = [[0.23, 0.085, 0.09], [0.27, 0.2, 0.085], [0.19, 0.11, 0.19], [0.29, 0.275, 0.23]];
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-    // Round beds: a clipped edge, a ring of one flower and a heart of another.
-    const [x, y] = [-4 + s * (10 + i * 10.5), -42.5], turn = Math.PI * 2;
-    const disc = (r: number, up: number, color: RGB) =>
-      drape(g, f, Array.from({ length: 18 }, (_, k): Point => [x + r * Math.cos((k / 18) * turn), y + r * 0.82 * Math.sin((k / 18) * turn)]), (a, b) => lie(a, b) + up, color, 2.6);
-    disc(4.2, 0.45, [0.08, 0.15, 0.065]);
-    disc(3.5, 0.65, hues[(i + (s > 0 ? 1 : 0)) % 4]);
-    disc(1.9, 0.85, shade(hues[(i + (s > 0 ? 1 : 0)) % 4], 1.3));
-    disc(0.9, 1.05, [0.1, 0.2, 0.08]);
-  }
-  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) palm(g, f, [-4 + s * (15 + i * 9), -27], i * 2 + s, lie(0, -26), 0.75);
-  // The paths OpenStreetMap draws: to the door, along the front and down to the drive.
-  const path = (x0: number, x1: number, y0: number, y1: number) =>
-    drape(g, f, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], (x, y) => lie(x, y) + 0.22, [0.2, 0.195, 0.185], 4);
-  path(-5.9, -2.1, -38.4, -21.9); path(-38, 36, -21.9, -18.9); path(-5.6, -2.4, -18.9, -15.6); path(-5.9, -2.1, -50.4, -46.1);
-  // Two kiosks throw pictures on the glass at night.
-  for (const x of [-14.2, 6]) {
-    g.box(f, x, -24.8, 4.5, 2.7, -2, lie(x, -24) + 2.7, [0.13, 0.17, 0.14], MAT_STONE);
-    g.box(f, x, -24.8, 5, 3.2, lie(x, -24) + 2.7, lie(x, -24) + 2.95, [0.2, 0.23, 0.2], MAT_STONE);
-  }
-  // Low hedges along the path to the door.
-  for (const s of [-1, 1]) g.box(f, -4 + s * 2.9, -29, 0.9, 11, -1, lie(0, -28) + 0.7, [0.085, 0.15, 0.07], MAT_FOLIAGE);
-  for (const s of [-1, 1]) for (const y of [-23, -34]) {
-    g.cylinder(f, -4 + s * 4.6, y, 0.1, 0.1, 0, 0.095, 0.095, lie(0, y) + 3.6, 6, [0.12, 0.13, 0.12], MAT_STEEL);
-    g.dome(f, -4 + s * 4.6, y, 0.26, 0.26, lie(0, y) + 3.6, 0.45, 3, 8, [0.8, 0.68, 0.46], MAT_EMISSIVE);
-  }
 }
