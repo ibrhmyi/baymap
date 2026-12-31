@@ -122,6 +122,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-1-california-st": ["piers", 0xe4e1d8, 0x2b2f33], // 1969: white columns, black curtain wall
   "b-1-bush-st": ["glass", 0xaeb9b3, 0x6d9a88], // Crown Zellerbach, SOM, 1959: green-tinted glass and aluminum; the shades are guesses
   "b-539-bryant-st": ["loft", 0xc7b48e, 0x3a4248], // Nathaniel Blaisdell for Shreve & Company, 1912: painted concrete and steel sash. See bryant539.ts
+  "b-48-stockton-st": ["palazzo", 0xcfc7b5, 0x3f4a50], // Lansburgh & Joseph, 1909: cream stucco, windows between piers. See stockton48.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -343,6 +344,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-48-stockton-st",
   "b-539-bryant-st",
   "b-100-potrero-ave",
   "b-555-de-haro-st",
