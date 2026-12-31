@@ -282,6 +282,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-274-brannan-st": ["loft", 0xdcd9d0], // Hawley Terminal, Ellison & Russell, 1924: white concrete
   "b-875-howard-st": ["granite", 0x565b5e], // painted concrete, dark grey to the street
   "b-945-market-st": ["granite", 0xd3d3cf], // white panels, and glass on Market
+  "b-1863-mission-st": ["granite", 0x85858c], // grey panels and white frames, 2018 or later
   "b-360-spear-st": ["granite", 0xd8d6ce], // white painted concrete
   "b-631-howard-st": ["loft", 0xc9bb9d], // Volker Building, George Kelham, 1929: glazed brick, the buff a guess
   [TOWNSEND]: ["loft", 0xbb5d41],
@@ -378,6 +379,7 @@ export const DRESSED = new Set([
   "b-360-spear-st",
   "b-945-market-st",
   "b-575-market-st",
+  "b-1863-mission-st",
 ]);
 
 function hash(id: string) {

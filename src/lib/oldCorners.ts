@@ -1,6 +1,6 @@
 import type { Point } from "./catalog";
 import type { Design } from "./oldDesigns";
-import type { Front, Kit } from "./oldFronts";
+import type { Front, Hole, Kit } from "./oldFronts";
 import { column, letters, levels, metal, stone, tarred } from "./oldPaint";
 
 /** More company buildings whose street fronts are measured in the city's case files. */
@@ -555,6 +555,123 @@ function plazaTower(kit: Kit) {
   }
 }
 
+/**
+ * 1863 Mission Street, by Stephen Antonaros: seven storeys of grey fibre
+ * cement panels with three bays, white window frames and a white cornice, over
+ * shops under canopies of rusted steel, and behind them a wing in pale blue
+ * boards on Minna Street. Known from the elevations and renderings in the
+ * city's 2018 case file; a housing tracker lists its permit as complete. The map
+ * raises the four-storey wing to the full height, so its boards stop where
+ * the real roof lies and the wall of the front building goes on above them.
+ * Guesses: that it was built as drawn, the bays along the wing, the plain
+ * party walls, and the greys.
+ * https://sfplanning.s3.amazonaws.com/commissions/cpcpackets/2009.1011DRP.pdf
+ */
+function boards(kit: Kit) {
+  const panel = stone(0x85858c), seam = stone(0x6c6c73), white = stone(0xdedfe0), blue = stone(0x9db3c6), lap = stone(0x74899d), cement = stone(0xbfc1c3), rust = metal(0x8a4b2c), wood = metal(0x9a5a35), dark = metal(0x2c2f32), gate = metal(0x8b9094);
+  const V = 0.3, back = 0.16, out = 0.65, rim = kit.deck + 0.3, k = kit.top / 65;
+  const h = levels(kit, [0, 8.42, 18.33, 27.67, 37, 46.33, 55.67, 65].map((ft) => ft * k)), z = (ft: number) => h(ft * k);
+  const wall = (deg: number, span: number) => kit.fronts.find((f) => f.faces(deg, 8) && Math.abs(f.span - span) < 1)!;
+  const mission = wall(266, 18.1), south = wall(176, 52.5), north = wall(356, 28.4), end = wall(86, 4.3);
+  const [yard, minna] = kit.fronts.filter((f) => f.faces(86, 8) && f.span > 6).sort((a, b) => a.at(0, 0, 0)[0] - b.at(0, 0, 0)[0]);
+  const eaves = z(38.3), rows = [57.3, 48, 38.6, 29.3, 20];
+  kit.square(kit.fronts, V);
+
+  // Boards or panels, with openings at any height and a dark line under each course.
+  const clad = (f: Front, lo: number, hi: number, v: number, holes: Hole[], boarded: boolean, from = f.ends(V)[0], to = f.ends(V)[1]) => {
+    const skin = boarded ? blue : panel, step = boarded ? 0.3 : (z(18.33) - z(8.42)) / 3;
+    const row = (a: number, b: number, out: number, paint: typeof skin) => {
+      let u = from;
+      for (const cut of [...holes.filter((o) => o.lo < b - 0.001 && o.hi > a + 0.001).sort((p, q) => p.u - q.u), { u: to, w: 0 }]) {
+        if (cut.u > u + 0.005) f.rect(u, cut.u, a, b, out, paint);
+        u = Math.max(u, cut.u + cut.w);
+      }
+    };
+    const cuts = [...new Set([lo, hi, ...holes.flatMap((o) => [o.lo, o.hi])])].filter((at) => at >= lo && at <= hi).sort((p, q) => p - q);
+    for (let i = 1; i < cuts.length; i++) row(cuts[i - 1], cuts[i], v, skin);
+    for (let at = lo + step; at < hi - 0.05; at += step) row(at - 0.014, at + 0.014, v + 0.012, boarded ? lap : seam);
+    for (const hole of holes) {
+      const { u, w, lo: sill, hi: head, back: deep = back } = hole;
+      f.side(u, deep, v, sill, head, skin, 1);
+      f.side(u + w, deep, v, sill, head, skin, -1);
+      f.flat(u, u + w, deep, v, sill, skin);
+      f.flat(u, u + w, deep, v, head, skin, false);
+      f.glaze(hole);
+    }
+  };
+  const pane = (u: number, w: number, lo: number, hi: number, v: number, cols = 1): Hole => ({ u, w, lo, hi, back: v - 0.14, sash: { cols, rows: 2, white: true } });
+  const framed = (f: Front, { u, w, lo, hi }: Hole, v: number) => {
+    for (const [a, b, c, d] of [[u - 0.13, u, lo, hi], [u + w, u + w + 0.13, lo, hi], [u - 0.13, u + w + 0.13, hi, hi + 0.12], [u - 0.16, u + w + 0.16, lo - 0.16, lo]]) f.block(a, b, c, d, v, v + 0.05, white);
+  };
+  // A bay: a pair of sashes on each floor, a cap, and the gap it leaves in the wall.
+  const bay = (f: Front, u: number, w: number, lo: number, hi: number, sills: number[], boarded: boolean, tall = 6.5): Hole => {
+    const v = V + out, skin = boarded ? blue : panel, sides = w * 0.09;
+    const holes = sills.map((ft) => pane(u + sides, w - sides * 2, z(ft), z(ft + tall), v, 2));
+    clad(f, lo, hi, v, holes, boarded, u, u + w);
+    for (const hole of holes) {
+      framed(f, hole, v);
+      f.block(u + w / 2 - 0.07, u + w / 2 + 0.07, hole.lo, hole.hi, v - 0.13, v + 0.045, white);
+    }
+    f.side(u, V, v, lo, hi, skin, -1);
+    f.side(u + w, V, v, lo, hi, skin, 1);
+    f.flat(u, u + w, V, v, lo, skin, false);
+    f.block(u - 0.08, u + w + 0.08, hi, hi + 1.4 * k, V - 0.02, v + 0.12, white);
+    return { u, w, lo, hi, back: V - 0.02 };
+  };
+
+  for (const f of kit.fronts) f.parapet(V, kit.top, rim, 0.3, panel, white);
+  for (const f of [south, north]) clad(f, -1.3, rim, V, [], false);
+  for (const f of [mission, yard]) f.block(...f.ends(V), z(67.4), rim + 0.02, V, V + 0.4, white);
+
+  // Mission Street, in dots of the elevation.
+  const m = mission.span / 1115, x = (e: number) => (e - 134) * m, base = z(17.1);
+  const slits = rows.map((ft) => pane(x(826), 88 * m, z(ft), z(ft + 6.4), V));
+  clad(mission, base, rim, V, [...[190, 547, 962].map((e) => bay(mission, x(e), 231 * m, base, z(63.8), rows, false)), ...slits], false);
+  for (const slit of slits) framed(mission, slit, V);
+  const shop = (a: number, b: number, lo: number, hi: number, cols: number): Hole => ({ u: x(a), w: (b - a) * m, lo: z(lo), hi: z(hi), back: -0.25, sash: { cols, rows: 1, shop: true } });
+  const doors = [[177, 400, 14.6], [553, 765, 14.6], [798, 1215, 14.6]] as const;
+  clad(mission, -1.3, base, V, doors.map(([a, b, top]) => ({ u: x(a), w: (b - a) * m, lo: 0, hi: z(top), back: -0.25 })), false);
+  for (const [a, b, top] of doors) {
+    const n = Math.round((b - a) / 70), head = 9.6;
+    mission.glaze(shop(a, b, head + 1, top, n));
+    mission.glaze(shop(a, b, a < 500 ? 0 : 2, head, n));
+    mission.rect(x(a), x(b), z(head), z(head + 1), -0.24, dark);
+    mission.block(x(a) - 0.05, x(b) + 0.05, z(head), z(head + (a < 500 ? 2 : 1)), -0.24, V + (a < 500 ? 0.5 : 0.8), a < 500 ? wood : rust);
+    if (a > 500) mission.block(x(a), x(b), 0, z(2), -0.25, -0.02, cement);
+  }
+  for (const [a, b] of [[690, 760], [1030, 1105]]) {
+    mission.glaze({ ...shop(a, b, 0, 7.2, 1), back: 0 });
+    for (const u of [x(a) - 0.05, x(b)]) mission.block(u, u + 0.06, 0, z(7.2), -0.02, 0.05, dark);
+  }
+  // Pale cement round the openings and along the foot.
+  for (const [a, b, lo, hi] of [[153, 177, 0, 15.7], [400, 421, 0, 15.7], [177, 400, 14.6, 15.7], [421, 531, 0, 3.5], [531, 553, 0, 15.7], [1215, 1238, 0, 15.7], [553, 1215, 14.6, 15.7]]) mission.block(x(a), x(b), z(lo) - (lo ? 0 : 0.6), z(hi), V, V + 0.07, cement);
+
+  // The back of the front building, over the yard.
+  const low = [[18.8, 25.6, 1.2], [9.2, 15.8, 1.2], [0.4, 7, 1.2]].map(([a, b, u]) => ({ ...pane(u, 3.9, z(a), z(b), V, 2) }));
+  clad(yard, -1.3, rim, V, [bay(yard, 2.5, 3.75, z(26.4), z(63.8), rows.slice(0, 4), false), ...low], false);
+  for (const hole of low) framed(yard, hole, V);
+
+  // The wing: boards up to its own roof, the grey wall above.
+  const wing = kit.fronts.filter((f) => ![mission, south, north, yard].includes(f));
+  for (const f of wing) {
+    const [left, right] = f.ends(V), holes: Hole[] = [], small: Hole[] = [];
+    if (f === minna) {
+      holes.push(bay(f, 1.53, 3.8, z(17.1), z(37.6), [28.5, 19.2], true, 7.1), pane(2.1, 2.5, z(9.9), z(16.2), V, 2), { u: 0.25, w: 3.9, lo: -0.9, hi: z(6.7), back: 0.05, fill: gate });
+      for (const [a, b] of [[31.2, 36.2], [21.8, 26.8], [11.8, 16.8], [1.9, 6.9]]) holes.push(pane(5.75, 1.45, z(a), z(b), V));
+      for (const ft of [59.8, 50.4]) small.push(pane(4.1, 1, z(ft), z(ft + 2.7), V), pane(5.3, 1, z(ft), z(ft + 2.7), V));
+    } else if (f === end) for (const [a, b] of [[31.2, 36.2], [21.8, 26.8], [11.8, 16.8], [1.9, 6.9]]) holes.push(pane(f.span / 2 - 0.65, 1.3, z(a), z(b), V));
+    else if (f.span > 6) for (let i = 0, n = f.span > 9 ? 2 : 1; i < n; i++) {
+      const u = (f.span * (i + 0.5)) / n - 1.4;
+      holes.push(bay(f, u, 2.8, z(8.2), z(37.6), [28.9, 19.6, 10.2], true, 6.6), { u: u + 0.5, w: 1.8, lo: 0, hi: z(7), back: 0.05, sash: { cols: 2, rows: 1, white: true } });
+    }
+    clad(f, -1.3, eaves, V, holes, true);
+    clad(f, eaves, rim, V, small, false);
+    for (const hole of [...holes.filter((o) => o.sash), ...small]) framed(f, hole, V);
+    f.block(left, right, eaves - 0.1, eaves + 0.3, V, V + 0.1, white);
+  }
+  for (let u = 0.45; u < 4.1; u += 0.3) minna.block(u, u + 0.06, -0.9, z(6.7), 0.05, 0.1, seam);
+}
+
 export const corners: Record<string, Design> = {
   "b-200-california-st": { floors: 6, build: bow },
   "b-274-brannan-st": { floors: 6, build: hawley },
@@ -562,4 +679,5 @@ export const corners: Record<string, Design> = {
   "b-360-spear-st": { floors: 5, build: digital },
   "b-945-market-st": { floors: 5, build: atrium },
   "b-575-market-st": { floors: 42, build: plazaTower },
+  "b-1863-mission-st": { floors: 7, build: boards },
 };
