@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { cathedralGrounds } from "./cathedralGrounds";
 import type { GeoBuilder, LANDMARK_BUILDERS, RGB, Vec3 } from "./landmarks3d";
 import { along, bar, facade, noise, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE } from "./materials";
@@ -15,7 +16,7 @@ import { tree } from "./planting";
  * outlines and heights of the parts. Guessed: the depth of the brim, the split
  * of the lower walls, the paving, the planting and the walls of the podium.
  */
-export const assumptionCathedral: typeof LANDMARK_BUILDERS = [["Cathedral of Saint Mary", cathedral], ["Cathedral forecourt", forecourt], ["Cathedral halls", halls]];
+export const assumptionCathedral: typeof LANDMARK_BUILDERS = [["Cathedral of Saint Mary", cathedral], ["Cathedral forecourt", forecourt], ["Cathedral halls", halls], ...cathedralGrounds];
 
 const travertine: RGB = [0.6, 0.575, 0.525];
 const bronze: RGB = [0.17, 0.125, 0.085];
