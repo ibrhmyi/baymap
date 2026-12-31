@@ -1,18 +1,19 @@
 import type { Point } from "./catalog";
-import { drape, rolling } from "./drape";
+import { drape } from "./drape";
+import { bowl, landsEnd } from "./landsEnd";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, grow, noise, shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE, MAT_WATER } from "./materials";
 
 /**
  * Lands End: the Cliff House, the Camera Obscura on its terrace, and what is
- * left of Sutro Baths. Known: the Cliff House in the neoclassical dress of
- * 1909, restored in 2004 with a two-storey wing of glass towards the baths;
- * the baths of 1896, burned to their concrete foundations in 1966; every
- * outline (OpenStreetMap) and the ground under them. Guessed: the heights
- * (OpenStreetMap has 7 and 6 m), the windows and how high each wall stands.
+ * left of Sutro Baths; landsEnd.ts has the shore round them. Known (National
+ * Park Service): the Cliff House went back to its neoclassical design in 2005;
+ * the baths, built in 1894, burned to their foundation in June 1966. Every
+ * outline is OpenStreetMap's. Guessed: the heights (OpenStreetMap has 7 and
+ * 6 m), the glass wing's front, the windows and how high each wall stands.
  */
-export const cliffHouse: typeof LANDMARK_BUILDERS = [["Cliff House", house], ["Camera Obscura", camera], ["Sutro Baths ruins", baths]];
+export const cliffHouse: typeof LANDMARK_BUILDERS = [["Cliff House", house], ["Camera Obscura", camera], ["Sutro Baths ruins", baths], ...landsEnd];
 
 const O: [number, number, number] = [-122.5139, 37.7785, 0];
 const white: RGB = [0.56, 0.55, 0.515];
@@ -72,36 +73,16 @@ function parapet(g: GeoBuilder, f: LocalFrame, ring: Point[], z: number, top: nu
 /** The Camera Obscura, shaped like the thing it is, on the terrace below. */
 function camera(g: GeoBuilder) {
   const f = g.frame(...g.lngLatAt(g.frame(...O), -29.2, -26.7), 20), box: Point[] = [[-3.1, -2.9], [3.1, -2.9], [3.1, 2.9], [-3.1, 2.9]];
-  g.prism(f, grow(box, 0.6), -3, 0.3, concrete, MAT_STONE, shade(concrete, 0.9), MAT_STONE);
-  facade(g, f, box, [0.3, 3.4], 6, 1, { ...pane, color: [0.5, 0.46, 0.37], wide: 0.3, tall: 0.7, deep: 0.25, lit: 0.6 });
-  band(g, f, box, 0.25, 3.4, 3.75, [0.27, 0.16, 0.13]);
+  const up = 4.4; // The paved terrace is this much higher than the one point of the map's ground below it.
+  g.prism(f, grow(box, 0.6), -3, up + 0.3, concrete, MAT_STONE, shade(concrete, 0.9), MAT_STONE);
+  facade(g, f, box, [up + 0.3, up + 3.4], 6, 1, { ...pane, color: [0.5, 0.46, 0.37], wide: 0.3, tall: 0.7, deep: 0.25, lit: 0.6 });
+  band(g, f, box, 0.25, up + 3.4, up + 3.75, [0.27, 0.16, 0.13]);
   // The lens turns at the top of a stepped cone.
-  g.cylinder(f, 0, 0, 2.4, 2.4, 3.7, 2.1, 2.1, 4.3, 20, [0.5, 0.46, 0.37], MAT_STONE, roof, MAT_STONE);
-  g.cylinder(f, 0, 0, 1.1, 1.1, 4.3, 0.8, 0.8, 5.3, 16, [0.27, 0.16, 0.13], MAT_STONE, roof, MAT_STONE);
-  g.cylinder(f, 0, 0, 0.45, 0.45, 5.3, 0.4, 0.4, 6, 12, steel, MAT_STEEL, steel, MAT_STEEL);
+  g.cylinder(f, 0, 0, 2.4, 2.4, up + 3.7, 2.1, 2.1, up + 4.3, 20, [0.5, 0.46, 0.37], MAT_STONE, roof, MAT_STONE);
+  g.cylinder(f, 0, 0, 1.1, 1.1, up + 4.3, 0.8, 0.8, up + 5.3, 16, [0.27, 0.16, 0.13], MAT_STONE, roof, MAT_STONE);
+  g.cylinder(f, 0, 0, 0.45, 0.45, up + 5.3, 0.4, 0.4, up + 6, 12, steel, MAT_STEEL, steel, MAT_STEEL);
 }
 
-// Ground at the baths in tenths of a metre, every eight metres.
-const ground: number[][] = [
-  [14, 18, 30, 68, 80, 104, 132, 135, 142, 143, 154, 168],
-  [13, 18, 43, 78, 77, 83, 89, 91, 95, 103, 120, 139],
-  [10, 21, 48, 65, 67, 65, 67, 68, 71, 81, 94, 102],
-  [9, 12, 25, 47, 53, 53, 54, 55, 58, 65, 77, 89],
-  [8, 9, 14, 46, 51, 51, 51, 51, 55, 59, 66, 87],
-  [7, 8, 15, 45, 50, 50, 50, 50, 55, 60, 65, 82],
-  [5, 6, 13, 44, 49, 49, 50, 50, 52, 58, 66, 82],
-  [5, 5, 11, 44, 50, 50, 51, 50, 50, 56, 61, 81],
-  [4, 5, 20, 46, 50, 51, 51, 50, 50, 51, 57, 78],
-  [4, 5, 28, 49, 51, 51, 51, 50, 50, 50, 54, 72],
-  [2, 5, 23, 45, 50, 52, 51, 50, 50, 51, 55, 73],
-  [2, 6, 20, 40, 54, 56, 54, 51, 51, 51, 57, 78],
-  [1, 5, 18, 39, 53, 56, 53, 50, 51, 53, 60, 84],
-  [0, 5, 15, 34, 43, 45, 45, 51, 55, 57, 62, 95],
-  [0, 4, 14, 30, 38, 36, 42, 55, 60, 60, 66, 99],
-  [0, 5, 16, 34, 38, 39, 49, 58, 61, 70, 77, 107],
-  [2, 6, 26, 36, 40, 47, 56, 60, 76, 86, 97, 121],
-  [12, 16, 24, 35, 46, 60, 70, 80, 90, 97, 110, 139],
-];
 const pools: Point[][] = [
   [[-12.7, 197.6], [-11.7, 134.6], [13.4, 141.9], [15.1, 145.2], [12.9, 150.4], [14.6, 155.4], [16.5, 157.7], [21.6, 159.1], [26, 163.8], [29.9, 165.5], [34.5, 176.5], [34.8, 182.8], [33.6, 186.5], [31.3, 188], [8, 197.7]],
   [[-5, 210.3], [9.2, 209.4], [7.1, 217.7], [6.4, 228.3], [-4.7, 228.5], [-14.7, 234.4], [-18.1, 227.8], [-17.6, 219.5], [-12.8, 213.2]],
@@ -109,16 +90,16 @@ const pools: Point[][] = [
 // Walls that still stand: from, to, height, thickness.
 const walls: [Point, Point, number, number][] = [
   [[-12.6, 134], [-13.6, 206.8], 1.1, 0.9], [[-12, 198.4], [1.5, 198.7], 0.8, 0.7], [[-12.2, 206.6], [6, 205.8], 0.9, 0.8], [[9.2, 206.8], [18.2, 207], 1.2, 0.7],
-  [[-11.6, 134], [13.6, 141.2], 1.3, 0.8], [[-2.6, 139], [-3, 197], 0.5, 0.5], [[5.5, 141.2], [5.2, 196.6], 0.5, 0.5], [[-12, 160], [4.8, 160.3], 0.5, 0.45], [[-12, 178], [4.8, 178.2], 0.5, 0.45],
+  [[-11.6, 134], [13.6, 141.2], 1.3, 0.8], [[-2.6, 139], [-3, 197], 0.85, 0.5], [[5.5, 141.2], [5.2, 196.6], 0.85, 0.5], [[-12, 160], [4.8, 160.3], 0.85, 0.45], [[-12, 178], [4.8, 178.2], 0.85, 0.45],
   [[-21.4, 141], [-22, 170], 2.2, 1.6], [[-22, 170], [-23.8, 208], 2, 1.6], [[-23.8, 208], [-26, 233], 1.6, 1.5],
   [[12.1, 221.6], [18.1, 207.8], 3.4, 0.6], [[18.8, 208], [25.6, 207.9], 2.6, 0.6], [[25.6, 207.9], [19.5, 221.8], 3.8, 0.6], [[19.5, 221.8], [12.8, 221.7], 1.6, 0.6],
 ];
 
-const MEAN = 5.3;
+const MEAN = 5.1;
 
 function baths(g: GeoBuilder) {
-  const f = g.frame(...O), roll = rolling(-40, 104, 8, ground), at = (x: number, y: number) => roll(x, y) / 10 - MEAN;
-  for (const pool of pools) drape(g, f, pool, (x, y) => Math.max(5.3 - MEAN, at(x, y) + 0.15), [0.1, 0.15, 0.155], 6.5, MAT_WATER);
+  const f = g.frame(...O), at = (x: number, y: number) => bowl(x, y) / 10 + 0.3 - MEAN;
+  for (const pool of pools) drape(g, f, pool, (x, y) => Math.max(5.65 - MEAN, at(x, y) + 0.2), [0.1, 0.15, 0.155], 6.5, MAT_WATER);
   walls.forEach(([a, b, high, thick], w) => {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(long / 3.2)), [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
     const top = (k: number) => high * (0.62 + 0.5 * noise(k, w + 2));

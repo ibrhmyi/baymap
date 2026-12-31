@@ -1991,7 +1991,7 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       at: at.toLngLat(),
       unit: at.meterInMercatorCoordinateUnits(),
       lift: 0,
-      seaLevel: /bridge|Alcatraz I|Pioneer|Giannini/i.test(r.name),
+      seaLevel: /bridge|Alcatraz I|Pioneer|Giannini|Lands End/i.test(r.name),
     };
   }
   const grounds = ranges.map(groundRange);
