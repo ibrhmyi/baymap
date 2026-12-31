@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { legionGrounds } from "./legionGrounds";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, grow, noise, openings, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
@@ -12,7 +13,7 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
  * horseback in front. Guessed: the Ionic order's sizes, the number of columns,
  * the blind panels on the outer walls and the lamps.
  */
-export const legionOfHonor: typeof LANDMARK_BUILDERS = [["Legion of Honor", legion]];
+export const legionOfHonor: typeof LANDMARK_BUILDERS = [["Legion of Honor", legion], ...legionGrounds];
 
 const stone: RGB = [0.53, 0.5, 0.435];
 const roofing: RGB = [0.27, 0.275, 0.27];
