@@ -1,6 +1,7 @@
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { shade } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
+import { peacePlaza } from "./peacePlaza";
 
 /**
  * The Peace Pagoda in Japantown, by Yoshiro Taniguchi, 1968, a gift from Osaka.
@@ -8,9 +9,9 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
  * narrow from 46 to 34 feet across; a bronze spire of nine rings ends in a
  * golden flame and a ball, 100 feet up; eight steps lead to the middle. The
  * roofs' levels are OpenStreetMap's. Guessed: the brackets, the core and the
- * lamps. The plaza round it was being rebuilt in 2026, so it is left alone.
+ * lamps. The plaza round it is in peacePlaza.ts.
  */
-export const peacePagoda: typeof LANDMARK_BUILDERS = [["Peace Pagoda", pagoda]];
+export const peacePagoda: typeof LANDMARK_BUILDERS = [["Peace Pagoda", pagoda], ["Peace Plaza", peacePlaza]];
 
 const concrete: RGB = [0.5, 0.485, 0.45];
 const copper: RGB = [0.2, 0.245, 0.222];
