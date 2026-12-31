@@ -1,9 +1,8 @@
 import type { Point } from "./catalog";
-import { drape } from "./drape";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, grow, noise, openings, shade, stairs } from "./masonry";
-import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE, MAT_WATER } from "./materials";
-import { tree } from "./planting";
+import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
+import { memorialCourt } from "./memorialCourt";
 
 /**
  * The War Memorial of 1932 across Van Ness Avenue from City Hall, by Arthur
@@ -11,17 +10,15 @@ import { tree } from "./planting";
  * the Veterans Building are twins either side of a formal court. Known: the
  * outlines, their measured height, the opera house's 44 m stage tower, a
  * colonnade of paired Roman Doric columns before colossal arched windows over
- * a rusticated basement, and the court's lawn, hedges and round memorial as
- * OpenStreetMap draws them. Guessed: where the stage tower stands, the pitch
- * of the roofs, the dormers, the fence with its lamps and the trees.
+ * a rusticated basement. Guessed: where the stage tower stands, the pitch of
+ * the roofs and the dormers.
  */
-export const warMemorial: typeof LANDMARK_BUILDERS = [["War Memorial Opera House", opera], ["War Memorial Veterans Building", veterans], ["War Memorial Court", court]];
+export const warMemorial: typeof LANDMARK_BUILDERS = [["War Memorial Opera House", opera], ["War Memorial Veterans Building", veterans], ...memorialCourt];
 
 const granite: RGB = [0.535, 0.51, 0.46];
 const lead: RGB = [0.2, 0.215, 0.235];
 const flat: RGB = [0.3, 0.295, 0.285];
 const bronze: RGB = [0.17, 0.13, 0.08];
-const gilt: RGB = [0.56, 0.42, 0.16];
 // Levels: the terrace, the main floor, the entablature, the cornice and the roof.
 const levels = [1.1, 7.6, 19.4, 21.4, 22.9, 28.8], [terrace, main, frieze, , parapet] = levels;
 
@@ -143,45 +140,4 @@ function storeys(g: GeoBuilder, f: LocalFrame, low: Point[], high: Point[], seed
     }
   });
   g.prism(f, grow(low, 0.3 - lean), roof - 0.5, roof, shade(lead, 1.2), MAT_STONE, flat, MAT_STONE);
-}
-
-/** The court between them: a lawn, hedges, the round memorial, and a gilded fence on Van Ness. */
-function court(g: GeoBuilder) {
-  const f = place(g), lie = () => 0.25;
-  const paving: RGB = [0.27, 0.26, 0.245], hedge: RGB = [0.075, 0.135, 0.06];
-  g.box(f, -20.9, 55.7, 84.2, 31.4, -1.2, 0.02, paving, MAT_STONE);
-  const [cx, cy] = [-13.2, 55.8], arc = (x: number, y: number, r: number, from: number, to: number, n: number) =>
-    Array.from({ length: n + 1 }, (_, i): Point => [x + r * Math.cos(from + ((to - from) * i) / n), y + r * Math.sin(from + ((to - from) * i) / n)]);
-  // The lawn stops at a ring round the memorial.
-  drape(g, f, [[-55.7, 47.4], [-14.3, 47.2], ...arc(cx, cy, 8.4, -1.7, -4.58, 14), [-14.4, 64.3], [-55.7, 63.9]], lie, [0.085, 0.155, 0.07], 7);
-  for (const line of [
-    [[-55.3, 64.6], [-14.8, 64.9]], [[-55.3, 46.7], [-14.7, 46.5]], [[-55.1, 71.6], [-14.4, 71.4], [-9.5, 70], [-4.5, 66.4], [-2.6, 61]],
-    [[-55.1, 40.1], [-14.2, 39.9], [-8.6, 41.8], [-3.6, 46.2], [-2.5, 50.6]], [[4.2, 72.9], [8.4, 65], [19.1, 63]], [[3.7, 39], [8.2, 46.7], [19, 48.2]],
-  ] as Point[][]) for (let i = 0; i + 1 < line.length; i++) {
-    const { wall, span } = along(g, f, line[i], line[i + 1]);
-    g.box(wall, span / 2, 0, span, 0.9, -0.5, 0.95 - (i % 2) * 0.16, hedge, MAT_FOLIAGE);
-  }
-  // Two curved blocks of stone stand in a ring of still water.
-  g.cylinder(f, cx, cy, 6.2, 6.2, -0.4, 6.2, 6.2, 0.35, 32, shade(granite, 0.8), MAT_STONE, shade(granite, 0.7), MAT_STONE);
-  g.cylinder(f, cx, cy, 5.7, 5.7, 0.3, 5.7, 5.7, 0.52, 32, [0.05, 0.075, 0.085], MAT_WATER, [0.05, 0.075, 0.085], MAT_WATER);
-  for (const from of [-1.25, 1.9]) {
-    const ring = [...arc(cx, cy, 4.6, from, from + 2.5, 9), ...arc(cx, cy, 3.4, from, from + 2.5, 9).reverse()];
-    g.prism(f, ring, 0, 2.7, shade(granite, 0.92), MAT_STONE, shade(granite, 1.05), MAT_STONE);
-  }
-  for (let i = 0; i < 7; i++) for (const y of [43.4, 68.2]) tree(g, f, [-53 + i * 6.3, y], i * 2 + y, 0.75, 0);
-  // The fence between the two houses, its gate and its lamps.
-  const iron: RGB = [0.055, 0.06, 0.075];
-  for (let y = 38.4; y < 73.4; y += 0.55) {
-    if (Math.abs(y - 55.6) < 3.1) continue;
-    g.cylinder(f, 20.4, y, 0.1, 0.1, 0.1, 0.09, 0.09, 2.7, 5, iron, MAT_STEEL);
-    g.cylinder(f, 20.4, y, 0.12, 0.12, 2.7, 0.01, 0.01, 3.15, 5, gilt, MAT_STEEL);
-  }
-  for (const [a, b] of [[38.2, 52.4], [58.8, 73.2]]) for (const z of [0.45, 2.35]) g.box(f, 20.4, (a + b) / 2, 0.3, b - a, z, z + 0.2, iron, MAT_STEEL);
-  for (const y of [38, 45.2, 52.4, 58.8, 66, 73.2]) {
-    const tall = Math.abs(y - 55.6) < 4 ? 4.6 : 3.4;
-    g.box(f, 20.4, y, 0.9, 0.9, -1, tall - 0.3, shade(iron, 1.6), MAT_STEEL);
-    g.box(f, 20.4, y, 1.15, 1.15, tall - 0.3, tall, gilt, MAT_STEEL);
-    g.cylinder(f, 20.4, y, 0.24, 0.24, tall, 0.36, 0.36, tall + 0.85, 6, [0.9, 0.7, 0.44], MAT_EMISSIVE, gilt, MAT_STEEL);
-    g.cylinder(f, 20.4, y, 0.42, 0.42, tall + 0.85, 0.03, 0.03, tall + 1.4, 6, gilt, MAT_STEEL);
-  }
 }
