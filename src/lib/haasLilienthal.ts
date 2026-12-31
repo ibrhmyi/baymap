@@ -1,8 +1,8 @@
 import type { Point } from "./catalog";
+import { haasGarden } from "./haasGarden";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, hipped, noise, openings, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
-import { tree } from "./planting";
 
 /**
  * The Haas-Lilienthal House on Franklin Street, by Peter R. Schmidt, 1886.
@@ -11,9 +11,10 @@ import { tree } from "./planting";
  * corner, greyish green paint, marble steps, an iron fence between granite
  * pillars, and living quarters over a garage added in 1928; the outline
  * (OpenStreetMap) and 14 m surveyed. Guessed: that the porch fills the
- * outline's northeast step, the tower's height, the windows and the trees.
+ * outline's northeast step, the tower's height and
+ * the windows.
  */
-export const haasLilienthal: typeof LANDMARK_BUILDERS = [["Haas-Lilienthal House", house]];
+export const haasLilienthal: typeof LANDMARK_BUILDERS = [["Haas-Lilienthal House", house], ...haasGarden];
 
 const wood: RGB = [0.33, 0.36, 0.325];
 const trim: RGB = [0.5, 0.52, 0.47];
@@ -73,15 +74,6 @@ function house(g: GeoBuilder) {
   facade(g, f, rear, [-1, 7], 3.1, 2, { ...pane, color: shade(wood, 0.94), wide: 0.4, tall: 0.5, deep: 0.3, lit: 0.4 });
   band(g, f, rear, 0.25, 6.6, 7, trim);
   hipped(g, f, [-21.8, -8.4], [-15.7, -4.3], 7.08, 2.1, slate, 0.5);
-
-  // The fence on Franklin Street, open at the steps.
-  for (const [a, b] of [[-16, mid - 2.1], [mid + 2.1, 7.4]]) {
-    const n = Math.round((b - a) / 3.4), x = px + 3.9;
-    for (let i = 0; i <= n; i++) g.box(f, x, a + ((b - a) * i) / n, 0.5, 0.5, -3.4, -0.35, shade(marble, 0.78), MAT_STONE);
-    for (const z of [-1.45, -0.7]) g.panel(f, [x, a, z], [x, b, z], [x, b, z + 0.08], [x, a, z + 0.08], [0.1, 0.105, 0.1], MAT_STEEL);
-    for (let y = a + 0.4; y < b; y += 0.28) g.panel(f, [x, y, -2.2], [x, y + 0.05, -2.2], [x, y + 0.05, -0.55], [x, y, -0.55], [0.1, 0.105, 0.1], MAT_STEEL);
-  }
-  [[-3.5, -13, 0.8], [4, -12.4, 0.5], [11.5, -13.2, -0.2], [15.5, -10.5, -0.8]].forEach(([x, y, z], i) => tree(g, f, [x, y], i, 0.55, z, 1));
 }
 
 /** A roof whose gable end looks along x, `long` deep, with fish-scale shingles. */
