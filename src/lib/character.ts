@@ -125,6 +125,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-450-pacific-ave": ["loft", 0xa66a4e, 0x3c4347], // stables, rebuilt after 1906: brick. See pacific450.ts
   "b-457-bryant-st": ["stucco", 0x35525a, 0x3c4549], // Daniel McIsaac, 1909: wood, painted teal. See bryant457.ts
   "b-48-stockton-st": ["palazzo", 0xcfc7b5, 0x3f4a50], // Lansburgh & Joseph, 1909: cream stucco, windows between piers. See stockton48.ts
+  "b-3180-18th-st": ["stucco", 0x8f908c, 0x33393c], // Thomas J. Welsh, 1902: wood, painted grey. See trunkFactory.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -226,7 +227,6 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   // The shipyard's powerhouse, Weeks, 1912: concrete; and its office, Percy & Hamilton, 1896: brick. See pier70.ts
   "b-580-20th-st": ["loft", 0xcbbfa8],
   "b-560-20th-st": ["loft", 0x8b4636],
-  "b-3180-18th-st": ["loft", 0x96543f],
   "b-2-henry-adams-st": ["loft", 0x96553f], // Leo Devlin, 1915: red brick with blond courses
   "b-101-townsend-st": ["loft", 0xa07c58], // 1913: concrete, painted brown in 2014
   "b-400-montgomery-st": ["palazzo", 0xbfb29b], // Kohl Building, 1901: Colusa sandstone, the shade a guess
@@ -346,6 +346,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-3180-18th-st",
   "b-48-stockton-st",
   "b-457-bryant-st",
   "b-450-pacific-ave",
