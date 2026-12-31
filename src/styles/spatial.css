@@ -89,7 +89,6 @@ dt {
 footer,
 .row small,
 .tag,
-.map-error,
 .panel-title span {
   font-size: 12.5px;
   color: var(--text-2);
@@ -2191,13 +2190,6 @@ main:has(#city.ready)::before {
     background-image: url("./skyline-phone.webp");
     background-size: max(390px, 100vw, 46.3vh) auto;
   }
-  main:not([data-landmark], [data-office]) .map-error {
-    top: calc(118px + env(safe-area-inset-top));
-  }
-}
-.map-error a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 /* The directory before its list arrives: the same panel at its full height, with
    the outline of the tabs and rows that are about to fill it. Drawn as tiles,
@@ -2238,7 +2230,8 @@ main:has(#city.ready)::before {
     animation: none;
   }
 }
-.map-loading {
+.map-loading,
+.map-error {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2254,19 +2247,36 @@ main:has(#city.ready)::before {
   font-size: 12.5px;
   color: var(--text-2);
   letter-spacing: 0.01em;
+}
+.map-loading {
   opacity: 0;
   animation: map-loading-in 0.4s ease-out 0.7s forwards;
   pointer-events: none;
 }
+/* Without the companies the directory has nothing to list. A phone keeps its
+   empty sheet: the map's shade ends where that begins. */
+@media (min-width: 768px) {
+  main[data-home]:has(.map-error[role="alert"]) .stack-anchor {
+    display: none;
+  }
+}
+.map-error a {
+  font-weight: 560;
+  color: #93c5fd;
+}
+.map-error a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* In the middle of the map one can see: beside the open panel, or between the
    search bar and the sheet. A full-screen scene has the whole window. */
 @media (min-width: 768px) {
-  main:not([data-landmark], [data-office], [data-scene] *, :has(.stack-anchor.collapsed)) .map-loading {
+  main:not([data-landmark], [data-office], [data-scene] *, :has(.stack-anchor.collapsed)) :is(.map-loading, .map-error) {
     left: calc(50% + 189px);
   }
 }
 @media (max-width: 767px) {
-  main:not([data-landmark], [data-office], [data-scene] *) .map-loading {
+  main:not([data-landmark], [data-office], [data-scene] *) :is(.map-loading, .map-error) {
     top: calc(50% + 40px - var(--sheet) / 2);
   }
 }
@@ -2373,8 +2383,7 @@ main[data-office] .controls.scene-controls {
 main:is([data-landmark], [data-office]) .map-error {
   top: max(24px, env(safe-area-inset-top));
   left: 16px;
-  right: auto;
-  max-width: calc(100% - 156px);
+  transform: none;
   z-index: 5;
 }
 .landmark-view button:disabled {

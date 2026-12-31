@@ -597,7 +597,7 @@ export function BayMap({ initial }: { initial?: Details }) {
     >
       {error ? (
         <div className="map-error" role="alert">
-          City data unavailable. <a href="">Reload</a>
+          Companies couldn’t load <a href="">Try Again</a>
         </div>
       ) : (
         <div className="map-loading" role="status">

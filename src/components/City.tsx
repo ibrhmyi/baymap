@@ -491,13 +491,14 @@ export function City({
       )}
       {(restoring || (failed && !map)) && (
         <div className="map-error" role="status">
-          {restoring
-            ? "Restoring map…"
-            : landmark
-              ? "3D unavailable · Showing preview"
-              : immersive
-                ? "3D unavailable · Close to browse the directory"
-                : "Map unavailable · Browse the directory"}
+          {restoring ? (
+            "Restoring map…"
+          ) : (
+            <>
+              {landmark || immersive ? "3D view couldn’t load" : "Map couldn’t load"}{" "}
+              <a href="">Try Again</a>
+            </>
+          )}
         </div>
       )}
     </>

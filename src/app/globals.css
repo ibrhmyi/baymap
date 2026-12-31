@@ -253,13 +253,3 @@ a {
   visibility: visible;
   transition: visibility 0s 120ms;
 }
-.map-error {
-  z-index: 2;
-  position: fixed;
-  top: 78px;
-  right: 16px;
-  border-radius: 0;
-  padding: 10px 14px;
-  background: rgba(24, 24, 24, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
