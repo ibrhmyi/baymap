@@ -115,7 +115,7 @@ export function City({
     if (district || targets.length) return { targets, district: district?.properties };
   }, [data, selection, selected, landmark, immersive]);
   // Request tiles at the shared address even when opening a profile.
-  const initial = useRef({ landmark, office: immersive && selected[0], profile });
+  const initial = useRef({ landmark, office: immersive && selected[0], signed: selection?.kind === "org", profile });
   useEffect(() => {
     const controller = new AbortController();
     let city: CityMap | undefined;
@@ -125,7 +125,7 @@ export function City({
     async function init() {
       // The 3D models and facade shaders only matter once WebGL is up, so
       // they download alongside MapLibre instead of in the first bundle.
-      const { landmark, office, profile } = initial.current;
+      const { landmark, office, signed, profile } = initial.current;
       const [
         { Map, MercatorCoordinate },
         style,
@@ -147,7 +147,7 @@ export function City({
               (map: CityMap) => landmarkFrame(map, landmark))
           : office
             ? import("./OfficeView").then(({ officeFrame }) =>
-                (map: CityMap) => officeFrame(map, office, data))
+                (map: CityMap) => officeFrame(map, office, data, signed))
             : undefined,
       ]);
       for (const source of Object.values(style.sources)) {

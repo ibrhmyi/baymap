@@ -78,6 +78,15 @@ function sidebar(map: CityMap) {
   return panel && map.transform.width >= 768 ? Math.round(panel.getBoundingClientRect().right) : 0;
 }
 
+// How much of the map's lower edge the phone's sheet covers: a company opens
+// it low, a building half way (--sheet in spatial.css).
+function sheetCover(map: CityMap) {
+  const main = map.getContainer().closest<HTMLElement>("main[data-embedded]");
+  const sheet =
+    main?.dataset.detent === "peek" ? Math.min(294, innerHeight * 0.4) : innerHeight * 0.54;
+  return Math.max(0, sheet - (innerHeight - map.getContainer().getBoundingClientRect().bottom));
+}
+
 function orbitPivotElevation(site: Site) {
   if (site.id === MINNA || site.id === SECOND) return 0;
   const { orbitHeight } = buildingAnchor(site);
@@ -87,7 +96,7 @@ function orbitPivotElevation(site: Site) {
   return orbitHeight > 16 ? Math.round(orbitHeight * 0.48 * 10) / 10 : 0;
 }
 
-function frame(map: CityMap, site: Site, bearing: number) {
+function frame(map: CityMap, site: Site, bearing: number, signed: boolean) {
   const left = sidebar(map);
   const fullWidth = map.transform.width;
   const width = fullWidth - left;
@@ -126,16 +135,17 @@ function frame(map: CityMap, site: Site, bearing: number) {
 
   // Clean UI-only padding keeps the building centered in the free viewport
   // at every zoom level (never shifting the pivot to the bottom edge).
-  const padTop = small ? (embedded ? 116 : 84) : 96;
+  const phone = small && embedded;
+  const ceiling = phone && !signed ? 84 : signCeiling(map) + 18;
+  const padTop = phone ? ceiling : small ? 84 : 96;
   const padBottom = small
     ? embedded
-      ? Math.round(height * 0.34)
+      ? Math.round(sheetCover(map)) + 20
       : 176
     : embedded
       ? 36
       : 128;
   const centerY = (height + padTop - padBottom) / 2;
-  const ceiling = signCeiling(map) + 18;
   const roomAbove = Math.max(80, centerY - ceiling);
   const roomBelow = Math.max(80, height - padBottom - 16 - centerY);
   const availW = Math.max(140, width - 32);
@@ -282,10 +292,10 @@ function defaultBearing(map: CityMap, site: Site, data: Catalog) {
   );
 }
 
-export function officeFrame(map: CityMap, site: Site, data: Catalog) {
+export function officeFrame(map: CityMap, site: Site, data: Catalog, signed: boolean) {
   const bearing = defaultBearing(map, site, data);
   if (inDetail()) return closeFrame(map, officeDetail(site, bearing), bearing, sidebar(map));
-  return frame(map, site, bearing);
+  return frame(map, site, bearing, signed);
 }
 
 type Props = {
@@ -325,6 +335,8 @@ export function OfficeView({
   });
   const activeId = org?.id ?? selected;
   const active = activeId ? tenancyAt(site, activeId) : undefined;
+  // A company's own page always flies its sign over the roof.
+  const signed = !!org;
   const title = active?.org.name ?? view.title;
   const selectedButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -358,20 +370,20 @@ export function OfficeView({
           map,
           anchor.orbitCenter,
           orbitPivotElevation(site),
-          frame(map, site, bearing),
+          frame(map, site, bearing, signed),
         );
     const resize = () =>
       map.jumpTo(
         shot
           ? closeFrame(map, officeDetail(site, map.getBearing(), levels), map.getBearing(), sidebar(map))
-          : frame(map, site, map.getBearing()),
+          : frame(map, site, map.getBearing(), signed),
       );
     map.on("resize", resize);
     return () => {
       stop?.();
       map.off("resize", resize);
     };
-  }, [map, site, data, detail, levels, embedded, collapsed]);
+  }, [map, site, data, detail, levels, signed, embedded, collapsed]);
 
   useEffect(() => {
     highlight(selected);
@@ -409,7 +421,7 @@ export function OfficeView({
               else map.easeTo({ ...view, duration: 1100 });
               return;
             }
-            const view = frame(map, site, bearing);
+            const view = frame(map, site, bearing, signed);
             // A sweeping turn would pass through the opposite tower.
             if (site.id === MINNA || site.id === SECOND) {
               map.jumpTo(view);

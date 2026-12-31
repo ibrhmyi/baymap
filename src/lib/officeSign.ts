@@ -63,7 +63,7 @@ function paint(canvas: HTMLCanvasElement, { org }: Tenant, logo?: HTMLImageEleme
 export function signCeiling(map: CityMap) {
   const small = map.transform.width < 768;
   const embedded = map.getContainer().closest("[data-embedded]");
-  return (small && embedded ? 158 : 70) + 84 * (small ? .8 : 1);
+  return (small && embedded ? 78 : 70) + 84 * (small ? .8 : 1);
 }
 
 export function mountOfficeSign(map: CityMap, tenant: Tenant, center: Point, height: number) {

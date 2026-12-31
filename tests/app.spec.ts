@@ -835,3 +835,28 @@ test("the directory keeps its size as the list arrives", async ({ page }) => {
   await expect(panel.locator(".row").first()).toBeVisible();
   expect(await panel.boundingBox()).toEqual(waiting);
 });
+
+test("a phone shows the whole building, large, between the header and the sheet", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/b/303-2nd-st/", "/doordash/"]) {
+    await page.goto(path);
+    await page.waitForFunction(() => window.cityMap?.loaded() && !window.cityMap.isMoving());
+    // Where the ground plan of 303 Second Street lies on the screen.
+    const plan = await page.evaluate(async () => {
+      const { features } = await (await fetch("/data/sf/buildings.geojson")).json();
+      const site = features.find((f: { properties: { id: string } }) => f.properties.id === "b-303-2nd-st");
+      const points: { x: number; y: number }[] = site.geometry.coordinates[0].map(
+        (p: [number, number]) => window.cityMap.project(p),
+      );
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+      return { top: Math.min(...ys), bottom: Math.max(...ys), width: Math.max(...xs) - Math.min(...xs) };
+    });
+    const header = (await page.locator(".top-dock").boundingBox())!;
+    const sheet = (await directory(page).boundingBox())!;
+    expect(plan.top).toBeGreaterThan(header.y + header.height);
+    expect(plan.bottom).toBeLessThan(sheet.y);
+    expect(plan.width).toBeGreaterThan(190);
+  }
+});
