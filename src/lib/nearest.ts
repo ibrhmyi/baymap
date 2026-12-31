@@ -28,12 +28,14 @@ function edits(a: string, b: string) {
  */
 export function nearest(query: string, results: Entry[]) {
   const wanted = plain(query);
+  const numbers = (text: string) => text.replace(/\D/g, "");
   const like = (text: string) => {
     const name = plain(text);
     return wanted.length > 2 && name.length > 2 &&
-      (name.includes(wanted) || wanted.startsWith(name) || edits(wanted, name) <= wanted.length / 5);
+      (name.includes(wanted) || wanted.startsWith(name) || // 555 California is no misspelling of 650.
+        (numbers(wanted) === numbers(name) && edits(wanted, name) <= wanted.length / 5));
   };
   return results
-    .filter((r) => r.selection && r.group !== "Open Roles" && [r.name, r.detail.split(" · ")[0]].some(like))
+    .filter((r) => (r.selection || r.landmark) && r.group !== "Open Roles" && [r.name, r.detail.split(" · ")[0]].some(like))
     .slice(0, 4);
 }

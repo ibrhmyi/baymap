@@ -24,9 +24,9 @@ export default function Nearest({ query }: { query: string }) {
     <section className="nearest">
       <h2>Did you mean</h2>
       <ul>
-        {found.map(({ id, logo, name, detail, selection }) => (
+        {found.map(({ id, logo, name, detail, selection, landmark }) => (
           <li key={id}>
-            <a href={base + path(selection)}>
+            <a href={base + (landmark ? "/?landmark=" + landmark.id.slice(3) : path(selection))}>
               {logo && <Artwork src={base + logo} width={36} height={36} />}
               <span>
                 {name}

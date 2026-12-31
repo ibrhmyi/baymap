@@ -638,6 +638,7 @@ test("a broken link offers the page it meant, and nothing far-fetched", () => {
   expect(names("open ai")).toEqual(["OpenAI"]);
   expect(names("strpie")).toEqual(["Stripe"]);
   expect(names("anthropic pbc")).toEqual(["Anthropic"]);
+  expect(names("golden gate bridge")).toEqual(["Golden Gate Bridge"]);
   expect(names("650 california")).toEqual(["650 California St"]);
   expect(names("415 mission st")).toEqual(["Salesforce Tower"]);
   for (const query of ["nothing here", "wp login.php", "favicon.ico", "jobs", "x"])
