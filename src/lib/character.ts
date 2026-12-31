@@ -142,6 +142,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-398-kansas-st": ["loft", 0x8b4d3a], // General Electric, 1912: brick. See kansas398.ts
   "b-1300-bryant-st": ["ribbon", 0xcfccc4], // An ice plant, 1962. See bryant1300.ts
   "b-450-alabama-st": ["loft", 0xbfa5a1], // Minnesota Mining, 1942: pink stucco. See alabama450.ts
+  "b-438-shotwell-st": ["loft", 0x8f4a3e], // Old Homestead Bakery, 1918: brick. See shotwell438.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -361,6 +362,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-438-shotwell-st",
   "b-450-alabama-st",
   "b-1300-bryant-st",
   "b-398-kansas-st",
