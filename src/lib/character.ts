@@ -127,6 +127,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-3180-18th-st": ["stucco", 0x8f908c, 0x33393c], // Thomas J. Welsh, 1902: wood, painted grey. See trunkFactory.ts
   "b-1-market-st": ["palazzo", 0x8f5140, 0x39434a], // Bliss & Faville, 1917: red brick and terracotta. See market1.ts
   "b-430-california-st": ["ribbon", 0xb3aea3, 0x323c44], // Anshen & Allen, 1967: slotted concrete between ribbons of glass. See california430.ts
+  "b-88-stevenson-st": ["stucco", 0xcdc8bd], // 1907, three plain storeys; its back is drawn from the city's elevation. See stevenson88.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -346,6 +347,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-88-stevenson-st",
   "b-430-california-st",
   "b-1-market-st",
   "b-3180-18th-st",
