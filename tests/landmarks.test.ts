@@ -35,6 +35,7 @@ import { standardOil } from "../src/lib/standardOil";
 import { main221 } from "../src/lib/main221";
 import { hammsBuilding } from "../src/lib/hammsBuilding";
 import { mission201 } from "../src/lib/mission201";
+import { folsom680 } from "../src/lib/folsom680";
 import { mission350 } from "../src/lib/mission350";
 import { montgomery101 } from "../src/lib/montgomery101";
 import { parkTower } from "../src/lib/parkTower";
@@ -167,7 +168,7 @@ test.each([
   { name: "city icons", models: [...haasLilienthal, ...templeEmanuEl, ...columbarium, ...beachChalet, ...montgomeryBarracks, ...chinatownPagodas, ...cliffHouse, ...yerbaBuena, ...unionSquare, ...dragonGate, ...jewishMuseum, ...oldMint, ...emporium, ...hyattRegency, ...federalBuilding, ...courthouse, ...cableCars, ...ferryGates, ...graceCathedral, ...nobHill, ...ghirardelli, ...pier39, ...palaceHotel, ...sentinelBuilding, ...marketMonuments, ...oldSaintMarys, ...letterman, ...levisPlaza, ...fortMason, ...assumptionCathedral, ...peterAndPaul, ...flowerConservatory, ...warMemorial, ...missionDolores, ...symphonyHall, ...peacePagoda, ...legionOfHonor, ...castroTheatre, ...aquaticPark, ...lombardStreet, ...windmills, ...teaGarden, ...civicAuditorium, ...saintIgnatius, ...hiberniaBank, ...templeOfMusic, ...pacificUnion] },
   { name: "181 Fremont up close", models: fremont181 },
   { name: "Mission Bay and SoMa arenas", models: [...ballpark, ...thriveCity, ...bascule, ...willieMaysPlaza, ...southBeachHarbor, ...bayfrontPark] },
-  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase, ...crownZellerbach, ...hooperAlley, ...montgomery101, ...hammsBuilding, ...market388, ...museumTower, ...sutter450, ...mission201, ...mission350, ...bankOfCalifornia, ...foundryTerraces, ...natoma415, ...fremont199, ...newMontgomery33, ...kqed, ...walruses, ...newMontgomery90, ...standardOil, ...main221, ...washingtonTower] },
+  { name: "glass offices", models: [...glassOffices, ...marathonPlaza, ...pyramidPlaza, ...sunTerrace, ...greenHouse, ...genentechHall, ...visaTerraces, ...layersTerraces, ...canyon, ...verde, ...parkTower, ...maritimePlaza, ...chinaBasinPark, ...dolby, ...oneMontgomery, ...gapBase, ...crownZellerbach, ...hooperAlley, ...montgomery101, ...hammsBuilding, ...market388, ...museumTower, ...sutter450, ...mission201, ...mission350, ...folsom680, ...bankOfCalifornia, ...foundryTerraces, ...natoma415, ...fremont199, ...newMontgomery33, ...kqed, ...walruses, ...newMontgomery90, ...standardOil, ...main221, ...washingtonTower] },
   { name: "Golden Gate", models: goldenGate },
   { name: "Bay Bridge", models: [...bayBridge, ...rinconPark] },
   { name: "western neighborhoods", models: [...paintedLadies, ...westernLandmarks] },
