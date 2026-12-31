@@ -91,9 +91,10 @@ export function statue(g: GeoBuilder, f: LocalFrame, [x, y]: Point, turn: number
 
 /** A level court with its lines and a net, on a base that hides the slope. */
 export function court(g: GeoBuilder, f: LocalFrame, ring: Point[], height: Height, color: RGB, net: boolean) {
-  const z = Math.max(...ring.map(([x, y]) => height(x, y))) + 0.05, [a, b, c, d] = ring, line: RGB = [0.5, 0.5, 0.47];
+  const long = (i: number) => Math.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]);
+  const z = Math.max(...ring.map(([x, y]) => height(x, y))) + 0.05, [a, b, c, d] = long(0) > long(1) ? ring : [ring[1], ring[2], ring[3], ring[0]], line: RGB = [0.5, 0.5, 0.47];
   slab(g, f, ring, () => z, 0, color, 40, 4);
-  // From the first side to the opposite one, and from end to end.
+  // From one long side to the other, and from end to end.
   const at = (u: number, v: number): Point => [0, 1].map((k) => (a[k] * (1 - u) + d[k] * u) * (1 - v) + (b[k] * (1 - u) + c[k] * u) * v) as Point;
   const mark = (p: Point, q: Point) => { const long = Math.hypot(q[0] - p[0], q[1] - p[1]), [nx, ny] = [(-(q[1] - p[1]) / long) * 0.05, ((q[0] - p[0]) / long) * 0.05]; g.panel(f, [p[0] - nx, p[1] - ny, z + 0.16], [q[0] - nx, q[1] - ny, z + 0.16], [q[0] + nx, q[1] + ny, z + 0.16], [p[0] + nx, p[1] + ny, z + 0.16], line, MAT_STONE); };
   const lines: [number, number, number, number][] = net ? [[0, 0, 0, 1], [1, 0, 1, 1], [0.13, 0, 0.13, 1], [0.87, 0, 0.87, 1], [0, 0, 1, 0], [0, 1, 1, 1], [0.13, 0.23, 0.87, 0.23], [0.13, 0.77, 0.87, 0.77], [0.5, 0.23, 0.5, 0.77]] : [[0, 0, 0, 1], [1, 0, 1, 1], [0, 0, 1, 0], [0, 1, 1, 1], [0, 0.5, 1, 0.5]];
