@@ -17,6 +17,7 @@ export const cityIcons: CloseUp[] = [
   [-122.3922, 37.7953, -122.3907, 37.7940, 15, 14.6, async () => (await import("./ferryGates")).ferryGates],
   [-122.4142, 37.7923, -122.4126, 37.7915, 76, 14.6, async () => (await import("./graceCathedral")).graceCathedral],
   [-122.4108, 37.7930, -122.4093, 37.7912, 112, 14.6, async () => (await import("./nobHill")).nobHill],
+  [-122.4491, 37.8043, -122.4468, 37.8016, 20, 14.6, async () => (await import("./palaceBanks")).palaceBanks],
   [-122.4238, 37.8064, -122.4221, 37.8054, 58, 14.6, async () => (await import("./ghirardelli")).ghirardelli],
   [-122.4128, 37.8116, -122.4073, 37.8086, 24, 14.6, async () => (await import("./pier39")).pier39],
   [-122.4031, 37.7889, -122.4007, 37.7871, 44, 14.6, async () => (await import("./palaceHotel")).palaceHotel],
