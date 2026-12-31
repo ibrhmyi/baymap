@@ -28,6 +28,9 @@ void main() {
   // wherever the sun runs along it. Its uv.x is the way it faces.
   bool shell = material.y == -11.;
   ray = projectSun(position + (shell ? .6*vec3(cos(grid.x),sin(grid.x),0.) : vec3(0.)));
+  // The ground is drawn a little forward, over the lawns lying on it:
+  // they must not count as something that shades it.
+  if (material.y == -12.) ray.z -= .0013;
   gl_Position = projection * vec4(position * unit, 1.);
   gl_Position.z -= (material.y < -1.5 ? .000041 : .000025) * gl_Position.w;
   uv = grid;
