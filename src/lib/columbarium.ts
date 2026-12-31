@@ -1,18 +1,18 @@
 import type { Point } from "./catalog";
+import { columbariumGarden } from "./columbariumGarden";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, facade, openings, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
-import { tree } from "./planting";
 
 /**
  * The San Francisco Columbarium at the end of Loraine Court, by Bernard J. S.
  * Cahill, 1898. Known: a round neoclassical building of cement plaster, 64
  * feet across, with a ribbed copper dome over a 45-foot rotunda and stained
  * glass windows; the outline with its four porches (OpenStreetMap); 11.2 m
- * surveyed. Guessed: the columns, the drum, the dome's outer height, the
- * lantern and the planting.
+ * surveyed. Guessed: the columns, the drum, the dome's outer height and the
+ * lantern.
  */
-export const columbarium: typeof LANDMARK_BUILDERS = [["San Francisco Columbarium", rotunda]];
+export const columbarium: typeof LANDMARK_BUILDERS = [["San Francisco Columbarium", rotunda], ...columbariumGarden];
 
 const plaster: RGB = [0.51, 0.48, 0.42];
 const pale = shade(plaster, 1.14);
@@ -47,10 +47,6 @@ function rotunda(g: GeoBuilder) {
   g.dome(f, 0, 0, 1.45, 1.45, crown + 1.7, 1.1, 5, 16, copper, MAT_STEEL);
   g.cylinder(f, 0, 0, 0.12, 0.12, crown + 2.7, 0.03, 0.03, crown + 4.2, 6, [0.5, 0.39, 0.18], MAT_STEEL);
   for (let k = 0; k < 4; k++) porch(g, g.frame(...g.lngLatAt(f, 0, 0), k * 90), k === 0);
-
-  // A round drive and clipped trees before the door.
-  const spots: Point[] = [[-9, -14], [9, -14.5], [-15, -6], [15.5, -5], [-14.5, 8], [15, 9], [-7, 16.5], [8, 17]];
-  spots.forEach((p, i) => tree(g, f, p, i, 0.55, 0, 1));
 }
 
 /** A temple front: four columns, a pediment, and a door or a tall window. */
