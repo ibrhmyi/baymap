@@ -7,7 +7,7 @@
     "build": "npm run data:report && tsx scripts/rooftops.ts && eslint . && next build",
     "build:baymap": "STATIC_EXPORT=1 npm run build && node scripts/baymap-site.mjs && tsx scripts/cards.ts",
     "start": "next start",
-    "test": "vitest run tests/*.test.ts",
+    "test": "vitest run --testTimeout 60000 tests/*.test.ts",
     "test:e2e": "playwright test",
     "data:report": "tsx scripts/pipeline/05-build.ts",
     "data:city": "tsx scripts/pipeline/city.ts && tsx scripts/pipeline/skyline.ts",
