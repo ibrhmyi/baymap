@@ -280,11 +280,20 @@ function bearings(map: CityMap, site: Site, detail: boolean) {
   return detail ? site.viewAngles : site.wideAngles ?? site.viewAngles;
 }
 
+/** Where the clearest view shows a blank wall, look towards the front instead. */
+const FRONTS = new Map([["b-1300-bryant-st", -58]]);
+
 function defaultBearing(map: CityMap, site: Site, data: Catalog) {
   const detail = inDetail();
   if (site.id === MINNA) {
     const [reverse, front] = minnaStops;
     return sceneBearing(front) < 0 ? reverse : front;
+  }
+  const front = FRONTS.get(site.id);
+  if (front !== undefined) {
+    const off = (b: number) => Math.abs(((b - front + 540) % 360) - 180);
+    const [near = front] = [...(bearings(map, site, detail) ?? [])].sort((a, b) => off(a) - off(b));
+    return sceneBearing(off(near) < 25 ? near : front);
   }
   return sceneBearing(
     (detail ? undefined : marketView(site.id)?.wide) ??
