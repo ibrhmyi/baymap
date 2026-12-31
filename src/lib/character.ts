@@ -146,6 +146,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-345-spear-st": ["loft", 0x9c6a48], // Hills Plaza, Whisler-Patri, about 1990: brown brick to match the old plant beside it; the shade is a guess
   "b-375-alabama-st": ["loft", 0xe2ddd2], // About 1925: white concrete piers and steel sash. See alabama375.ts
   "b-717-california-st": ["loft", 0xb48a5f], // Sing Fat, 1907: buff brick under a pagoda. See singFat.ts
+  "b-300-california-st": ["frame", 0xc5bba5, 0x4a4038, [0xb9a69c, 1]], // Plaster and bronze over granite. See california300.ts
   "b-98-battery-st": ["loft", 0xa98a60], // Buff brick, four and six bays. See battery98.ts
   "b-800-market-st": ["palazzo", 0xada595, 0x5b6468, [0x4a4d50, 2]], // 1908: a round corner tower and fluted panels. See market800.ts
   "b-350-rhode-island-st": ["frame", 0x9b9689, 0x5f7f80], // Concrete panels, glass bays and wooden screens. See rhodeIsland350.ts
@@ -324,6 +325,7 @@ export const DRESSED = new Set([
   "b-645-harrison-st",
   "b-375-alabama-st",
   "b-717-california-st",
+  "b-300-california-st",
   "b-98-battery-st",
   "b-800-market-st",
   "b-350-rhode-island-st",
