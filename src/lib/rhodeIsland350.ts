@@ -20,7 +20,7 @@ const W = 0.4, FLOORS = [0, 4.7, 8.45, 12.15, 15.82];
 
 function rhodeIsland(kit: Kit) {
   const panel = stone(0x9b9689), seam = stone(0x7b766b), blank = stone(0x8f8c84), slab = stone(0xa8a294), slate = stone(0x66736d), joint = stone(0x4f5a55);
-  const cedar = metal(0x8c6648), post = metal(0x634835), frit = metal(0x8fb3aa), mullion = metal(0x8d9694), dark = metal(0x23272a);
+  const cedar = metal(0x937861), post = metal(0x665041), frit = metal(0x8fb3aa), mullion = metal(0x8d9694), dark = metal(0x23272a);
   const z = levels(kit, FLOORS), rim = kit.deck + 0.55, base = z(FLOORS[1]);
 
   const slates = (f: Front, a: number, b: number, hi: number, v: number) => {

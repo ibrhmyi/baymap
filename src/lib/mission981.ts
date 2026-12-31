@@ -15,13 +15,19 @@ import { levels, metal, stone, tarred } from "./oldPaint";
 const W = 0.3;
 
 function mission(kit: Kit) {
-  const black = stone(0x2b2b2d), band = metal(0xcdbfa6), marble = metal(0x1c2722), vein = metal(0x7d8a80), frame = metal(0xa8a69c), frost = metal(0x8fa39e), dark = metal(0x26282a);
+  const black = stone(0x2b2b2d), band = metal(0xcdbfa6), marble = metal(0x1c2722), vein = metal(0x46534c), frame = metal(0xa8a69c), frost = metal(0x8fa39e), dark = metal(0x26282a);
   const rear = stone(0xb3aea2), panel = stone(0xa39e92), plain = stone(0x8c877d), door = metal(0x5a605f);
   const rim = kit.deck + 0.5, z = levels(kit, [0, 4.1, 8]);
+  // Faint threads that wander up the stone, now and then one across.
   const veins = (f: Front, a: number, b: number, lo: number, hi: number, v: number) => {
-    for (let k = 0; k < 9; k++) {
-      const u = a + kit.random() * (b - a) * 0.7, h = lo + ((k + kit.random()) * (hi - lo)) / 10, w = Math.min(b - u, 0.15 + kit.random() * 0.45), up = (kit.random() - 0.3) * 0.7;
-      f.face([[u, h], [u + w, h + up], [u + w, h + up + 0.02], [u, h + 0.045]], v, vein);
+    const at = (t: number) => a + 0.04 + Math.max(0, Math.min(1, t)) * (b - a - 0.12);
+    for (const start of [0.25, 0.7]) {
+      let h = lo, t = start;
+      while (h < hi - 0.05) {
+        const next = Math.min(hi, h + 0.18 + kit.random() * 0.4), to = t + (kit.random() - 0.5) * 0.5 + (start - t) * 0.3, thin = 0.012 + kit.random() * 0.02;
+        f.face([[at(t), h], [at(t) + thin, h], [at(to) + thin, next], [at(to), next]], v, vein);
+        [h, t] = [next, to];
+      }
     }
   };
   for (const f of kit.fronts) {
