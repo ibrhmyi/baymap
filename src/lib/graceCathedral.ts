@@ -1,4 +1,5 @@
 import type { Point } from "./catalog";
+import { graceClose } from "./graceClose";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
 import { along, band, bar, facade, noise, openings, shade, stairs } from "./masonry";
 import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
@@ -12,7 +13,7 @@ import { MAT_EMISSIVE, MAT_STEEL, MAT_STONE } from "./materials";
  * city's survey, whose flat top hides how the aisles, nave roof and chapel
  * differ in height. Guessed: roof pitch, windows, buttresses and the glass.
  */
-export const graceCathedral: typeof LANDMARK_BUILDERS = [["Grace Cathedral", cathedral]];
+export const graceCathedral: typeof LANDMARK_BUILDERS = [["Grace Cathedral", cathedral], ...graceClose];
 
 const wall: RGB = [0.52, 0.5, 0.46];
 const lead: RGB = [0.25, 0.3, 0.29];
