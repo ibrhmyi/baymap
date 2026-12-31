@@ -27,6 +27,7 @@ import { southParkDesign } from "./southParkBrick";
 import { harrisonDesign } from "./harrison645";
 import { alabamaDesign } from "./alabama375";
 import { singFatDesign } from "./singFat";
+import { batteryDesign } from "./battery98";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
 
@@ -888,6 +889,7 @@ export const designs: Record<string, Design> = {
   ...harrisonDesign,
   ...alabamaDesign,
   ...singFatDesign,
+  ...batteryDesign,
   ...chinaBasinDesign,
   ...towers,
   ...jackson,
