@@ -1,5 +1,6 @@
 import type { Site } from "./catalog";
 import { carveWalls, notches } from "./carve";
+import { facadeGrid } from "./colors";
 import { character, curtains, isDrawn, rhythms, type Kind } from "./character";
 import { joinCurves, joins, type Walls } from "./curves";
 import { sunVertex, sunFragment, type SunMesh, type Sunlight } from "./sun";
@@ -21,6 +22,7 @@ layout(location=5) in vec4 rhythm; // windows per bay, pier, sill, head
 layout(location=6) in vec4 stone;  // rgb, kind
 layout(location=7) in vec4 pane;   // rgb, depth in metres
 layout(location=8) in vec4 plinth; // rgb, storeys
+layout(location=9) in vec2 below;  // how far the foot goes down, and in storeys
 ${sunVertex}
 uniform mat4 projection;
 uniform vec3 eye;
@@ -35,13 +37,13 @@ flat out vec4 tint;
 flat out float quiet;
 flat out int kind;
 void main() {
-  vec3 p = vec3(position.xy, position.z+lift);
+  vec3 p = vec3(position.xy, position.z+lift-below.x);
   ray = projectSun(p);
   // The chosen building is drawn floor by floor elsewhere.
   gl_Position = meta.x > .5 ? vec4(2.,2.,2.,1.) : projection * vec4(p,1.);
   gl_Position.z -= .00004 * gl_Position.w;
   toEye = eye - p;
-  wall = grid.xy;
+  wall = vec2(grid.x, grid.y-below.y);
   frame = vec4(grid.z, meta.y, grid.w, 0.);
   for (int i = 0; i < 2; i++)
     if (float(gl_VertexID) >= glow[i].x && float(gl_VertexID) < glow[i].y) frame.w = glow[i].z;
@@ -92,7 +94,7 @@ float line(float x, float width, float w) {
 
 void main() {
   float floors = frame.x;
-  vec3 body = wall.y < foot.w ? foot.rgb : skin;
+  vec3 body = max(0.,wall.y) < foot.w ? foot.rgb : skin;
   vec3 view = normalize(toEye);
   vec2 along = vec2(cos(frame.z),sin(frame.z));
   vec3 normal = vec3(-along.y,along.x,0.);
@@ -139,7 +141,7 @@ void main() {
 
   bool curtain = ${is(...curtains)};
   // A rounded corner, or a return too narrow for a window: plain wall.
-  if (frame.y < .5 && !curtain) open = seen = sill = 0.;
+  if (frame.y < .5 && !curtain || wall.y < 0.) open = seen = sill = 0.;
 
   if (bowed) {
     float x = fract(p.x);
@@ -187,7 +189,7 @@ void main() {
   float sun = max(0.,dot(normal.xy,vec2(-.786,.618)))*(1.-shadow);
   float height = clamp(wall.y/floors,0.,1.);
   vec3 sky = vec3(.235,.275,.35)*(.60+.40*height);
-  vec3 light = sky+vec3(.90,.77,.62)*sun*.86+vec3(.05,.035,.02)*exp(-wall.y*1.6);
+  vec3 light = sky+vec3(.90,.77,.62)*sun*.86+vec3(.05,.035,.02)*exp(-max(0.,wall.y)*1.6);
 
   // The wall itself.
   vec2 metres = vec2(wall.x*4.2,wall.y*3.8);
@@ -433,6 +435,12 @@ void main() {
 
 export { tuckBodies } from "./tuck";
 
+/**
+ * How far a wall goes on below its own ground. A building stands level at the
+ * height of its middle, so on a hill its low side showed the coloured body.
+ */
+const FOOTING_M = 10;
+
 type Range = { site: Site; start: number; end: number };
 
 export function fronts(
@@ -448,10 +456,11 @@ export function fronts(
   if (!program) return;
   const count = mesh.meta.length / 2;
   const rhythm = new Float32Array(4 * count);
+  const below = new Float32Array(2 * count);
   const paint = new Uint8Array(12 * count);
   for (const { site, start, end } of ranges) {
     const { kind, wall, glass, base = [0, 0] } = character(site);
-    const { per, pier, sill, head, depth } = rhythms[kind];
+    const { per, pier, sill, head, depth } = rhythms[kind], { storey } = facadeGrid(site);
     const bytes = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255];
     const row = [...bytes(wall), kinds.indexOf(kind), ...bytes(glass), Math.round(depth * 255), ...bytes(base[0]), base[1]];
     if (joins(kind) && !isDrawn(site.id)) joinCurves(mesh, start, end);
@@ -459,6 +468,7 @@ export function fronts(
     for (let i = start; i < end; i++) {
       rhythm.set([per, pier, sill, head], 4 * i);
       paint.set(row, 12 * i);
+      if (mesh.grid[7 * i + 2] === 0) below.set([FOOTING_M / mesh.metres, FOOTING_M / storey], 2 * i);
     }
   }
   for (const [buffer, data] of [[geometry, mesh.grid], [meta, mesh.meta]] as const) {
@@ -481,11 +491,15 @@ export function fronts(
   attribute(4, lift, 1, gl.FLOAT);
   const rhythmBuffer = gl.createBuffer();
   const paintBuffer = gl.createBuffer();
+  const belowBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, rhythmBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, rhythm, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, paintBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, paint, gl.STATIC_DRAW);
   attribute(5, rhythmBuffer, 4, gl.FLOAT);
+  gl.bindBuffer(gl.ARRAY_BUFFER, belowBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, below, gl.STATIC_DRAW);
+  attribute(9, belowBuffer, 2, gl.FLOAT);
   for (const k of [0, 1, 2]) attribute(6 + k, paintBuffer, 4, gl.UNSIGNED_BYTE, 12, 4 * k);
   gl.bindVertexArray(null);
   const at = Object.fromEntries(
@@ -508,6 +522,7 @@ export function fronts(
       gl.deleteVertexArray(vao);
       gl.deleteBuffer(rhythmBuffer);
       gl.deleteBuffer(paintBuffer);
+      gl.deleteBuffer(belowBuffer);
     },
   };
 }
