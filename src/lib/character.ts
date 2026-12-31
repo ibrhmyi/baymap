@@ -184,7 +184,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-101-california-st": ["serrated", 0xa78c7d, 0x6d7a80], // Johnson/Burgee, 1982: bands of granite and glass, folded like a fan
   "b-595-market-st": ["ribbon", 0xb7a797], // SOM, 1979: a hexagon banded with ribbon windows; the colour is a guess
   "b-525-market-st": ["glass", 0xb9bdbf, 0x5f6e78], // Warnecke, 1973: aluminum and glass from floor to ceiling; the tints are guesses
-  "b-50-beale-st": ["glass", 0x6b5744, 0x75604a], // SOM, 1967: bronze anodized aluminum round solar bronze glass
+  "b-50-beale-st": ["glass", 0x6b5744, 0x75604a], // SOM, 1967: bronze anodized aluminum round solar bronze glass. See beale50.ts
   "b-430-california-st": ["piers", 0xcac2b3, 0x4c5559], // Anshen & Allen, 1967: fluted concrete; its shade is a guess
   "b-353-sacramento-st": ["ribbon", 0xb9bcbc, 0x5d6b73], // SOM, 1983: metal panels; the bands and the grey are guesses
   "b-301-howard-st": ["glass", 0x8e9ba3, 0x7e9db2], // Gensler, 1988: reflective glass; its tint is a guess
@@ -338,6 +338,7 @@ export const DRESSED = new Set([
   "b-981-mission-st",
   "b-180-sansome-st",
   "b-3130-20th-st",
+  "b-50-beale-st",
   "b-100-potrero-ave",
   "b-555-de-haro-st",
   "b-2-harrison-st",
