@@ -40,6 +40,7 @@ import { sansome180Design } from "./sansome180";
 import { twentiethDesign } from "./twentieth3130";
 import { bealeDesign } from "./beale50";
 import { frontDesign } from "./front1";
+import { alabama450 } from "./alabama450";
 import { bryant1300 } from "./bryant1300";
 import { kansas398 } from "./kansas398";
 import { division290 } from "./division290";
@@ -933,6 +934,7 @@ export const designs: Record<string, Design> = {
   ...twentiethDesign,
   ...bealeDesign,
   ...frontDesign,
+  ...alabama450,
   ...bryant1300,
   ...kansas398,
   ...division290,
