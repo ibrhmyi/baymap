@@ -283,7 +283,7 @@ function bearings(map: CityMap, site: Site, detail: boolean) {
 /** Where the clearest view shows a blank wall, look towards the front instead. */
 const FRONTS = new Map([
   ["b-1300-bryant-st", -58], ["b-350-treat-ave", -78],
-  ["b-999-brannan-st", 90],
+  ["b-999-brannan-st", 90], ["b-2445-16th-st", 131],
 ]);
 
 function defaultBearing(map: CityMap, site: Site, data: Catalog) {
