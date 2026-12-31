@@ -31,6 +31,7 @@ import { groundOf, onGroundChange } from "./terrain";
 import { bayFragment, bayVertex, LANDMARK_ORIGIN } from "./bay";
 import type { Point, Site } from "./catalog";
 import { glow } from "./glow";
+import { hideBlocks } from "./mapStyle";
 import { MODEL_NAMES, OFFICE_TOWERS } from "./sculpted";
 import { floorLights as tenantLights } from "./xray";
 
@@ -2077,7 +2078,12 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
       max: builder.merc(-122.38, 37.753, 330),
       nearby: (map: CityMap) => map.getZoom() >= 14.4,
       load: async () => {
-        outskirts.push(...(await import("./closeUps")).closeUps(builder, replaceOutline));
+        const [{ closeUps }, { hiddenBlocks }] = await Promise.all([
+          import("./closeUps"),
+          import("./hiddenBlocks"),
+        ]);
+        outskirts.push(...closeUps(builder, replaceOutline));
+        hideBlocks(mapRef, hiddenBlocks);
         return [];
       },
       requested: false,
