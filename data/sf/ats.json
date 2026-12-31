@@ -495,6 +495,10 @@
     "provider": "greenhouse",
     "slug": "dropbox"
   },
+  "duetto": {
+    "provider": "greenhouse",
+    "slug": "duettoresearch"
+  },
   "dust": {
     "provider": "ashby",
     "slug": "dust",
@@ -768,10 +772,18 @@
     "slug": "hockeystack",
     "linked": true
   },
+  "honeybook": {
+    "provider": "greenhouse",
+    "slug": "honeybook"
+  },
   "hound-technology-inc": {
     "provider": "greenhouse",
     "slug": "honeycomb",
     "linked": true
+  },
+  "huckberry": {
+    "provider": "workable",
+    "slug": "huckberry"
   },
   "human-interest": {
     "provider": "greenhouse",
@@ -940,6 +952,10 @@
     "provider": "lever",
     "slug": "loftorbital",
     "linked": true
+  },
+  "lucidworks": {
+    "provider": "lever",
+    "slug": "lucidworks"
   },
   "lyft": {
     "provider": "greenhouse",
@@ -1485,6 +1501,10 @@
     "provider": "smartrecruiters",
     "slug": "ServiceNow"
   },
+  "shaper": {
+    "provider": "lever",
+    "slug": "shapertools"
+  },
   "shapescale": {
     "provider": "ashby",
     "slug": "shapescale",
@@ -1683,6 +1703,10 @@
     "provider": "ashby",
     "slug": "thinkingmachines"
   },
+  "thuma": {
+    "provider": "lever",
+    "slug": "thuma"
+  },
   "tint": {
     "provider": "greenhouse",
     "slug": "tintai",
@@ -1787,6 +1811,10 @@
     "provider": "ashby",
     "slug": "voxel",
     "linked": true
+  },
+  "vsco": {
+    "provider": "greenhouse",
+    "slug": "vsco39"
   },
   "waabi": {
     "provider": "lever",
