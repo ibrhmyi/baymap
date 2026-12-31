@@ -1,3 +1,4 @@
+import { barracksYards } from "./barracksYards";
 import type { Point } from "./catalog";
 import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB } from "./landmarks3d";
 import { mainParade } from "./mainParade";
@@ -14,7 +15,7 @@ import { MAT_EMISSIVE, MAT_STONE } from "./materials";
  */
 const row: [string, number, boolean?][] = [["Walt Disney Family Museum", -3.6, true], ["Presidio Barracks 103", -64.5], ["Presidio Barracks 102", -125.7], ["Presidio Barracks 101", -186], ["Lodge at the Presidio", 58]];
 
-export const montgomeryBarracks: typeof LANDMARK_BUILDERS = [...mainParade, ...row.map(([name, y, museum]) => [name, (g) => barracks(g, g.frame(...g.lngLatAt(g.frame(-122.4587, 37.8014, -30), 0, y), -30), !!museum)] as (typeof LANDMARK_BUILDERS)[number])];
+export const montgomeryBarracks: typeof LANDMARK_BUILDERS = [...mainParade, ...barracksYards, ...row.map(([name, y, museum]) => [name, (g) => barracks(g, g.frame(...g.lngLatAt(g.frame(-122.4587, 37.8014, -30), 0, y), -30), !!museum)] as (typeof LANDMARK_BUILDERS)[number])];
 
 const brick: RGB = [0.37, 0.25, 0.205];
 const sand: RGB = [0.42, 0.385, 0.33];
