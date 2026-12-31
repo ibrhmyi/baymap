@@ -286,6 +286,11 @@ void main() {
   if (level.a != 0. && level.a < .5) occupied *= .2;
   level.a = max(level.a,0.);
   occupied = max(occupied,level.a);
+  // Edge on, glass mirrors the street and hides the room. It also keeps the
+  // light in where this wall just clears the hand-drawn one before it.
+  float facing = smoothstep(.09,.3,abs(dot(view,normal)));
+  level.a *= facing;
+  occupied *= facing;
   // Calibrated architectural interior Kelvin range (2800K warm ivory to 4000K neutral white)
   vec3 lamp = mix(vec3(1.,.82,.62), vec3(.94,.95,.98), smoothstep(.35,.95,seed));
   if (brickOffice) lamp = vec3(1.,.82,.60)*(1.18+.28*lobby);
