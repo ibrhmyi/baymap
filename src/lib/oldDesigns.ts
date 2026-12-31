@@ -41,6 +41,7 @@ import { twentiethDesign } from "./twentieth3130";
 import { bealeDesign } from "./beale50";
 import { frontDesign } from "./front1";
 import { stocktonDesign } from "./stockton48";
+import { pacificDesign } from "./pacific450";
 import { bryant539Design } from "./bryant539";
 import { centers } from "./spurFront";
 import { piers } from "./pierFronts";
@@ -917,6 +918,7 @@ export const designs: Record<string, Design> = {
   ...bealeDesign,
   ...frontDesign,
   ...stocktonDesign,
+  ...pacificDesign,
   ...bryant539Design,
   ...chinaBasinDesign,
   ...towers,
