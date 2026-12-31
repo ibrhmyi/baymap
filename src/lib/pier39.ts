@@ -1,20 +1,27 @@
 import type { Point } from "./catalog";
-import type { GeoBuilder, LANDMARK_BUILDERS, RGB, Vec3 } from "./landmarks3d";
-import { facade, grow, noise, shade } from "./masonry";
-import { MAT_EMISSIVE, MAT_FOLIAGE, MAT_STEEL, MAT_STONE } from "./materials";
+import { drape } from "./drape";
+import type { GeoBuilder, LANDMARK_BUILDERS, LocalFrame, RGB, Vec3 } from "./landmarks3d";
+import { along, facade, grow, noise, shade } from "./masonry";
+import { MAT_DECK, MAT_EMISSIVE, MAT_FOLIAGE, MAT_PICKETS, MAT_STEEL, MAT_STONE } from "./materials";
+import { row } from "./planting";
 
 /**
  * Pier 39, opened in 1978: two floors of shops in old pier timber, a carousel
  * of two storeys near the far end, a marina on the east side and, since 1989,
- * sea lions on the floats to the west. Buildings, carousel, docks, breakwaters
- * and the place of the sea lions from OpenStreetMap; heights from the city's
- * survey. Guessed: roofs, windows, the floats, and every boat and animal.
+ * sea lions on the floats to the west. The timber came from Piers 3 and 34 of
+ * about 1910 (pier39.com). Buildings, carousel, the edge of the deck, docks,
+ * breakwaters, the crab by the entrance, the benches and the place of the sea
+ * lions from OpenStreetMap; heights from the city's survey. Guessed: the roofs
+ * and their gables, windows, awnings, lamps, planters, the flags' number and
+ * colours, the floats, and every boat and animal.
  */
 export const pier39: typeof LANDMARK_BUILDERS = [["Pier 39", shops], ["San Francisco Carousel", carousel], ["Pier 39 Marina", marina], ["Pier 39 Sea Lions", seaLions]];
 
 const timber: RGB = [0.36, 0.32, 0.27];
 const shingle: RGB = [0.25, 0.235, 0.22];
 const lamp: RGB = [0.86, 0.64, 0.38];
+// Weathered shingle: browns and greys, some mossy, some still red.
+const ROOFS: RGB[] = [[0.33, 0.27, 0.22], [0.34, 0.33, 0.31], [0.3, 0.2, 0.165], [0.25, 0.29, 0.25], [0.38, 0.33, 0.27]];
 const PLACE = [-122.41, 37.8092, -10] as const;
 
 /** The survey's outline, shared out among the buildings of the map, and how
@@ -41,11 +48,149 @@ const BLOCKS: [number, Point[]][] = [
   [1.8, [[-31.3, -68.2], [-12.6, -68.2], [-13.4, -49.3], [-13.3, -47.1], [-16.1, -47.5], [-31.6, -48.7]]],
 ];
 
+/** The deck's edge, anticlockwise from the west corner of the entrance. */
+const DECK: Point[] = [
+  [-35.9, -75.5], [95.7, -70.3], [100.4, -55.1], [96.7, -48.9], [98.3, -39.7], [91.7, -38.6], [80, -21.6], [69.5, -5.7], [69, 3.5], [56.6, 4.5], [34.8, 5.8],
+  [21.5, 12.7], [12.1, 26.3], [-22, 76], [-35.5, 96.6], [-35.6, 108.1], [-37.6, 121.4], [-35.9, 130.4], [-38.1, 143.1], [-36.3, 152.5], [-38.4, 166], [-36.6, 174.2],
+  [-38.6, 187.3], [-37, 196.2], [-60, 230.3], [-78.2, 233.8], [-80.9, 237.3], [-96.6, 226.5], [-103.1, 227.6], [-122.5, 214.4], [-123.7, 208.2], [-146.9, 192.5],
+  [-153.2, 167.1], [-128.6, 130.8], [-123.2, 131.3], [-92.8, 86.4], [-66.9, 48.4], [-37.6, 5.2],
+];
+const FLOOR = 0.3;
+// It comes down to the pavement at the entrance.
+const floor = (_: number, y: number) => FLOOR - 0.6 * Math.max(0, Math.min(1, (-60 - y) / 14));
+
+const inside = ([x, y]: Point, ring: Point[]) =>
+  ring.reduce((odd, [ax, ay], i) => {
+    const [bx, by] = ring[(i + 1) % ring.length];
+    return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !odd : odd;
+  }, false);
+
+function boards(g: GeoBuilder, f: LocalFrame) {
+  const plank: RGB = [0.33, 0.285, 0.235], rail: RGB = [0.4, 0.36, 0.3];
+  drape(g, f, DECK, floor, plank, 12, MAT_DECK);
+  DECK.forEach((a, i) => {
+    const b = DECK[(i + 1) % DECK.length], { wall, span } = along(g, f, a, b);
+    const [za, zb] = [floor(...a), floor(...b)];
+    g.panel(wall, [0, 0, -2.6], [span, 0, -2.6], [span, 0, zb], [0, 0, za], shade(plank, 0.6), MAT_STONE);
+    for (let x = 2; x < span; x += 6.5) g.cylinder(wall, x, 0.7, 0.3, 0.3, -9, 0.3, 0.3, -0.2, 6, shade(plank, 0.7), MAT_STONE);
+    if (!i) return;
+    g.panel(wall, [0, 0.2, za], [span, 0.2, zb], [span, 0.2, zb + 1.05], [0, 0.2, za + 1.05], rail, MAT_PICKETS);
+    g.strutLngLat([...g.lngLatAt(f, ...a), za + 1.1], [...g.lngLatAt(f, ...b), zb + 1.1], 0.08, rail, MAT_STONE);
+  });
+}
+
+/** Gables, skylights and fans, wherever a roof has the room for them. */
+function gables(g: GeoBuilder, f: LocalFrame, ring: Point[], z: number, seed: number, color: RGB) {
+  const edge = ring.reduce((most, a, i) => {
+    const b = ring[(i + 1) % ring.length], e: Point = [b[0] - a[0], b[1] - a[1]];
+    return Math.hypot(...e) > Math.hypot(...most) ? e : most;
+  }, [0, 0] as Point);
+  const way = Math.atan2(edge[1], edge[0]), [c, s] = [Math.cos(way), Math.sin(way)];
+  const xs = ring.map(([x, y]) => x * c + y * s), ys = ring.map(([x, y]) => y * c - x * s);
+  const taken: [number, number, number, number][] = [];
+  const base = g.frame(...g.lngLatAt(f, 0, 0), PLACE[2] + (way * 180) / Math.PI);
+  for (const [w, d] of [[17, 10], [12, 8.4], [9, 6.6], [6.4, 5], [3, 2]] as Point[])
+    for (let y = Math.min(...ys) + d / 2; y < Math.max(...ys) - d / 2; y += 1.7)
+      for (let x = Math.min(...xs) + w / 2; x < Math.max(...xs) - w / 2; x += 1.9) {
+        if (taken.some(([u, v, a, b]) => Math.abs(u - x) < (a + w) / 2 + 0.7 && Math.abs(v - y) < (b + d) / 2 + 0.7)) continue;
+        const spots = [-1, -0.5, 0, 0.5, 1].flatMap((i) => [-1, 0, 1].map((k): Point => [x + (i * w) / 2, y + (k * d) / 2]));
+        if (!spots.every(([u, v]) => inside([u * c - v * s, u * s + v * c], ring))) continue;
+        taken.push([x, y, w, d]);
+        const n = noise(x * 0.7 + seed, y);
+        if (w < 4) {
+          if (n < 0.45) g.box(base, x, y, 1.9, 1.3, z - 0.3, z + 0.9, [0.4, 0.41, 0.41], MAT_STEEL);
+          else if (n < 0.7) g.box(base, x, y, 2.6, 1.4, z - 0.3, z + 0.4, shade(lamp, 0.7), MAT_STEEL, shade(lamp, 0.85), MAT_EMISSIVE);
+          continue;
+        }
+        // The ridge runs along the longer side; the ends are boarded, with a window.
+        const [l, r, near, far, up, rise] = [x - w / 2, x + w / 2, y - d / 2, y + d / 2, z + 0.9, d * (0.3 + 0.08 * n)];
+        const tone = shade(color, 0.86 + 0.3 * noise(y + seed, x)), wood = shade(timber, 1.05 + 0.2 * n), over = 0.45, low = up - (over * rise * 2) / d;
+        for (const [a, b] of [[near, near - over], [far, far + over]]) {
+          g.panel(base, [l, a, z - 0.3], [r, a, z - 0.3], [r, a, up], [l, a, up], wood, MAT_STONE);
+          g.panel(base, [l - over, b, low], [r + over, b, low], [r + over, y, up + rise], [l - over, y, up + rise], a === near ? tone : shade(tone, 0.84), MAT_STONE);
+        }
+        for (const a of [l, r]) {
+          g.panel(base, [a, near, z - 0.3], [a, far, z - 0.3], [a, far, up], [a, near, up], wood, MAT_STONE);
+          g.tri(base, [a, near, up], [a, far, up], [a, y, up + rise], wood, MAT_STONE);
+          if (n > 0.35) g.box(base, a, y, 0.4, d * 0.24, up - 0.5, up + rise * 0.45, shade(lamp, 0.8), MAT_STONE, wood, MAT_STONE);
+          else g.box(base, a, y, 0.4, d * 0.2, up - 0.4, up + rise * 0.4, [0.13, 0.15, 0.18], MAT_STONE);
+        }
+      }
+}
+
+/** Cloth over the shop doors, wherever a wall looks out on the open deck. */
+function awnings(g: GeoBuilder, f: LocalFrame, ring: Point[], seed: number, z: number) {
+  const cloth: RGB[] = [[0.4, 0.14, 0.12], [0.15, 0.26, 0.36], [0.17, 0.3, 0.22], [0.52, 0.42, 0.22], [0.5, 0.48, 0.43]];
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], { wall, span } = along(g, f, a, b);
+    if (span < 5 || noise(seed, i) < 0.3) return;
+    const out: Point = [(a[0] + b[0]) / 2 + ((b[1] - a[1]) / span) * 2.6, (a[1] + b[1]) / 2 - ((b[0] - a[0]) / span) * 2.6];
+    if (!inside(out, DECK) || BLOCKS.some(([, other]) => inside(out, other))) return;
+    const bays = Math.max(1, Math.round(span / 5.4)), bay = span / bays;
+    for (let k = 0; k < bays; k++) {
+      const [l, r, color] = [k * bay + 0.7, (k + 1) * bay - 0.7, cloth[Math.floor(noise(seed + k, i + 3) * cloth.length)]];
+      g.panel(wall, [l, -1.75, z - 0.75], [r, -1.75, z - 0.75], [r, -0.35, z], [l, -0.35, z], color, MAT_STONE);
+      g.panel(wall, [l, -1.75, z - 1.05], [r, -1.75, z - 1.05], [r, -1.75, z - 0.75], [l, -1.75, z - 0.75], shade(color, 1.25), MAT_STONE);
+    }
+  });
+}
+
+/** Flags and the crab at the entrance, lamps, benches and flower boxes along the deck. */
+function boardwalk(g: GeoBuilder, f: LocalFrame) {
+  const steel: RGB = [0.58, 0.59, 0.6], colors: RGB[] = [[0.42, 0.13, 0.12], [0.16, 0.24, 0.42], [0.55, 0.45, 0.2], [0.55, 0.54, 0.5], [0.17, 0.32, 0.23]];
+  for (let i = 0; i < 14; i++) {
+    const [x, y] = [-26 + i * 8.4, -73.4 + i * 0.32], z = floor(x, y), a = g.lngLatAt(f, x, y);
+    g.strutLngLat([...a, z - 1], [...a, z + 11.4], 0.09, steel, MAT_STEEL);
+    const wave = 0.3 * Math.sin(i * 2.3), color = colors[(i * 3) % 5];
+    g.panel(f, [x + 0.1, y, z + 9.4], [x + 1.4, y + wave, z + 9.3], [x + 1.4, y + wave, z + 11.1], [x + 0.1, y, z + 11.2], color, MAT_STONE);
+    g.panel(f, [x + 1.4, y + wave, z + 9.3], [x + 2.8, y - wave, z + 9.35], [x + 2.8, y - wave, z + 11.05], [x + 1.4, y + wave, z + 11.1], shade(color, 0.85), MAT_STONE);
+  }
+  const lamps: Point[] = [[-30, -72], [-2, -66], [-1, -50], [1.5, -34], [2.5, -11], [0.2, 8.3], [-16, 25.9], [-28, 43], [-39, 60], [-47, 75], [-56, 98], [-62, 111], [-72, 126], [-79, 141], [-86, 168], [-108, 172], [-108, 208], [-133, 196], [-60, 226], [-41, 196], [-41, 163], [-39.5, 118], [-33, 88], [-10, 53], [14, 15], [45, -10], [44, -40], [44.5, -62], [70, -71]];
+  for (const [x, y] of lamps) {
+    if (BLOCKS.some(([, ring]) => inside([x, y], ring))) continue;
+    const z = floor(x, y);
+    g.cylinder(f, x, y, 0.12, 0.12, z - 0.2, 0.09, 0.09, z + 4, 6, [0.2, 0.21, 0.22], MAT_STEEL);
+    g.dome(f, x, y, 0.3, 0.3, z + 4, 0.5, 3, 8, [0.95, 0.76, 0.5], MAT_EMISSIVE);
+  }
+  const benches: [number, number, number][] = [[-52.8, 80.2, 125], [-50.3, 76.3, 125], [-47.7, 72.4, 125], [-38.7, 54, 125], [-36.5, 50.8, 125], [-26.4, 37.6, 125], [-38, 170.6, 90], [-37.1, 149.3, 90], [-37.3, 101.3, 90], [51.9, 4.5, 0], [96, -40.8, 10], [67.5, -2.2, 90], [-99.7, 218.3, 35]];
+  for (const [x, y, turn] of benches) {
+    const b = g.frame(...g.lngLatAt(f, x, y), PLACE[2] + turn), z = floor(x, y);
+    g.box(b, 0, -0.14, 1.8, 0.4, z + 0.05, z + 0.48, shade(timber, 1.3), MAT_STONE);
+    g.box(b, 0, 0.3, 1.8, 0.16, z + 0.05, z + 0.95, shade(timber, 1.15), MAT_STONE);
+  }
+  for (const [i, [x, y, w]] of ([[-16, -71, 8], [14, -71.6, 8], [32, -71.2, 8], [58, -70.6, 8], [80, -68.4, 6], [-41, 46.5, 4], [-59, 119, 4], [-107, 205, 5]] as Vec3[]).entries()) {
+    if (BLOCKS.some(([, ring]) => inside([x, y], ring))) continue;
+    const z = floor(x, y);
+    g.box(f, x, y, w, 1.5, z - 0.4, z + 0.55, shade(timber, 0.85), MAT_STONE, [0.12, 0.1, 0.08], MAT_STONE);
+    row(g, f, x - w / 2 + 0.3, x + w / 2 - 0.3, y, z + 0.5, i + 2, 0.5);
+  }
+  // The crab of steel and leaves that meets visitors on the pavement.
+  const [cx, cy, red, z] = [-4.1, -78.8, [0.45, 0.14, 0.09] as RGB, -0.4];
+  const at = (x: number, y: number, h: number): Vec3 => [...g.lngLatAt(f, cx + x, cy + y), z + h];
+  g.cylinder(f, cx, cy, 2.2, 1.6, z - 0.6, 2, 1.4, z + 0.6, 14, [0.3, 0.3, 0.3], MAT_STONE, [0.14, 0.2, 0.1], MAT_FOLIAGE);
+  g.dome(f, cx, cy, 1.7, 1, z + 1.5, 0.8, 4, 14, red, MAT_STONE);
+  g.cylinder(f, cx, cy, 1, 0.6, z + 0.6, 1.7, 1, z + 1.5, 14, shade(red, 0.8), MAT_STONE);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      g.strutLngLat(at(side * 1.4, 0.5 - i * 0.3, 1.4), at(side * (2.5 + 0.1 * i), 0.8 - i * 0.6, 1.9), 0.13, red, MAT_STONE);
+      g.strutLngLat(at(side * (2.5 + 0.1 * i), 0.8 - i * 0.6, 1.9), at(side * (2.8 + 0.2 * i), 1.1 - i * 0.85, 0.2), 0.12, red, MAT_STONE);
+    }
+    g.strutLngLat(at(side * 1.2, -0.7, 1.7), at(side * 1.9, -1.5, 2.4), 0.17, red, MAT_STONE);
+    g.dome(f, cx + side * 1.75, cy - 1.6, 0.55, 0.32, z + 2.4, 0.95, 3, 8, red, MAT_STONE);
+  }
+}
+
 function shops(g: GeoBuilder) {
   const f = g.frame(...PLACE);
+  boards(g, f);
+  boardwalk(g, f);
   BLOCKS.forEach(([lean, ring], i) => {
     const wood = shade(timber, 0.9 + 0.22 * noise(i, 3)), up = 0.16 * ((i * 3) % 7), top = 13.3 + up;
-    facade(g, f, ring, [-3 + up, 5.2 + up], 5.4, 1, { color: wood, wide: 0.62, tall: 0.36, lit: 0.7, lamp, deep: 0.3 });
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length];
+      g.panel(f, [...a, -3], [...b, -3], [...b, -0.9], [...a, -0.9], shade(wood, 0.8), MAT_STONE);
+    });
+    facade(g, f, ring, [-0.9, 5.2 + up], 5.4, 1, { color: wood, wide: 0.62, tall: i % 4 === 2 ? 0.54 : 0.46, lit: 0.7, lamp, deep: 0.3 });
     facade(g, f, ring, [5.2 + up, top], 4.8, 1, { color: shade(wood, 1.08), wide: 0.42, tall: 0.42, lit: 0.3, lamp, deep: 0.3 });
     // A shingled roof leans in from the eaves round a flat middle.
     const [eave, inner] = [grow(ring, 0.7), grow(ring, -lean)], ridge = top + 2.1;
@@ -55,6 +200,8 @@ function shops(g: GeoBuilder) {
       g.panel(f, [...a, top - 0.35], [...b, top - 0.35], [...c, ridge], [...d, ridge], shade(shingle, 0.95 + 0.16 * Math.sin(way)), MAT_STONE);
     });
     g.flatPoly(f, inner, ridge, shade(shingle, 0.8), MAT_STONE);
+    gables(g, f, inner, ridge, i, ROOFS[i % ROOFS.length]);
+    awnings(g, f, ring, i, 3.6 + up);
   });
 }
 
@@ -92,6 +239,16 @@ function marina(g: GeoBuilder) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]), w = g.frame(...g.lngLatAt(f, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2), PLACE[2] + (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI);
     g.box(w, 0, 0, long, 1.6, 0.1, 2.3 - 0.2 * i, shade(dock, 0.75), MAT_STONE);
   });
+  // I and J docks, for small boats on the west side, and two of Pier 41's gates.
+  for (const [k, [a, b]] of ([[[-151.6, 59.4], [-99, 95.9]], [[-103.9, 21.6], [-66.9, 48.4]]] as Point[][]).entries()) {
+    const { wall: w, span } = along(g, f, a, b);
+    g.box(w, span / 2, 0, span, 1.8, 0.1, 0.7, dock, MAT_STONE);
+    for (let x = 4, i = 0; x < span - 5; x += 7.6, i++) for (const s of [-1, 1]) {
+      g.box(w, x, s * 5.3, 0.8, 8.2, 0.1, 0.5, dock, MAT_STONE);
+      if (noise(i + k, s + 4) < 0.7) boat(g, w, x + 3.6, s * 1.5, s, 0.35 * noise(i * 3, k + s));
+    }
+  }
+  for (const [x, y] of [[-65.3, -34.3], [-104.5, -33.5]]) g.box(g.frame(...g.lngLatAt(f, x, y), PLACE[2] + 45), 0, 0, 6, 19, 0.1, 1.1, shade(dock, 0.85), MAT_STONE);
   const lines: [number, number, number][] = [[29, 163, 36], [-12, 138, 78], [-30, 114, 125.7], [-32, 91, 182.2], [-36, 80, 236]];
   lines.forEach(([from, to, y], k) => {
     g.box(f, (from + to) / 2, y, to - from, 2, 0.1, 0.7, dock, MAT_STONE);
@@ -103,7 +260,7 @@ function marina(g: GeoBuilder) {
   });
 }
 
-function boat(g: GeoBuilder, f: ReturnType<GeoBuilder["frame"]>, x: number, y: number, s: number, n: number) {
+function boat(g: GeoBuilder, f: LocalFrame, x: number, y: number, s: number, n: number) {
   const [long, half] = [8 + 3.4 * n, 1.25 + 0.3 * n], hull = shade(n > 0.86 ? [0.2, 0.26, 0.36] : [0.6, 0.6, 0.58], 0.8 + 0.3 * n);
   const at = (px: number, py: number, z: number): Vec3 => [x + px * half, y + s * py * long, z];
   const rail: Point[] = [[-0.8, 0], [0.8, 0], [1, 0.45], [0.62, 0.8], [0, 1], [-0.62, 0.8], [-1, 0.45]];
