@@ -145,6 +145,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   "b-438-shotwell-st": ["loft", 0x8f4a3e], // Old Homestead Bakery, 1918: brick. See shotwell438.ts
   "b-255-potrero-ave": ["loft", 0x6f4238], // Forderer Cornice Works, 1924: clinker brick. See potrero255.ts
   "b-350-treat-ave": ["loft", 0xd3d2cd], // Works of 1944, white stucco. See treat350.ts
+  "b-396-treat-ave": ["loft", 0x7d6047], // A frame factory, 1941: rusty corrugated iron. See treat396.ts
   "b-1-front-st": ["frame", 0xacb1b4, 0x24282c], // 1979: aluminum and black windows. See front1.ts
   "b-44-montgomery-st": ["fins", 0xc3c8ca, 0x59646c], // John Graham, 1967: aluminum and glass behind upright louvers. See montgomery44.ts
   "b-560-mission-st": ["glass", 0x2f4d3e, 0x7f9891], // Pelli, 2002: a grid of forest-green metal
@@ -364,6 +365,7 @@ export const DRESSED = new Set([
   "b-3130-20th-st",
   "b-50-beale-st",
   "b-1-front-st",
+  "b-396-treat-ave",
   "b-350-treat-ave",
   "b-255-potrero-ave",
   "b-438-shotwell-st",

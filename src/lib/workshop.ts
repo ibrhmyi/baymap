@@ -32,3 +32,13 @@ export function spaced(from: number, to: number, n: number, w: number, lo: numbe
   const pitch = (to - from) / n;
   return Array.from({ length: n }, (_, i) => ({ u: from + (i + 0.5) * pitch - w / 2, w, lo, hi, back }));
 }
+
+/** The folds of corrugated iron: thin shaded lines up a wall, clear of `gaps`. */
+export function folds(f: Front, from: number, to: number, lo: number, hi: number, v: number, step: number, paint: Paint, gaps: Hole[] = []) {
+  for (let u = from + step / 2; u < to; u += step) {
+    const cut = gaps.filter((g) => u > g.u - 0.08 && u < g.u + g.w && g.hi > lo && g.lo < hi).sort((a, b) => a.lo - b.lo);
+    let z = lo;
+    for (const g of cut) { f.rect(u, u + 0.05, z, Math.max(z, g.lo), v, paint); z = Math.max(z, g.hi); }
+    f.rect(u, u + 0.05, z, hi, v, paint);
+  }
+}
