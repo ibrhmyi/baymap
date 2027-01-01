@@ -24,8 +24,13 @@ const rock: RGB[] = [[0.47, 0.31, 0.25], [0.55, 0.37, 0.29], [0.41, 0.28, 0.23],
 const plain: RGB = [0.53, 0.41, 0.34], sill: RGB = [0.46, 0.35, 0.29], soil: RGB = [0.24, 0.2, 0.16], path: RGB = [0.56, 0.47, 0.4], lawn: RGB = [0.2, 0.3, 0.14];
 const OUT = 0.35, BASE = 16.3, HIGH = 73.3, GAP = 6.75;
 
+/** The flat top of the terrace on the tower, where the signs lie. */
+export function canyonDeck(g: GeoBuilder) {
+  return { f: g.frame(-122.388674, 37.775769), ring: wider(TOWER, -4.2), height: HIGH + 3.4 };
+}
+
 function build(g: GeoBuilder) {
-  const f = g.frame(-122.388674, 37.775769);
+  const { f, ring: terrace, height } = canyonDeck(g);
   const noise = (k: number) => Math.abs(Math.sin(k * 78.233 + 4.1) * 43758.5453) % 1;
   let seed = 0;
   /** Boulders: every window its own block, in one of three depths. */
@@ -131,5 +136,5 @@ function build(g: GeoBuilder) {
   for (const [k, [x, y, size]] of ([[-97, 34, 0.6], [-96, 24, 0.5], [-90, 26, 0.45], [-94, 13, 0.6], [-86, 15, 0.45], [-89, 33, 0.35], [-68, 30, 0.6], [-58, 27, 0.55], [-54, 14, 0.6], [-62, 19, 0.45], [-52, 5, 0.5], [-50, -22, 0.5], [-58, -26, 0.55], [-64, -20.5, 0.4]] as const).entries())
     tree(g, f, [x, y], k + 80, size, BASE);
   for (const [k, [a, b, y]] of ([[-99, -88, 37], [-99, -85, 9], [-73, -53, 32.5], [-66, -50, 8], [-57, -49, 1.5], [-65, -46, -28.5], [-60, -46, -18.5]] as const).entries()) row(g, f, a, b, y, BASE, k + 300, 0.9);
-  g.prism(f, wider(TOWER, -4.2).map(([x, y]): Point => [x, y]), HIGH - 0.3, HIGH + 3.4, sill, MAT_STONE, [0.42, 0.4, 0.37], MAT_STONE);
+  g.prism(f, terrace, HIGH - 0.3, height, sill, MAT_STONE, [0.42, 0.4, 0.37], MAT_STONE);
 }

@@ -8,6 +8,7 @@ import {
   tenantsByImportance,
 } from "../src/lib/colors";
 import { SCULPTED_MONUMENT_BUILDING_IDS } from "../src/lib/sculpted";
+import { canyonDeck } from "../src/lib/canyon";
 import { carnelianDeck, GeoBuilder, missionDeck } from "../src/lib/landmarks3d";
 
 import { FACADE_ORIGIN, type Mark, type RoofPlan } from "../src/lib/rooftops";
@@ -15,6 +16,7 @@ import { FACADE_ORIGIN, type Mark, type RoofPlan } from "../src/lib/rooftops";
 const DECKS: Record<string, typeof missionDeck | undefined> = {
   "b-535-mission-st": missionDeck,
   "b-555-california-st": carnelianDeck,
+  "b-1011-3rd-st": canyonDeck,
 };
 
 // Metres east and south that signs move to clear a gable or tower on the roof.
@@ -27,7 +29,7 @@ export function rooftopLayout(sites: Site[]) {
     .filter(
       (site) =>
         site.tenants.length &&
-        // Two of the modelled towers end in a flat roof.
+        // Some of the modelled towers end in a flat roof.
         (DECKS[site.id] || !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id)),
     )
     .map((site) => ({

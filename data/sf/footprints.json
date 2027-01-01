@@ -73998,5 +73998,87 @@
       "residentialUnits": 0,
       "commercialArea": 8000
     }
+  },
+  {
+    "address": "1011 3rd St",
+    "aliases": [
+      "1023 3rd St"
+    ],
+    "eas": null,
+    "override": null,
+    "landmark": null,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -122.3891655,
+            37.7754878
+          ],
+          [
+            -122.38918,
+            37.7756257
+          ],
+          [
+            -122.3891941,
+            37.775759
+          ],
+          [
+            -122.3892269,
+            37.7760702
+          ],
+          [
+            -122.3895519,
+            37.7761087
+          ],
+          [
+            -122.3896716,
+            37.7761229
+          ],
+          [
+            -122.3897015,
+            37.7761265
+          ],
+          [
+            -122.3897187,
+            37.7761285
+          ],
+          [
+            -122.3898548,
+            37.7761446
+          ],
+          [
+            -122.389837,
+            37.7759442
+          ],
+          [
+            -122.3898239,
+            37.7757963
+          ],
+          [
+            -122.3897912,
+            37.7754539
+          ],
+          [
+            -122.3894426,
+            37.7754716
+          ],
+          [
+            -122.3891655,
+            37.7754878
+          ]
+        ]
+      ]
+    },
+    "sourceType": "osm",
+    "sourceId": "1204801756",
+    "heightM": 73,
+    "floors": null,
+    "officeUse": {
+      "label": "The Real Deal · Capgemini leases 30,000 sq ft of offices at Mission Rock",
+      "snippet": true,
+      "url": "https://therealdeal.com/sanfrancisco/2023/09/29/capgemini-to-move-sf-offices-tp-mission-rock-from-soma",
+      "checkedAt": "2026-12-31"
+    }
   }
 ]

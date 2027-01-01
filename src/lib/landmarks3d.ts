@@ -32,7 +32,7 @@ import { bayFragment, bayVertex, LANDMARK_ORIGIN } from "./bay";
 import type { Point, Site } from "./catalog";
 import { glow } from "./glow";
 import { hideBlocks } from "./mapStyle";
-import { MODEL_NAMES, OFFICE_TOWERS } from "./sculpted";
+import { MODEL_NAMES, OFFICE_TOWERS, WRAPPED } from "./sculpted";
 import { floorLights as tenantLights } from "./xray";
 
 export { LANDMARK_PINS, type LandmarkPin } from "./landmarkPins";
@@ -73,7 +73,7 @@ flat in vec4 vColor;
 in vec4 vLocal;
 uniform float uColorMix;
 uniform vec2 clockAngles;
-uniform float storeyHeight;
+uniform float storeyHeight; // below 0: a model over a plain building (WRAPPED)
 uniform float glow; // under the pointer
 uniform sampler2D lagoon;
 uniform vec2 lagoonPixel;
@@ -440,12 +440,16 @@ ${close}
     lit = lit * .63 + lamp.rgb * max(lamp.a, 0.) * (.78-.52*trim);
   }
 
-  if (mat != 35 && mat != 31 && mat != 49 && mat != 7 && mat != 4 && mat != 12 && mat != 19 && storeyHeight == 0.) {
+  if (mat != 35 && mat != 31 && mat != 49 && mat != 7 && mat != 4 && mat != 12 && mat != 19 && storeyHeight <= 0.) {
     lit *= 1.-vec3(.48,.41,.32)*shade();
   }
-  if (uColorMix == 0. && storeyHeight == 0.) {
+  if (uColorMix == 0. && storeyHeight <= 0.) {
     float tone = dot(lit, vec3(.21,.72,.07));
     lit = vec3(.055,.08,.11) + vec3(.46,.57,.69)*tone;
+  }
+  if (storeyHeight < 0. && (mat == 5 || mat == 7)) {
+    vec4 lamp = floorLights[clamp(int(-pos.z / storeyHeight), 0, 63)];
+    lit = mix(lit * (lamp.a < 0. ? .5 : 1.), lamp.rgb, max(lamp.a, 0.) * .85);
   }
   lit += (lit * .2 + albedo * .08) * glow;
   // Subtle San Francisco coastal atmospheric depth haze so distant landmarks
@@ -2132,10 +2136,11 @@ export function landmarks3d(MC: typeof MercatorCoordinate, bay: number[] = []) {
   function setFloors(sites: Site[], active?: string) {
     towers.clear();
     for (const site of sites) {
-      const tower = OFFICE_TOWERS.get(site.id);
-      if (!tower || !site.tenants.some(t => t.floors.length)) continue;
+      const wrap = WRAPPED.get(site.id);
+      const tower = wrap ?? OFFICE_TOWERS.get(site.id);
+      if (!tower || !site.tenants.some(t => t.floors.length && (!wrap || t.orgId === active))) continue;
       const lights = tenantLights(site, active);
-      towers.set(tower.name, { height: tower.occupiedHeight / site.floors, lights });
+      towers.set(tower.name, { height: (wrap ? -1 : 1) * tower.occupiedHeight / site.floors, lights });
     }
     mapRef?.triggerRepaint();
   }

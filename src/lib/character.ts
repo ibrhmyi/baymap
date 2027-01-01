@@ -331,6 +331,7 @@ const known: Record<string, [Kind, number, number?, Character["base"]?]> = {
   [MINNA]: ["loft", 0xe0d8c8],
   "b-100-larkin-st": ["granite", 0xc9c5ba], // Main Library, 1995: Sierra White granite
   "b-300-funston-ave": ["palazzo", 0xe2ddd0], // Internet Archive, Carl Werner, 1923: white classical church
+  "b-1011-3rd-st": ["stucco", 0x876957], // The Canyon, MVRDV, 2023: red-brown panels, the shade a guess. See canyon.ts
   "b-1155-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438], // Levi's Plaza, HOK, 1979-81: red brick
   "b-1160-battery-st": ["ribbon", 0x8e4d3a, 0x2f3438],
   "b-1265-battery-st": ["loft", 0x8a4a38], // the Italian Swiss Colony warehouse stood on this block: brick

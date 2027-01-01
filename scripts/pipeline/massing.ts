@@ -31,6 +31,13 @@ const SPIRES = "b-345-california-st";
  */
 const SLABS = "b-201-clay-st";
 
+/**
+ * The Canyon: OpenStreetMap gives its base in storeys, five and two, and the
+ * tiles make them too high. At the 3.2 m a storey of city.ts they fit under
+ * its model, src/lib/canyon.ts, as the background city's own blocks did.
+ */
+const CANYON = "b-1011-3rd-st";
+
 const Z = 14;
 const tileX = (lng: number) => Math.floor(((lng + 180) / 360) * 2 ** Z);
 const tileY = (lat: number) => {
@@ -151,6 +158,8 @@ async function main() {
       for (const p of slabs) if (p.top < high) p.top = (high * 29) / 31;
       inside.splice(0, inside.length, ...slabs);
     }
+    if (s.properties.id === CANYON)
+      for (const p of inside) if (p.top < 60) p.top = (p.top > 10 ? 5 : 2) * 3.2;
     const tops = inside.map((p) => p.top);
     const stepped =
       Math.max(...tops) - Math.min(...tops) >= 6 ||

@@ -11,7 +11,7 @@ import { carveParts } from "./carve";
 import { curves, joins, remains } from "./curves";
 import { clear } from "./roofs";
 import { polygonCentroid } from "./terrain";
-import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { SCULPTED_MONUMENT_BUILDING_IDS, WRAPPED } from "./sculpted";
 import { character, DRESSED, isDrawn } from "./character";
 import { bowedFacade, hoodFacade, layeredFacade, realFacade, wallColors } from "./realWalls";
 import { foldingPanels, thirdStreet } from "./thirdStreet";
@@ -140,7 +140,7 @@ export function addOfficeDetail(
   const plinth = own?.base && wallColors({ ...own, wall: own.base[0] });
   const bricks = own && ["loft", "palazzo", "serrated"].includes(own.kind)
     ? [colors, plinth].flatMap((paint) => paint && paint.stone[0] > paint.stone[2] * 1.4 ? [paint.stone] : []) : [];
-  const modelled = MODELLED[site.id] ?? 0;
+  const modelled = WRAPPED.has(site.id) ? Infinity : MODELLED[site.id] ?? 0;
   const commons = thirdStreet.get(site.id);
   const frame: RGB = commons ? copper : zinc;
   const trim: RGB = commons ? bronze : [0.74, 0.8, 0.86];

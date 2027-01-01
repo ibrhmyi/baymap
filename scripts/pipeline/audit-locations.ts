@@ -53,7 +53,11 @@ type Footprint = {
   /** What shows offices in a building the city keeps no address for. */
   officeUse?: { label: string; url: string; checkedAt?: string; snippet?: true };
 };
-/** A building on a pier: these have no city address point, so a table names them. */
+/**
+ * A building the city's outlines do not have, so a table names it: those on piers, which have no
+ * address point either, and those put up since the outlines were drawn in 2010 (The Canyon at
+ * Mission Rock, 1011 3rd St). `offices` is what shows that companies have offices in it.
+ */
 type Pier = {
   address: string;
   aliases?: string[];
@@ -239,7 +243,7 @@ function withoutSlivers(shape: Fp["shape"]): Fp["shape"] {
   return { ...shape, coordinates: parts };
 }
 
-/** A pier building: its outline and height come from OpenStreetMap, never from a guess. */
+/** A building of that table: its outline and height come from OpenStreetMap, never from a guess. */
 async function pierBuilding(pier: Pier): Promise<Footprint | string> {
   type Node = { type: "node"; id: number; lon: number; lat: number };
   type Way = { type: "way"; nodes: number[]; tags?: Record<string, string> };

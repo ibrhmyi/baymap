@@ -39,8 +39,19 @@ export const SCULPTED_MONUMENT_BUILDING_IDS = new Set([
   "b-747-howard-st", // Moscone Center
 ]);
 
+/**
+ * Company buildings whose street-level model stands over their walls and their
+ * roof. The plain building shows from afar and until the model has loaded, and
+ * then stays inside it, so it wears nothing that would stick out: no roof cap,
+ * parapet, plant or drawn facade. The model lights the chosen floor itself.
+ */
+export const WRAPPED = new Map([
+  ["b-1011-3rd-st", { name: "The Canyon", occupiedHeight: 73.3 }], // canyon.ts
+]);
+
 /** The model that stands for a building, where it has one of its own. */
 export const MODEL_NAMES = new Map([
+  ...[...WRAPPED].map(([id, model]) => [id, model.name] as const),
   ...[...OFFICE_TOWERS].map(([id, tower]) => [id, tower.name] as const),
   ["b-1-warriors-way", "Chase Center"],
   ["b-1-telegraph-hill-blvd", "Coit Tower"],

@@ -42,5 +42,17 @@
    "url": "https://www.sfport.com/media/10650/download",
    "checkedAt": "2026-12-24"
   }
+ },
+ {
+  "id": "b-1011-3rd-st",
+  "address": "1011 3rd St",
+  "aliases": ["1023 3rd St"],
+  "way": "1204801756",
+  "offices": {
+   "label": "The Real Deal · Capgemini leases 30,000 sq ft of offices at Mission Rock",
+   "snippet": true,
+   "url": "https://therealdeal.com/sanfrancisco/2023/09/29/capgemini-to-move-sf-offices-tp-mission-rock-from-soma",
+   "checkedAt": "2026-12-31"
+  }
  }
 ]

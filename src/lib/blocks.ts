@@ -1,5 +1,5 @@
 import { HIDDEN } from "./mapStyle";
-import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { OFFICE_TOWERS, SCULPTED_MONUMENT_BUILDING_IDS, WRAPPED } from "./sculpted";
 import { facadeGrid, monumentHeight, ROOF_CAP_M } from "./colors";
 import type { officeGlass } from "./glass";
 import type { oldFronts } from "./oldFronts";
@@ -330,7 +330,7 @@ export function neighborhood(
           const lift = ground?.(...polygonCentroid(rings)) ?? 0;
           const mapped = rings.map((ring) => ring.map(local));
           const tri = closeUp ? closeUpTools?.earcut : undefined;
-          if (!site.tenants.length) {
+          if (!site.tenants.length || WRAPPED.has(site.id)) {
             addShell(vertices, mapped, lift + base, lift + top, tri);
           } else if (!closeUp) {
             addRoof(vertices, mapped, lift + top + ROOF_CAP_M);
@@ -359,7 +359,7 @@ export function neighborhood(
         const roofs = sites.filter((site) => {
           const [x, y] = local(site.center);
           return site !== office && !campus?.has(site.id) && site.tenants.length && !quiet.has(site.id) &&
-            !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) &&
+            !SCULPTED_MONUMENT_BUILDING_IDS.has(site.id) && !WRAPPED.has(site.id) &&
             Math.abs(x - centerX) < coverage && Math.abs(y - centerY) < coverage;
         }).flatMap((site) => {
           let mesh = meshes.get(site);
@@ -376,7 +376,7 @@ export function neighborhood(
         if (office && detail) {
           if (!OFFICE_TOWERS.has(office.id))
             detail.addOfficeDetail(vertices, office, local, ground);
-          if (!OFFICE_TOWERS.has(office.id) && !SCULPTED_MONUMENT_BUILDING_IDS.has(office.id) && !isDrawn(office.id))
+          if (!OFFICE_TOWERS.has(office.id) && !SCULPTED_MONUMENT_BUILDING_IDS.has(office.id) && !WRAPPED.has(office.id) && !isDrawn(office.id))
             for (const { solid, at } of roofMesh(office, roofParts(office, local), plan?.roofs[office.id]?.marks ?? [], true))
               stand(solid, ground?.(...at) ?? 0, 1);
           if (campus) {

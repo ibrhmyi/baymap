@@ -26843,5 +26843,23 @@
     "sourceLabel": "DataSF · Registered Business Locations",
     "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1336101-06-231-0489451",
     "registryFull": "600 California St Fl 11"
+  },
+  {
+    "id": "capgemini",
+    "name": "Capgemini",
+    "legalName": "Capgemini America Inc",
+    "sector": "enterprise",
+    "stage": "public",
+    "oneLiner": "French consulting and IT services company",
+    "domain": "capgemini.com",
+    "tier": "C",
+    "role": "office",
+    "kind": "company",
+    "buildingId": "b-1011-3rd-st",
+    "address": "1011 3rd St",
+    "confidence": "registered",
+    "sourceLabel": "DataSF · Registered Business Locations",
+    "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis.json?uniqueid=1390329-05-251-1065616",
+    "registryFull": "1011 3rd St Fl 3"
   }
 ]

@@ -16,7 +16,7 @@ import {
   type BrandPalette,
 } from "./colors";
 import type { MultiPolygon, Polygon } from "geojson";
-import { SCULPTED_MONUMENT_BUILDING_IDS } from "./sculpted";
+import { SCULPTED_MONUMENT_BUILDING_IDS, WRAPPED } from "./sculpted";
 import type { facades } from "./facades";
 
 /**
@@ -533,7 +533,7 @@ export function display(
 ) {
   const ids = selected.map((b) => b.id);
   const selectedSet = new Set(ids);
-  const hiddenCaps = [...ids];
+  const hiddenCaps = [...ids, ...WRAPPED.keys()];
   const dimmed = new Set<string>();
   const hiringSites = new Set<string>();
 
